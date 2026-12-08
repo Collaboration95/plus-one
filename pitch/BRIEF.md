@@ -105,6 +105,7 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 
 ## Rounds (cont.)
 - R5 (22:45): critic R4 top-10 applied; PDF now 21 pages (11 slides + appendix grid + 9 open appendix cards, print-only), 3.5 MB; QR/URL link annotations via pitch/final/tools/pdf-links.mjs (re-run after each export); script rewritten (~645 words).
+- R5b (22:40): app R3 live (main@a98f219); capture.mjs regenerated from scripts/shots.mjs; screens re-captured from live; slide 3 cards still match the app copy; PDF links re-added.
 
 ## Feedback tracker
 | # | Item | Status |
