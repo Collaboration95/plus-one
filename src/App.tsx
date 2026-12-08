@@ -11,7 +11,6 @@ import {
   broadcastEvent,
   isCleanMode,
   isStageMode,
-  loadRatings,
   navigateHash,
   parseHashRoute,
   saveRatings,
@@ -78,11 +77,8 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   const [flowView, setFlowView] = useState<FlowView>('choose');
 
   const [step, setStep] = useState<StepId>(DEMO_DEFAULT_STEP);
-  const [awkward, setAwkward] = useState<number | null>(() => {
-    if (demo) return DEMO_DEFAULT_AWKWARD;
-    const saved = loadRatings();
-    return saved?.guessed ?? null;
-  });
+  // Each new step starts unrated; past ratings stay in local history only.
+  const [awkward, setAwkward] = useState<number | null>(() => (demo ? DEMO_DEFAULT_AWKWARD : null));
   const [actualAwkward, setActualAwkward] = useState<number | null>(null);
 
   const [chips, setChips] = useState<ChipId[]>(DEMO_DEFAULT_CHIPS);
@@ -251,12 +247,12 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
 
   const handleChangeAwkward = (value: number) => {
     setAwkward(value);
-    saveRatings(value, actualAwkward);
+    if (!demo) saveRatings(value, actualAwkward);
   };
 
   const handleSelectActual = (value: number) => {
     setActualAwkward(value);
-    saveRatings(awkward, value);
+    if (!demo) saveRatings(awkward, value);
   };
 
   const handleToggleChip = (chip: ChipId) => {
