@@ -66,3 +66,4 @@
 - 2026-12-09 03:17 · heartbeat · code frozen (main@7c6b434 live) · media shot plan running · live 200 · local 200 · ElevenLabs key 200.
 - 2026-12-09 03:35 · media/SHOTLIST.md LOCKED (demo ~37.5 s, walkthrough ~64 s / 17 callouts, presentation ~4:27 with demo spliced after slide 4; lead fix: VO says 'I spoke to my teacher', not 'Walked in') · production starting.
 - 2026-12-09 03:37 · heartbeat · code frozen (main@7c6b434 live) · media production (a)(b)(d) running in shared checkout · live 200 · local 200.
+- 2026-12-09 03:47 · MEDIA v1 committed: demo 37.24 s 1.8 MB, walkthrough 63.97 s 1.3 MB, presentation 4:48 15.1 MB (Rachel VO; vo-06/07 spaced-digit retakes; clang sync −0.5/−0.4/−0.1 ms) · lead viewed slide 6 numbers, demo CLANG, 995 callout ✓ · secret-scan fix: earlier 'scan | tail && push' masked a header-name false positive (no secret); pattern now flags only hard-coded values · Neon frame audits next.
