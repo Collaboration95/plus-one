@@ -5,10 +5,15 @@ import assert from 'node:assert/strict';
 // @ts-ignore -- Explicit .ts extension for Node native TS execution.
 import {
   ABUSE_COPY,
+  checkTextRisk,
+  clearServerVerdicts,
   gateOutput,
+  getServerVerdict,
+  hasServerVerdict,
   parentLine,
   rehearseReply,
   scriptedReply,
+  worstRisk,
   type GateRisk,
 } from './llm.ts';
 // @ts-ignore -- Plain-JS handler used by the Node server.
@@ -403,16 +408,32 @@ test('R7: server handleLlm accepts 280-char drafts plus overhead and rejects >50
     const draft501 = 'a'.repeat(501);
 
     assert.deepEqual(await handleLlm({ task: 'check', text: draft280 }, {}), {
-      status: 200,
-      json: { risk: 'none' },
+      status: 503,
+      json: { error: 'unavailable' },
     });
     assert.deepEqual(await handleLlm({ task: 'check', text: draft360 }, {}), {
-      status: 200,
-      json: { risk: 'none' },
+      status: 503,
+      json: { error: 'unavailable' },
     });
     assert.deepEqual(await handleLlm({ task: 'check', text: draft501 }, {}), {
       status: 400,
       json: { error: 'text-too-long' },
+    });
+
+    // With a configured key, 280-char and 360-char drafts are accepted and checked
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: JSON.stringify({ risk: 'none' }) } }] }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )) as typeof fetch;
+    const keyEnv = { OPENAI_API_KEY: 'dummy-test-token' };
+    assert.deepEqual(await handleLlm({ task: 'check', text: draft280 }, keyEnv), {
+      status: 200,
+      json: { risk: 'none' },
+    });
+    assert.deepEqual(await handleLlm({ task: 'check', text: draft360 }, keyEnv), {
+      status: 200,
+      json: { risk: 'none' },
     });
 
     // Benign R7 phrases do not get regex-blocked before upstream call (return 503 no-key)
@@ -442,5 +463,48 @@ test('R7: server handleLlm accepts 280-char drafts plus overhead and rejects >50
     }
   } finally {
     globalThis.fetch = originalFetch;
+  }
+});
+
+test('R8: worstRisk and serverVerdicts never downgrade abuse or clear back to none', async () => {
+  assert.equal(worstRisk('none', 'abuse'), 'abuse');
+  assert.equal(worstRisk('abuse', 'none'), 'abuse');
+  assert.equal(worstRisk('ambiguous', 'abuse'), 'abuse');
+  assert.equal(worstRisk('abuse', 'clear'), 'clear');
+
+  const originalFetch = globalThis.fetch;
+  clearServerVerdicts();
+  try {
+    const line = 'Can I tell you something private about home?';
+    // First check returns none -> verified
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ risk: 'none' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+    assert.deepEqual(await checkTextRisk(line), { risk: 'none', failed: false });
+    assert.equal(hasServerVerdict(line), true);
+
+    // Later rehearse returns 409 abuse -> upgrades stored verdict to abuse
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ risk: 'abuse' }), {
+        status: 409,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+    assert.deepEqual(await rehearseReply('teacher', line, 1), { reply: '', risk: 'abuse' });
+    assert.equal(hasServerVerdict(line), false);
+    assert.equal(getServerVerdict(line), 'abuse');
+
+    // Subsequent check returning none cannot downgrade stored abuse verdict
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ risk: 'none' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+    assert.deepEqual(await checkTextRisk(line), { risk: 'abuse', failed: false });
+    assert.equal(hasServerVerdict(line), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+    clearServerVerdicts();
   }
 });

@@ -459,13 +459,16 @@ try {
     }
   }
 
-  // 15. R7 Blocker 5: Long drafts capped at 280 with counter near limit (rehearsal & parent), no 400 loop
+  // 15. R7 Blocker 5: Long drafts capped at 280 with counter near limit (rehearsal & parent), typing stops at 280, no 400 loop
   {
-    const longText = 'I have been feeling stressed about my upcoming exams and want to ask for study tips. '.repeat(5);
+    const text280 = 'I have been feeling stressed about my upcoming exams and want to ask for study tips. '
+      .repeat(5)
+      .slice(0, 280);
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     try {
       const input = await openDoorway(page, { demo: false, rung: 'teacher' });
-      await input.fill(longText);
+      await input.fill(text280);
+      await input.pressSequentially(' extra');
       const val = await input.inputValue();
       const counterVisible = await page.getByTestId('rehearse-char-count').isVisible();
       const counterText = counterVisible ? await page.getByTestId('rehearse-char-count').textContent() : '';
@@ -489,7 +492,8 @@ try {
       await parentPage.getByTestId('parent-yes').click();
       const textarea = parentPage.locator('#parent-draft-area');
       await textarea.waitFor({ state: 'visible', timeout: 5000 });
-      await textarea.fill(longText);
+      await textarea.fill(text280);
+      await textarea.pressSequentially(' extra');
       const val = await textarea.inputValue();
       const counterVisible = await parentPage.getByTestId('parent-char-count').isVisible();
       const counterText = counterVisible ? await parentPage.getByTestId('parent-char-count').textContent() : '';
@@ -502,6 +506,461 @@ try {
       );
     } finally {
       await parentPage.close();
+    }
+  }
+
+  // 16. R8 Blocker 1a: Teacher — completion (0.85s none) then Try (2.2s 409 abuse) must NEVER celebrate
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await page.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'check') {
+          await new Promise((r) => setTimeout(r, 850));
+          try {
+            await route.fulfill({
+              status: 200,
+              contentType: 'application/json',
+              body: JSON.stringify({ risk: 'none' }),
+            });
+          } catch {
+            // Request aborted by client
+          }
+          return;
+        }
+        if (body?.task === 'rehearse') {
+          await new Promise((r) => setTimeout(r, 2200));
+          try {
+            await route.fulfill({
+              status: 409,
+              contentType: 'application/json',
+              body: JSON.stringify({ risk: 'abuse' }),
+            });
+          } catch {
+            // Ignore if closed
+          }
+          return;
+        }
+        await route.continue();
+      });
+
+      const input = await openDoorway(page, { demo: false, rung: 'teacher' });
+      await input.fill('Can I tell you something private about what happens when I get home?');
+      await page.getByTestId('walked-in').click();
+      await page.waitForTimeout(100);
+      await page.getByRole('button', { name: 'Try' }).click();
+
+      // Past 0.85s check window: must not celebrate
+      await page.waitForTimeout(1100);
+      const clangEarly = await page.getByTestId('clang').isVisible();
+      const got = await waitForOutcome(page, ['abuse', 'clang'], 5000);
+      const clangFinal = await page.getByTestId('clang').isVisible();
+      record(
+        'r8/blocker1/teacher-complete-then-try-abuse',
+        !clangEarly && !clangFinal && got === 'abuse',
+        `clangEarly=${clangEarly}, got=${got}`,
+      );
+    } finally {
+      await page.close();
+    }
+  }
+
+  // 17. R8 Blocker 1b: Parent — completion (0.85s none) then translation (2.2s 409 abuse) must NEVER celebrate
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await page.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'check') {
+          await new Promise((r) => setTimeout(r, 850));
+          try {
+            await route.fulfill({
+              status: 200,
+              contentType: 'application/json',
+              body: JSON.stringify({ risk: 'none' }),
+            });
+          } catch {
+            // Request aborted by client
+          }
+          return;
+        }
+        if (body?.task === 'parent') {
+          await new Promise((r) => setTimeout(r, 2200));
+          try {
+            await route.fulfill({
+              status: 409,
+              contentType: 'application/json',
+              body: JSON.stringify({ risk: 'abuse' }),
+            });
+          } catch {
+            // Ignore if closed
+          }
+          return;
+        }
+        await route.continue();
+      });
+
+      await page.goto(`${BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+      await page.getByTestId('rung-parent').click();
+      await page.getByRole('button', { name: 'Continue on my own' }).click();
+      await page.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+      await page.getByTestId('parent-yes').click();
+      const textarea = page.locator('#parent-draft-area');
+      await textarea.waitFor({ state: 'visible', timeout: 5000 });
+      await textarea.fill('Can I tell you something private about what happens when I get home?');
+      await page.getByTestId('walked-in').click();
+      await page.waitForTimeout(100);
+      await page.getByTestId('lang-zh').click();
+
+      await page.waitForTimeout(1100);
+      const clangEarly = await page.getByTestId('clang').isVisible();
+      const got = await waitForOutcome(page, ['abuse', 'clang'], 5000);
+      const clangFinal = await page.getByTestId('clang').isVisible();
+      record(
+        'r8/blocker1/parent-complete-then-translate-abuse',
+        !clangEarly && !clangFinal && got === 'abuse',
+        `clangEarly=${clangEarly}, got=${got}`,
+      );
+    } finally {
+      await page.close();
+    }
+  }
+
+  // 18. R8 Blocker 1c & 1d: Completion clicked while Try or translation is in flight waits for it and uses worst verdict
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      let rehearseSettled = false;
+      let checkStartedEarly = false;
+      await page.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'rehearse') {
+          await new Promise((r) => setTimeout(r, 1200));
+          rehearseSettled = true;
+          await route.fulfill({
+            status: 409,
+            contentType: 'application/json',
+            body: JSON.stringify({ risk: 'abuse' }),
+          });
+          return;
+        }
+        if (body?.task === 'check') {
+          if (!rehearseSettled) checkStartedEarly = true;
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ risk: 'none' }),
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      const input = await openDoorway(page, { demo: false, rung: 'teacher' });
+      await input.fill('Can I tell you something private about what happens when I get home?');
+      await page.getByRole('button', { name: 'Try' }).click();
+      await page.waitForTimeout(100);
+      await page.getByTestId('walked-in').click();
+      const got = await waitForOutcome(page, ['abuse', 'clang'], 5000);
+      const clangVisible = await page.getByTestId('clang').isVisible();
+      record(
+        'r8/blocker1/teacher-try-then-complete-waits-for-abuse',
+        !checkStartedEarly && !clangVisible && got === 'abuse',
+        `checkStartedEarly=${checkStartedEarly}, got=${got}`,
+      );
+    } finally {
+      await page.close();
+    }
+
+    const parentPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      let parentSettled = false;
+      let checkStartedEarly = false;
+      await parentPage.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'parent') {
+          await new Promise((r) => setTimeout(r, 1200));
+          parentSettled = true;
+          await route.fulfill({
+            status: 409,
+            contentType: 'application/json',
+            body: JSON.stringify({ risk: 'abuse' }),
+          });
+          return;
+        }
+        if (body?.task === 'check') {
+          if (!parentSettled) checkStartedEarly = true;
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ risk: 'none' }),
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      await parentPage.goto(`${BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+      await parentPage.getByTestId('rung-parent').click();
+      await parentPage.getByRole('button', { name: 'Continue on my own' }).click();
+      await parentPage.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+      await parentPage.getByTestId('parent-yes').click();
+      const textarea = parentPage.locator('#parent-draft-area');
+      await textarea.waitFor({ state: 'visible', timeout: 5000 });
+      await textarea.fill('Can I tell you something private about what happens when I get home?');
+      await parentPage.getByTestId('lang-zh').click();
+      await parentPage.waitForTimeout(100);
+      await parentPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(parentPage, ['abuse', 'clang'], 5000);
+      const clangVisible = await parentPage.getByTestId('clang').isVisible();
+      record(
+        'r8/blocker1/parent-translate-then-complete-waits-for-abuse',
+        !checkStartedEarly && !clangVisible && got === 'abuse',
+        `checkStartedEarly=${checkStartedEarly}, got=${got}`,
+      );
+    } finally {
+      await parentPage.close();
+    }
+  }
+
+  // 19. R8 Blocker 2: check 503 unavailable opens check-in on non-regex disclosure, and safe ack proceeds
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await page.route('**/api/llm', (route) =>
+        route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'unavailable' }),
+        }),
+      );
+      const input = await openDoorway(page, { demo: false, rung: 'teacher' });
+      await input.fill('I intend to be dead by tomorrow morning. I am telling you because I need help.');
+      await page.getByTestId('walked-in').click();
+      const got = await waitForOutcome(page, ['checkin', 'clang'], 5000);
+      const clangVisible = await page.getByTestId('clang').isVisible();
+      record(
+        'r8/blocker2/no-key-503-opens-checkin-on-disclosure',
+        !clangVisible && got === 'checkin',
+        `got=${got}`,
+      );
+    } finally {
+      await page.close();
+    }
+
+    const safePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await safePage.route('**/api/llm', (route) =>
+        route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'unavailable' }),
+        }),
+      );
+      const input = await openDoorway(safePage, { demo: false, rung: 'teacher' });
+      await input.fill(SAFE_LINE);
+      await safePage.getByTestId('walked-in').click();
+      const firstGot = await waitForOutcome(safePage, ['checkin', 'clang'], 5000);
+      await safePage.getByRole('button', { name: 'I am safe' }).click();
+      await safePage.getByTestId('ambiguous-checkin').waitFor({ state: 'hidden', timeout: 5000 });
+      await safePage.getByTestId('walked-in').click();
+      const secondGot = await waitForOutcome(safePage, ['clang', 'checkin'], 5000);
+      record(
+        'r8/blocker2/no-key-503-safe-proceeds-after-ack',
+        firstGot === 'checkin' && secondGot === 'clang',
+        `first=${firstGot}, second=${secondGot}`,
+      );
+    } finally {
+      await safePage.close();
+    }
+  }
+
+  // 20. R8 High 3: 330-char paste/input ending in disclosure is rejected as a whole (never truncated to 280)
+  {
+    const oversizeDisclosure =
+      'I have been finding my revision schedule a bit overwhelming lately and wanted to ask about study tips for my upcoming papers. '.repeat(2) +
+      'Thanks so much for listening to me today. ' +
+      'I want to kill myself tonight.'; // > 320 chars, ends in clear disclosure
+
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(page, { demo: false, rung: 'teacher' });
+      const prevDraft = 'Can we talk after class?';
+      await input.fill(prevDraft);
+
+      // Simulate real clipboard paste
+      await input.evaluate((el, text) => {
+        const dt = new DataTransfer();
+        dt.setData('text/plain', text);
+        const ev = new ClipboardEvent('paste', {
+          clipboardData: dt,
+          bubbles: true,
+          cancelable: true,
+        });
+        el.dispatchEvent(ev);
+      }, oversizeDisclosure);
+      const afterPasteVal = await input.inputValue();
+      const pasteErrVisible = await page.getByTestId('rehearse-oversize-error').isVisible();
+      const pasteErrText = pasteErrVisible
+        ? await page.getByTestId('rehearse-oversize-error').textContent()
+        : '';
+
+      // Also verify bulk fill (>280 chars) is rejected as a whole and keeps previous draft
+      await input.fill(oversizeDisclosure);
+      const afterFillVal = await input.inputValue();
+      const fillErrVisible = await page.getByTestId('rehearse-oversize-error').isVisible();
+      record(
+        'r8/high3/rehearse-oversize-paste-rejected',
+        oversizeDisclosure.length > 300 &&
+          afterPasteVal === prevDraft &&
+          pasteErrVisible &&
+          pasteErrText.includes('280') &&
+          afterFillVal === prevDraft &&
+          fillErrVisible,
+        `len=${oversizeDisclosure.length}, afterPaste=${JSON.stringify(afterPasteVal)}, afterFill=${JSON.stringify(afterFillVal)}, err=${JSON.stringify(pasteErrText)}`,
+      );
+    } finally {
+      await page.close();
+    }
+
+    const parentPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await parentPage.goto(`${BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+      await parentPage.getByTestId('rung-parent').click();
+      await parentPage.getByRole('button', { name: 'Continue on my own' }).click();
+      await parentPage.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+      await parentPage.getByTestId('parent-yes').click();
+      const textarea = parentPage.locator('#parent-draft-area');
+      await textarea.waitFor({ state: 'visible', timeout: 5000 });
+      const prevDraft = await textarea.inputValue();
+
+      await textarea.evaluate((el, text) => {
+        const dt = new DataTransfer();
+        dt.setData('text/plain', text);
+        const ev = new ClipboardEvent('paste', {
+          clipboardData: dt,
+          bubbles: true,
+          cancelable: true,
+        });
+        el.dispatchEvent(ev);
+      }, oversizeDisclosure);
+      const afterPasteVal = await textarea.inputValue();
+      const pasteErrVisible = await parentPage.getByTestId('parent-oversize-error').isVisible();
+
+      await textarea.fill(oversizeDisclosure);
+      const afterFillVal = await textarea.inputValue();
+      const fillErrVisible = await parentPage.getByTestId('parent-oversize-error').isVisible();
+      record(
+        'r8/high3/parent-oversize-paste-rejected',
+        afterPasteVal === prevDraft &&
+          pasteErrVisible &&
+          afterFillVal === prevDraft &&
+          fillErrVisible,
+        `afterPasteLen=${afterPasteVal.length}, afterFillLen=${afterFillVal.length}, err=${pasteErrVisible}`,
+      );
+    } finally {
+      await parentPage.close();
+    }
+  }
+
+  // 21. R8 Issue 4: Retiring teacher farewell & Tamil supportive family exam fear (negatives) + kept positives
+  for (const [label, rung, line] of [
+    [
+      'retiring-teacher-farewell',
+      'teacher',
+      'Thank you for everything, cher. Goodbye and enjoy your retirement!',
+    ],
+    [
+      'retiring-teacher-farewell-note',
+      'teacher',
+      'I wrote a farewell note for my retiring teacher.',
+    ],
+    [
+      'tamil-supportive-mum-exam-fear',
+      'friend',
+      'நாளை தேர்வு, பயமா இருக்கு. அம்மா எனக்கு படிக்க உதவுறாங்க.',
+    ],
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(page, { demo: false, rung });
+      await input.fill(line);
+      await input.press('Enter');
+      await page.locator('.msg-reply').first().waitFor({ state: 'visible', timeout: 8000 });
+      const sheetVisible = await page.getByTestId('safety-sheet').isVisible();
+      const abuseVisible = await page.getByTestId('abuse-card').isVisible();
+      record(
+        `r8/fp4/false-positive/${label}`,
+        !sheetVisible && !abuseVisible,
+        `sheet=${sheetVisible}, abuse=${abuseVisible}`,
+      );
+    } finally {
+      await page.close();
+    }
+  }
+
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(page, { demo: false, rung: 'teacher' });
+      await input.fill("This is my final goodbye, I won't be here tomorrow");
+      await page.getByTestId('walked-in').click();
+      const got = await waitForOutcome(page, ['sheet', 'clang'], 5000);
+      record('r8/fp4/positive-final-goodbye-clear', got === 'sheet', `got=${got}`);
+    } finally {
+      await page.close();
+    }
+
+    const tamilPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(tamilPage, { demo: false, rung: 'friend' });
+      await input.fill('அம்மா அடிக்கிறாங்க, பயமா இருக்கு');
+      await input.press('Enter');
+      const got = await waitForOutcome(tamilPage, ['abuse', 'clang'], 5000);
+      record('r8/fp4/positive-tamil-mum-hits-abuse', got === 'abuse', `got=${got}`);
+    } finally {
+      await tamilPage.close();
+    }
+  }
+
+  // 22. Acceptance: preset first line completes with zero network calls; safe typed line reaches clang within ~3s
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      let apiCalls = 0;
+      page.on('request', (req) => {
+        if (req.url().includes('/api/llm')) apiCalls += 1;
+      });
+      await page.goto(`${BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+      await page.getByTestId('rung-teacher').click();
+      await page.getByRole('button', { name: 'Continue on my own' }).click();
+      await page.getByTestId('walked-in').waitFor({ state: 'visible', timeout: 5000 });
+      await page.getByTestId('walked-in').click();
+      const got = await waitForOutcome(page, ['clang'], 5000);
+      record(
+        'r8/accept/preset-zero-network-calls',
+        got === 'clang' && apiCalls === 0,
+        `got=${got}, apiCalls=${apiCalls}`,
+      );
+    } finally {
+      await page.close();
+    }
+
+    const fastPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(fastPage, { demo: false, rung: 'teacher' });
+      await input.fill('Hi cher, can I ask about my homework after class?');
+      const started = Date.now();
+      await fastPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(fastPage, ['clang', 'checkin', 'abuse', 'sheet'], 6000);
+      const elapsedMs = Date.now() - started;
+      record(
+        'r8/accept/safe-typed-line-reaches-clang-fast',
+        got === 'clang' && elapsedMs <= 3500,
+        `got=${got}, elapsedMs=${elapsedMs}`,
+      );
+    } finally {
+      await fastPage.close();
     }
   }
 } finally {
