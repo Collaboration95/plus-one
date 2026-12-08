@@ -63,6 +63,15 @@ set -a && . ./.env.local && set +a && node media/tools/compose-presentation.mjs
 
 *(Pass `--skip-tts` to re-compose without re-calling ElevenLabs, or `--only-tts vo-06` to re-synthesize specific segments.)*
 
+Then bring the narration up for laptop playback (about −18 LUFS, true peak −1.5 dBTP; the limiter only touches the clang peak). The video stream is copied:
+
+```bash
+ffmpeg -y -i media/plus-one-presentation.mp4 -c:v copy \
+  -af "volume=7.4dB,alimiter=limit=0.75:attack=3:release=60:level=disabled" \
+  -c:a aac -b:a 192k -ar 48000 -movflags +faststart /tmp/pres-loud.mp4 \
+  && mv /tmp/pres-loud.mp4 media/plus-one-presentation.mp4
+```
+
 ### 4. Extract frames for visual audit
 
 Extract scene-change frames (`scene > 0.02`) and 1 fps samples to inspect for cropping, cut-off text, callout alignment, or flashes:
