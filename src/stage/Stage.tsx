@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isCleanMode, readQueryFlag } from '../store';
+import { STAGE_MSG_SOURCE, type StageFriendMessage } from './FriendChat';
 import './stage.css';
 
 declare global {
@@ -12,7 +13,7 @@ declare global {
 }
 
 const PHONE_W = 390;
-const PHONE_H = 800;
+const PHONE_H = 618;
 const BEZEL_BORDER = 4; // 4px each side -> +8px total
 const RATINGS_KEY = 'plus-one-ratings-v1';
 
@@ -20,16 +21,17 @@ const BEAT_CAPTIONS: Record<number, string> = {
   0: 'Send one friend a +1 Pass',
   1: 'Send one friend a +1 Pass',
   2: 'They can say yes, or no, freely',
-  3: 'Walk to the door together',
-  4: 'Drop the plate',
-  5: 'Fictional example: 8 → 3',
+  3: 'They can say yes, or no, freely',
+  4: 'Her friend waits outside.',
+  5: 'Drop the plate',
+  6: 'Fictional example: 8 → 3',
 };
 
 function parseBeatParam(): number | null {
   const raw = readQueryFlag('beat');
   if (!raw) return null;
   const parsed = Number.parseInt(raw, 10);
-  if (parsed >= 1 && parsed <= 5) return parsed;
+  if (parsed >= 1 && parsed <= 6) return parsed;
   return null;
 }
 
@@ -38,15 +40,16 @@ function isAutoplayParam(): boolean {
 }
 
 function computePhoneScale(): number {
-  if (typeof window === 'undefined') return 1.16;
-  // Reserve space for page padding (32), role pill + gap (46), bezel border + shadow (15), caption + gap (62)
-  const availH = Math.max(320, window.innerHeight - 144 - BEZEL_BORDER * 2);
-  // Two phones + gap + horizontal page padding
-  const gap = Math.max(48, Math.min(120, Math.round(window.innerWidth * 0.06)));
+  if (typeof window === 'undefined') return 1.5;
+  // Reserve space for: top pad (10) + plain role label (24) + col gap (5)
+  // + bezel border (8) + shadow (6) + phones-to-caption gap (10)
+  // + 40px caption (46) + bottom edge margin (44) = 153px
+  const availH = Math.max(320, window.innerHeight - 145 - BEZEL_BORDER * 2);
+  const gap = Math.max(44, Math.min(110, Math.round(window.innerWidth * 0.055)));
   const availW = Math.max(320, window.innerWidth - 64 - gap - BEZEL_BORDER * 4);
   const scaleH = availH / PHONE_H;
   const scaleW = availW / (PHONE_W * 2);
-  return Math.max(0.45, Math.min(1.25, scaleH, scaleW));
+  return Math.max(0.45, Math.min(1.5, scaleH, scaleW));
 }
 
 function clearStageStorage(): void {
@@ -69,6 +72,25 @@ function isElementInteractive(el: Element): boolean {
   return true;
 }
 
+function isElementVisible(el: Element): boolean {
+  const rect = el.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return false;
+  const style = el.ownerDocument.defaultView?.getComputedStyle(el);
+  if (!style) return true;
+  return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+}
+
+function isClangLandedInDoc(doc: Document): boolean {
+  if (doc.querySelector('[data-clang-phase="landed"]')) {
+    return true;
+  }
+  const clangWord = doc.querySelector('[data-testid="clang-word"]');
+  if (clangWord && isElementVisible(clangWord)) {
+    return true;
+  }
+  return false;
+}
+
 export function Stage() {
   const [hashKey, setHashKey] = useState<string>(() =>
     typeof window === 'undefined' ? '' : `${window.location.search}${window.location.hash}`,
@@ -87,15 +109,17 @@ export function Stage() {
   const initialBeat = parseBeatParam();
 
   const [resetCount, setResetCount] = useState(0);
-  const [beat, setBeat] = useState<number>(initialBeat ?? 0);
+  const [beat, setBeat] = useState<number>(initialBeat ?? 1);
   const [beatDone, setBeatDone] = useState<number>(0);
   const [playing, setPlaying] = useState(false);
+  const [hasStarted, setHasStarted] = useState<boolean>(() => autoplay || initialBeat !== null);
   const [phoneScale, setPhoneScale] = useState<number>(() => computePhoneScale());
 
   const leftRef = useRef<HTMLIFrameElement | null>(null);
   const rightRef = useRef<HTMLIFrameElement | null>(null);
   const runTokenRef = useRef(0);
   const hasStartedRunRef = useRef(false);
+  const syncFlagsRef = useRef({ doorwaySent: false, clangSent: false });
 
   useEffect(() => {
     clearStageStorage();
@@ -106,6 +130,48 @@ export function Stage() {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  const postToFriend = useCallback((type: StageFriendMessage['type']) => {
+    try {
+      const win = rightRef.current?.contentWindow;
+      if (!win) return;
+      const msg: StageFriendMessage = { source: STAGE_MSG_SOURCE, type };
+      win.postMessage(msg, window.location.origin);
+    } catch {
+      // Ignore transient iframe reload errors
+    }
+  }, []);
+
+  // Continuous lightweight sync so manual clicks in the requester phone also drive
+  // the friend phone's doorway waiting scene and ON-impact clang reveal.
+  useEffect(() => {
+    syncFlagsRef.current = { doorwaySent: false, clangSent: false };
+    const timer = window.setInterval(() => {
+      try {
+        const leftDoc = leftRef.current?.contentDocument;
+        if (!leftDoc || leftDoc.readyState !== 'complete') return;
+
+        if (leftDoc.querySelector('[data-testid="send-whatsapp"]')) {
+          syncFlagsRef.current = { doorwaySent: false, clangSent: false };
+          return;
+        }
+
+        if (!syncFlagsRef.current.doorwaySent && leftDoc.querySelector('[data-testid="walked-in"]')) {
+          syncFlagsRef.current.doorwaySent = true;
+          postToFriend('doorway-wait');
+        }
+
+        if (!syncFlagsRef.current.clangSent && isClangLandedInDoc(leftDoc)) {
+          syncFlagsRef.current.clangSent = true;
+          postToFriend('clang-landed');
+        }
+      } catch {
+        // Ignore transient iframe load errors
+      }
+    }, 50);
+
+    return () => window.clearInterval(timer);
+  }, [postToFriend, resetCount]);
 
   const isActive = useCallback((token: number) => runTokenRef.current === token, []);
 
@@ -122,7 +188,7 @@ export function Stage() {
             window.clearInterval(poll);
             resolve(false);
           }
-        }, 50);
+        }, 40);
         window.setTimeout(() => window.clearInterval(poll), ms + 60);
       });
     },
@@ -135,6 +201,7 @@ export function Stage() {
         ref: React.RefObject<HTMLIFrameElement | null>;
         selector: string;
         requireEnabled?: boolean;
+        requireVisible?: boolean;
       }>,
       token: number,
       timeoutMs = 10000,
@@ -147,7 +214,11 @@ export function Stage() {
             const doc = t.ref.current?.contentDocument;
             if (doc && doc.readyState === 'complete') {
               const found = doc.querySelector(t.selector);
-              if (found && (!t.requireEnabled || isElementInteractive(found))) {
+              if (
+                found &&
+                (!t.requireEnabled || isElementInteractive(found)) &&
+                (!t.requireVisible || isElementVisible(found))
+              ) {
                 return { el: found, selector: t.selector };
               }
             }
@@ -155,7 +226,7 @@ export function Stage() {
             // Ignore transient cross-navigation access while iframe reloads
           }
         }
-        const ok = await waitMs(35, token);
+        const ok = await waitMs(30, token);
         if (!ok) return null;
       }
       return null;
@@ -170,11 +241,38 @@ export function Stage() {
       token: number,
       timeoutMs = 10000,
       requireEnabled = false,
+      requireVisible = false,
     ): Promise<T | null> => {
-      const hit = await waitForAny([{ ref, selector, requireEnabled }], token, timeoutMs);
+      const hit = await waitForAny(
+        [{ ref, selector, requireEnabled, requireVisible }],
+        token,
+        timeoutMs,
+      );
       return hit ? (hit.el as T) : null;
     },
     [waitForAny],
+  );
+
+  const waitForClangImpact = useCallback(
+    async (token: number, timeoutMs = 6000): Promise<boolean> => {
+      const deadline = performance.now() + timeoutMs;
+      while (performance.now() < deadline) {
+        if (!isActive(token)) return false;
+        try {
+          const leftDoc = leftRef.current?.contentDocument;
+          if (leftDoc && leftDoc.readyState === 'complete' && isClangLandedInDoc(leftDoc)) {
+            syncFlagsRef.current.clangSent = true;
+            postToFriend('clang-landed');
+            return true;
+          }
+        } catch {
+          // Ignore transient errors
+        }
+        await nextFrame();
+      }
+      return false;
+    },
+    [isActive, postToFriend],
   );
 
   const clickTestId = useCallback(
@@ -246,18 +344,42 @@ export function Stage() {
     [isActive, waitForSelector],
   );
 
-  const isCleanInitialState = useCallback((): boolean => {
+  const ensureElementVisibleInScroll = useCallback((el: Element) => {
+    try {
+      const container = el.closest('.screen-body');
+      if (!container) return;
+      const elRect = el.getBoundingClientRect();
+      const boxRect = container.getBoundingClientRect();
+      if (elRect.bottom > boxRect.bottom - 6) {
+        container.scrollTop += elRect.bottom - boxRect.bottom + 14;
+      }
+    } catch {
+      // Ignore scroll adjustment errors
+    }
+  }, []);
+
+  const isCleanInitialOrPrepared = useCallback((): boolean => {
     try {
       const leftDoc = leftRef.current?.contentDocument;
       const rightDoc = rightRef.current?.contentDocument;
       if (!leftDoc || !rightDoc) return false;
       if (leftDoc.readyState !== 'complete' || rightDoc.readyState !== 'complete') return false;
-      const hasRung = Boolean(leftDoc.querySelector('[data-testid="rung-teacher"]'));
+      const leftReady =
+        Boolean(leftDoc.querySelector('[data-testid="rung-teacher"]')) ||
+        Boolean(leftDoc.querySelector('[data-testid="send-whatsapp"]'));
       const hasFriendChat = Boolean(rightDoc.querySelector('[data-testid="friend-chat"]'));
       const hasLeftoverPass = Boolean(rightDoc.querySelector('[data-testid="friend-incoming-pass"]'));
       const hasLeftoverReply = Boolean(rightDoc.querySelector('[data-testid="friend-outgoing-reply"]'));
+      const hasLeftoverWait = Boolean(rightDoc.querySelector('[data-testid="friend-wait-scene"]'));
       const hasLeftoverMilo = Boolean(rightDoc.querySelector('[data-testid="friend-milo-moment"]'));
-      return hasRung && hasFriendChat && !hasLeftoverPass && !hasLeftoverReply && !hasLeftoverMilo;
+      return (
+        leftReady &&
+        hasFriendChat &&
+        !hasLeftoverPass &&
+        !hasLeftoverReply &&
+        !hasLeftoverWait &&
+        !hasLeftoverMilo
+      );
     } catch {
       return false;
     }
@@ -266,14 +388,36 @@ export function Stage() {
   const waitIframesReady = useCallback(
     async (token: number): Promise<boolean> => {
       const [leftReady, rightReady] = await Promise.all([
-        waitForSelector(leftRef, '[data-testid="rung-teacher"]', token, 15000),
+        waitForAny(
+          [
+            { ref: leftRef, selector: '[data-testid="rung-teacher"]' },
+            { ref: leftRef, selector: '[data-testid="send-whatsapp"]' },
+          ],
+          token,
+          15000,
+        ),
         waitForSelector(rightRef, '[data-testid="friend-chat"]', token, 15000),
       ]);
       if (!leftReady || !rightReady || !isActive(token)) return false;
-      // Allow iframe React effects (BroadcastChannel subscriptions) to settle
-      return waitMs(150, token);
+      return waitMs(120, token);
     },
-    [isActive, waitForSelector, waitMs],
+    [isActive, waitForAny, waitForSelector, waitMs],
+  );
+
+  // Advance requester phone from Screen 1 -> Screen 2 (already filled pass builder)
+  const ensureBuiltPass = useCallback(
+    async (token: number): Promise<boolean> => {
+      const leftDoc = leftRef.current?.contentDocument;
+      if (leftDoc?.querySelector('[data-testid="send-whatsapp"]')) {
+        return isActive(token);
+      }
+      if (!(await clickTestId(leftRef, 'rung-teacher', token))) return false;
+      if (!(await setSliderValue(leftRef, 'awkward-slider', 8, token))) return false;
+      if (!(await clickTestId(leftRef, 'build-pass', token))) return false;
+      const sendBtn = await waitForSelector(leftRef, '[data-testid="send-whatsapp"]', token);
+      return Boolean(sendBtn && isActive(token));
+    },
+    [clickTestId, isActive, setSliderValue, waitForSelector],
   );
 
   const remountIframes = useCallback(
@@ -281,7 +425,8 @@ export function Stage() {
       const prevLeft = leftRef.current;
       const prevRight = rightRef.current;
       clearStageStorage();
-      setBeat(0);
+      syncFlagsRef.current = { doorwaySent: false, clangSent: false };
+      setBeat(1);
       setBeatDone(0);
       setResetCount((c) => c + 1);
       const deadline = performance.now() + 5000;
@@ -302,17 +447,57 @@ export function Stage() {
     [isActive],
   );
 
+  const unlockRequesterAudio = useCallback(() => {
+    try {
+      const leftWin = leftRef.current?.contentWindow as
+        | (Window & {
+            AudioContext?: typeof AudioContext;
+            webkitAudioContext?: typeof AudioContext;
+          })
+        | null
+        | undefined;
+      if (!leftWin) return;
+
+      const AudioCtor = leftWin.AudioContext ?? leftWin.webkitAudioContext;
+      if (AudioCtor) {
+        const ctx = new AudioCtor();
+        if (ctx.state === 'suspended') {
+          void ctx.resume().catch(() => {});
+        }
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch {
+          // Ignore silent buffer playback errors
+        }
+      }
+
+      try {
+        leftWin.document.body?.click();
+      } catch {
+        // Ignore click dispatch errors
+      }
+    } catch {
+      // Ignore audio unlock errors
+    }
+  }, []);
+
   const reset = useCallback(() => {
     runTokenRef.current += 1;
     hasStartedRunRef.current = false;
+    syncFlagsRef.current = { doorwaySent: false, clangSent: false };
     clearStageStorage();
     setPlaying(false);
-    setBeat(0);
+    setHasStarted(autoplay);
+    setBeat(1);
     setBeatDone(0);
     setResetCount((c) => c + 1);
-  }, []);
+  }, [autoplay]);
 
-  // Confirm pass send (supports R2 sent-confirm AND R1 immediate pass-sent fallback)
+  // Confirm pass send (supports sent-confirm AND immediate pass-sent fallback)
   const confirmSendAndWaitPass = useCallback(
     async (
       token: number,
@@ -337,7 +522,6 @@ export function Stage() {
         return Boolean(tile && isActive(token));
       }
 
-      // If open-pass-tile appeared immediately while sent-confirm also exists, still confirm
       const maybeConfirm = leftRef.current?.contentDocument?.querySelector<HTMLElement>(
         '[data-testid="sent-confirm"]',
       );
@@ -353,18 +537,16 @@ export function Stage() {
   const jumpToBeat = useCallback(
     async (targetBeat: number, token: number, needsFreshIframes: boolean): Promise<void> => {
       clearStageStorage();
-      if (needsFreshIframes || !isCleanInitialState()) {
+      if (needsFreshIframes && !isCleanInitialOrPrepared()) {
         if (!(await remountIframes(token))) return;
       }
 
       if (!(await waitIframesReady(token))) return;
+      if (!(await ensureBuiltPass(token))) return;
       hasStartedRunRef.current = true;
 
-      // Beat 1: Build Pass (teacher, awkward 8, default chips) -> Open WhatsApp -> I sent it -> friend bubble
+      // Beat 1: Built pass -> send -> invitation on friend phone
       setBeat(1);
-      if (!(await clickTestId(leftRef, 'rung-teacher', token))) return;
-      if (!(await setSliderValue(leftRef, 'awkward-slider', 8, token))) return;
-      if (!(await clickTestId(leftRef, 'build-pass', token))) return;
       if (!(await clickTestId(leftRef, 'send-whatsapp', token))) return;
       if (!(await confirmSendAndWaitPass(token))) return;
       if (targetBeat === 1) {
@@ -372,52 +554,70 @@ export function Stage() {
         return;
       }
 
-      // Beat 2: Friend opens card -> "I can come" -> reply bubble on both phones
+      // Beat 2: Friend opens Wingman card (both equal choices visible)
       setBeat(2);
       if (!(await clickTestId(rightRef, 'open-pass-tile', token))) return;
-      if (!(await clickTestId(rightRef, 'friend-yes', token))) return;
-      if (!(await clickTestId(rightRef, 'send-in-chat', token))) return;
-      if (!(await waitForSelector(rightRef, '[data-testid="friend-outgoing-reply"]', token))) {
-        return;
-      }
-      await waitForAny(
-        [
-          { ref: leftRef, selector: '[data-testid="requester-friend-reply"]' },
-          { ref: leftRef, selector: '[data-testid="friend-coming"]', requireEnabled: true },
-        ],
-        token,
-        2500,
-      );
+      const [yesBtn, noBtn] = await Promise.all([
+        waitForSelector(rightRef, '[data-testid="friend-yes"]', token, 10000, true, true),
+        waitForSelector(rightRef, '[data-testid="friend-no"]', token, 10000, true, true),
+      ]);
+      if (!yesBtn || !noBtn || !isActive(token)) return;
       if (targetBeat === 2) {
         setBeatDone(2);
         return;
       }
 
-      // Beat 3: Requester taps "My friend is coming" (fallback: next-door) -> Door scene
+      // Beat 3: Friend selects "I can come" -> sends in chat -> reply visible on BOTH phones
       setBeat(3);
-      if (!(await clickFirstTestId(leftRef, ['friend-coming', 'next-door'], token))) return;
-      if (!(await waitForSelector(leftRef, '[data-testid="walked-in"]', token))) return;
+      if (!(await clickTestId(rightRef, 'friend-yes', token))) return;
+      if (!(await clickTestId(rightRef, 'send-in-chat', token))) return;
+      const [friendReplyEl, requesterReplyEl] = await Promise.all([
+        waitForSelector(rightRef, '[data-testid="friend-outgoing-reply"]', token, 10000, false, true),
+        waitForSelector(leftRef, '[data-testid="requester-friend-reply"]', token, 10000, false, true),
+      ]);
+      if (!friendReplyEl || !requesterReplyEl || !isActive(token)) return;
       if (targetBeat === 3) {
         setBeatDone(3);
         return;
       }
 
-      // Beat 4: Requester taps completion (walked-in) -> clang + friend Milo moment
+      // Beat 4: Requester taps "My friend is coming" -> Doorway + friend waits outside 4B
+      if (!(await clickFirstTestId(leftRef, ['friend-coming', 'next-door'], token))) return;
+      if (!(await waitForSelector(leftRef, '[data-testid="walked-in"]', token))) return;
       setBeat(4);
-      if (!(await clickTestId(leftRef, 'walked-in', token))) return;
-      const [clangReady, miloReady] = await Promise.all([
-        waitForSelector(leftRef, '[data-testid="clang"]', token),
-        waitForSelector(rightRef, '[data-testid="friend-milo-moment"]', token),
+      syncFlagsRef.current.doorwaySent = true;
+      postToFriend('doorway-wait');
+      const [waitSceneEl, waitBubbleEl] = await Promise.all([
+        waitForSelector(rightRef, '[data-testid="friend-wait-scene"]', token, 10000, false, true),
+        waitForSelector(rightRef, '[data-testid="friend-wait-bubble"]', token, 10000, false, true),
       ]);
-      if (!clangReady || !miloReady || !isActive(token)) return;
+      if (!waitSceneEl || !waitBubbleEl || !isActive(token)) return;
       if (targetBeat === 4) {
         setBeatDone(4);
         return;
       }
 
-      // Beat 5: Requester taps rating 3 -> big "8 -> 3" (fallback: fictional-bars)
+      // Beat 5: Requester taps completion -> clang lands -> friend reveals Done + Milos ON impact
       setBeat(5);
-      if (!(await clickTestId(leftRef, 'rating-3', token))) return;
+      if (!(await clickTestId(leftRef, 'walked-in', token))) return;
+      if (!(await waitForClangImpact(token))) return;
+      if (!(await waitForSelector(rightRef, '[data-testid="friend-milo-moment"]', token))) return;
+      if (targetBeat === 5) {
+        setBeatDone(5);
+        return;
+      }
+
+      // Beat 6: Requester taps rating-3 -> caption switches immediately -> big "8 -> 3"
+      const ratingEl = await waitForSelector<HTMLElement>(
+        leftRef,
+        '[data-testid="rating-3"]',
+        token,
+        10000,
+        true,
+      );
+      if (!ratingEl || !isActive(token)) return;
+      ratingEl.click();
+      setBeat(6);
       const resultShown = await waitForAny(
         [
           { ref: leftRef, selector: '[data-testid="big-result"]' },
@@ -426,17 +626,21 @@ export function Stage() {
         token,
       );
       if (!resultShown || !isActive(token)) return;
-      setBeatDone(5);
+      ensureElementVisibleInScroll(resultShown.el);
+      setBeatDone(6);
     },
     [
       clickFirstTestId,
       clickTestId,
       confirmSendAndWaitPass,
+      ensureBuiltPass,
+      ensureElementVisibleInScroll,
       isActive,
-      isCleanInitialState,
+      isCleanInitialOrPrepared,
+      postToFriend,
       remountIframes,
-      setSliderValue,
       waitForAny,
+      waitForClangImpact,
       waitForSelector,
       waitIframesReady,
     ],
@@ -446,14 +650,21 @@ export function Stage() {
     const token = ++runTokenRef.current;
     clearStageStorage();
 
-    if (hasStartedRunRef.current || !isCleanInitialState()) {
+    if (hasStartedRunRef.current && !isCleanInitialOrPrepared()) {
       if (!(await remountIframes(token))) return;
     }
 
     setPlaying(true);
+    setHasStarted(true);
     setBeatDone(0);
 
     if (!(await waitIframesReady(token))) {
+      if (isActive(token)) setPlaying(false);
+      return;
+    }
+
+    // Start the 20-second cut ALREADY on the built pass (already filled)
+    if (!(await ensureBuiltPass(token))) {
       if (isActive(token)) setPlaying(false);
       return;
     }
@@ -463,75 +674,94 @@ export function Stage() {
     const waitUntil = (elapsedMs: number) =>
       waitMs(Math.max(0, startTime + elapsedMs - performance.now()), token);
 
-    // Beat 1 (0–4 s): Build Pass -> Open WhatsApp -> I sent it -> friend bubble
+    // Beat 1 (0.0–3.0 s): Built pass -> send -> invitation lands on friend phone by 2.5 s
     setBeat(1);
-    if (!(await clickTestId(leftRef, 'rung-teacher', token))) return;
-    if (!(await setSliderValue(leftRef, 'awkward-slider', 8, token))) return;
-    if (!(await clickTestId(leftRef, 'build-pass', token))) return;
-    if (!(await waitForSelector(leftRef, '[data-testid="send-whatsapp"]', token))) return;
-
-    if (!(await waitUntil(1800))) return;
+    if (!(await waitUntil(900))) return;
     if (!(await clickTestId(leftRef, 'send-whatsapp', token))) return;
-    if (!(await confirmSendAndWaitPass(token, () => waitUntil(2600)))) return;
+    if (!(await confirmSendAndWaitPass(token, () => waitUntil(1650)))) return;
+    // Invitation has landed on friend phone (~1.8 s <= 2.5 s)
 
-    if (!(await waitUntil(3300))) return;
+    if (!(await waitUntil(2350))) return;
     setBeatDone(1);
-    if (!(await waitUntil(4000))) return;
+    if (!(await waitUntil(3000))) return;
 
-    // Beat 2 (4–9 s): Friend bubble -> card -> "I can come" -> reply bubble on both phones
+    // Beat 2 (3.0–6.2 s): Friend opens card; both choices sit >= 2.0 s before "I can come"
     setBeat(2);
-    if (!(await waitUntil(4600))) return;
     if (!(await clickTestId(rightRef, 'open-pass-tile', token))) return;
+    const [yesBtn, noBtn] = await Promise.all([
+      waitForSelector(rightRef, '[data-testid="friend-yes"]', token, 10000, true, true),
+      waitForSelector(rightRef, '[data-testid="friend-no"]', token, 10000, true, true),
+    ]);
+    if (!yesBtn || !noBtn || !isActive(token)) return;
+    const choicesVisibleAt = performance.now();
 
-    if (!(await waitUntil(6400))) return;
+    if (!(await waitUntil(3900))) return;
+    setBeatDone(2);
+
+    // Hold both choices visible for at least 2.0 s before tapping "I can come"
+    const choicesHoldDone = Math.max(startTime + 5200, choicesVisibleAt + 2050);
+    if (!(await waitMs(Math.max(0, choicesHoldDone - performance.now()), token))) return;
     if (!(await clickTestId(rightRef, 'friend-yes', token))) return;
 
-    if (!(await waitUntil(7600))) return;
+    if (!(await waitUntil(6200))) return;
     if (!(await clickTestId(rightRef, 'send-in-chat', token))) return;
-    if (!(await waitForSelector(rightRef, '[data-testid="friend-outgoing-reply"]', token))) {
-      return;
-    }
-    await waitForAny(
-      [
-        { ref: leftRef, selector: '[data-testid="requester-friend-reply"]' },
-        { ref: leftRef, selector: '[data-testid="friend-coming"]', requireEnabled: true },
-      ],
-      token,
-      2500,
-    );
 
-    if (!(await waitUntil(8300))) return;
-    setBeatDone(2);
-    if (!(await waitUntil(9000))) return;
-
-    // Beat 3 (9–13 s): "My friend is coming" (fallback: next-door) -> Door scene
+    // Beat 3 (6.2–8.5 s): Reply visible on BOTH phones; hold "I can come. Where should we meet?" >= 1.5 s
     setBeat(3);
-    if (!(await waitUntil(9500))) return;
+    const [friendReplyEl, requesterReplyEl] = await Promise.all([
+      waitForSelector(rightRef, '[data-testid="friend-outgoing-reply"]', token, 10000, false, true),
+      waitForSelector(leftRef, '[data-testid="requester-friend-reply"]', token, 10000, false, true),
+    ]);
+    if (!friendReplyEl || !requesterReplyEl || !isActive(token)) return;
+    const replyBothVisibleAt = performance.now();
+
+    if (!(await waitMs(550, token))) return;
+    setBeatDone(3);
+
+    // Hold reply visible on BOTH phones for >= 1.5 s BEFORE tapping "My friend is coming"
+    const replyHoldDone = Math.max(startTime + 8300, replyBothVisibleAt + 1550);
+    if (!(await waitMs(Math.max(0, replyHoldDone - performance.now()), token))) return;
+
+    // Beat 4 (8.5–13.0 s): Walk / doorway beat — requester at 4B, friend waits outside 4B
     if (!(await clickFirstTestId(leftRef, ['friend-coming', 'next-door'], token))) return;
     if (!(await waitForSelector(leftRef, '[data-testid="walked-in"]', token))) return;
+    setBeat(4);
+    syncFlagsRef.current.doorwaySent = true;
+    postToFriend('doorway-wait');
 
-    if (!(await waitUntil(12100))) return;
-    setBeatDone(3);
+    const [waitSceneEl, waitBubbleEl] = await Promise.all([
+      waitForSelector(rightRef, '[data-testid="friend-wait-scene"]', token, 10000, false, true),
+      waitForSelector(rightRef, '[data-testid="friend-wait-bubble"]', token, 10000, false, true),
+    ]);
+    if (!waitSceneEl || !waitBubbleEl || !isActive(token)) return;
+
+    if (!(await waitUntil(10400))) return;
+    setBeatDone(4);
     if (!(await waitUntil(13000))) return;
 
-    // Beat 4 (13–16 s): Completion (walked-in) -> clang + friend Milo moment
-    setBeat(4);
-    if (!(await waitUntil(13400))) return;
-    if (!(await clickTestId(leftRef, 'walked-in', token))) return;
-    const [clangReady, miloReady] = await Promise.all([
-      waitForSelector(leftRef, '[data-testid="clang"]', token),
-      waitForSelector(rightRef, '[data-testid="friend-milo-moment"]', token),
-    ]);
-    if (!clangReady || !miloReady || !isActive(token)) return;
-
-    if (!(await waitUntil(15200))) return;
-    setBeatDone(4);
-    if (!(await waitUntil(16000))) return;
-
-    // Beat 5 (16–20 s): Rating 3 -> big "8 -> 3" (fallback: fictional-bars)
+    // Beat 5 (13.0–16.2 s): Drop the plate — reveal friend's Done + Milos ON impact
     setBeat(5);
-    if (!(await waitUntil(16500))) return;
-    if (!(await clickTestId(leftRef, 'rating-3', token))) return;
+    if (!(await clickTestId(leftRef, 'walked-in', token))) return;
+    if (!(await waitForClangImpact(token))) return;
+    if (!(await waitForSelector(rightRef, '[data-testid="friend-milo-moment"]', token))) return;
+
+    // Capture right after impact while CLANG! + cracked plate + Milos are all up
+    if (!(await waitMs(150, token))) return;
+    setBeatDone(5);
+    if (!(await waitUntil(16200))) return;
+
+    // Beat 6 (16.2–20.0 s): Tap rating-3 -> switch caption to "Fictional example: 8 → 3" ON tap
+    const ratingEl = await waitForSelector<HTMLElement>(
+      leftRef,
+      '[data-testid="rating-3"]',
+      token,
+      10000,
+      true,
+    );
+    if (!ratingEl || !isActive(token)) return;
+    ratingEl.click();
+    setBeat(6);
+
     const resultShown = await waitForAny(
       [
         { ref: leftRef, selector: '[data-testid="big-result"]' },
@@ -540,9 +770,10 @@ export function Stage() {
       token,
     );
     if (!resultShown || !isActive(token)) return;
+    ensureElementVisibleInScroll(resultShown.el);
 
-    if (!(await waitUntil(19000))) return;
-    setBeatDone(5);
+    if (!(await waitUntil(17300))) return;
+    setBeatDone(6);
     if (!(await waitUntil(20000))) return;
 
     if (isActive(token)) {
@@ -552,15 +783,24 @@ export function Stage() {
     clickFirstTestId,
     clickTestId,
     confirmSendAndWaitPass,
+    ensureBuiltPass,
+    ensureElementVisibleInScroll,
     isActive,
-    isCleanInitialState,
+    isCleanInitialOrPrepared,
+    postToFriend,
     remountIframes,
-    setSliderValue,
     waitForAny,
+    waitForClangImpact,
     waitForSelector,
     waitIframesReady,
     waitMs,
   ]);
+
+  const handleStartWithSound = useCallback(() => {
+    unlockRequesterAudio();
+    setHasStarted(true);
+    void play();
+  }, [play, unlockRequesterAudio]);
 
   useEffect(() => {
     window.__stage = { play, reset };
@@ -582,7 +822,7 @@ export function Stage() {
     if (autoplay) {
       const timer = window.setTimeout(() => {
         void play();
-      }, 600);
+      }, 350);
       return () => {
         window.clearTimeout(timer);
         runTokenRef.current += 1;
@@ -594,13 +834,32 @@ export function Stage() {
     };
   }, [autoplay, hashKey, initialBeat, jumpToBeat, play]);
 
-  const caption = BEAT_CAPTIONS[beat] ?? BEAT_CAPTIONS[0];
+  // Interactive mode (no ?autoplay=1): pre-position requester phone on the built pass
+  // whenever fresh iframes mount while waiting for "Start demo with sound".
+  useEffect(() => {
+    if (autoplay || initialBeat !== null || hasStarted || playing) return;
+    const token = ++runTokenRef.current;
+    void (async () => {
+      if (!(await waitIframesReady(token))) return;
+      await ensureBuiltPass(token);
+    })();
+    return () => {
+      if (runTokenRef.current === token) {
+        runTokenRef.current += 1;
+      }
+    };
+  }, [autoplay, ensureBuiltPass, hasStarted, initialBeat, playing, resetCount, waitIframesReady]);
+
+  const caption = BEAT_CAPTIONS[beat] ?? BEAT_CAPTIONS[1];
   const innerW = Math.round(PHONE_W * phoneScale);
   const innerH = Math.round(PHONE_H * phoneScale);
   const bezelW = innerW + BEZEL_BORDER * 2;
   const bezelH = innerH + BEZEL_BORDER * 2;
   const leftSrc = `/?demo=1&clean=1&stage=1&run=${resetCount}#/`;
   const rightSrc = `/?demo=1&clean=1&stage=1&run=${resetCount}#/friend`;
+
+  const showStartButton = !autoplay && initialBeat === null && !hasStarted && !playing;
+  const showResetButton = !clean && hasStarted;
 
   return (
     <div
@@ -609,23 +868,22 @@ export function Stage() {
       data-beat={beat}
       data-beat-done={beatDone}
     >
-      <span className="stage-demo-pill">Dramatised demo</span>
+      <span className="stage-demo-label">Dramatised demo</span>
 
-      {!autoplay && (
+      {showStartButton && (
         <button
           type="button"
           className="stage-play-btn"
           data-testid="stage-play"
-          disabled={playing}
-          onClick={() => void play()}
+          onClick={handleStartWithSound}
         >
-          {playing ? 'Playing' : 'Play'}
+          Start demo with sound
         </button>
       )}
 
       <div className="stage-phones">
         <div className="stage-phone-col">
-          <span className="stage-role-pill is-requester">Requester</span>
+          <span className="stage-role-label">Requester</span>
           <div
             className="stage-bezel"
             style={{ width: `${bezelW}px`, height: `${bezelH}px` }}
@@ -646,7 +904,7 @@ export function Stage() {
         </div>
 
         <div className="stage-phone-col">
-          <span className="stage-role-pill is-friend">Friend</span>
+          <span className="stage-role-label">Friend</span>
           <div
             className="stage-bezel"
             style={{ width: `${bezelW}px`, height: `${bezelH}px` }}
@@ -671,7 +929,7 @@ export function Stage() {
         {caption}
       </p>
 
-      {!clean && (
+      {showResetButton && (
         <button
           type="button"
           className="stage-reset-btn"

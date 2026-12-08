@@ -69,10 +69,14 @@ async function main() {
 
   let browser;
   try {
-    browser = await chromium.launch({
-      executablePath: CHROME_PATH,
-      headless: true,
-    });
+    try {
+      browser = await chromium.launch({
+        executablePath: CHROME_PATH,
+        headless: true,
+      });
+    } catch {
+      browser = await chromium.launch({ headless: true });
+    }
 
     const context = await browser.newContext({
       viewport: { width: 1920, height: 1080 },
@@ -106,7 +110,7 @@ async function main() {
     await page.locator('[data-stage-root]').waitFor({ state: 'visible' });
     await settleFonts(page);
 
-    for (const beat of [1, 2, 3, 4, 5]) {
+    for (const beat of [1, 2, 3, 4, 5, 6]) {
       await page
         .locator(`[data-stage-root][data-beat-done="${beat}"]`)
         .waitFor({ state: 'attached', timeout: 25000 });
@@ -114,7 +118,7 @@ async function main() {
         await settleFonts(page);
       }
       await page.mouse.move(0, 0);
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(beat === 5 ? 60 : 120);
       const name = `stage-0${beat}.png`;
       await page.screenshot({ path: path.join(SHOTS_DIR, name) });
       console.log(`saved ${name}`);

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { subscribeEvents } from '../store';
+import { FriendWaitScene } from './FriendWaitScene';
 import { MiloMoment } from './MiloMoment';
 import './stage.css';
 
@@ -8,8 +9,16 @@ const CHAT_REPLIES = {
   no: "I can't come today.",
 } as const;
 
-// Persists across card open/close within a single iframe load; resets on iframe reload or new pass
-let sessionWalkedIn = false;
+export const STAGE_MSG_SOURCE = 'plus-one-stage';
+
+export type StageFriendMessage =
+  | { source: typeof STAGE_MSG_SOURCE; type: 'doorway-wait' }
+  | { source: typeof STAGE_MSG_SOURCE; type: 'clang-landed' }
+  | { source: typeof STAGE_MSG_SOURCE; type: 'reset-stage' };
+
+// Persist across card open/close within a single iframe load; reset on iframe reload or new pass
+let sessionWaitingOutside = false;
+let sessionClangLanded = false;
 
 interface FriendChatProps {
   incomingPass: boolean;
@@ -26,21 +35,72 @@ export function FriendChat({
   walkedIn: walkedInProp,
   onOpenCard,
 }: FriendChatProps) {
-  const [walkedInState, setWalkedInState] = useState<boolean>(() => sessionWalkedIn);
+  const [waitingOutside, setWaitingOutside] = useState<boolean>(() => sessionWaitingOutside);
+  const [clangLanded, setClangLanded] = useState<boolean>(() => sessionClangLanded);
+  const threadRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    return subscribeEvents((ev) => {
-      if (ev.type === 'walked-in') {
-        sessionWalkedIn = true;
-        setWalkedInState(true);
-      } else if (ev.type === 'pass-sent') {
-        sessionWalkedIn = false;
-        setWalkedInState(false);
+    const inIframe = typeof window !== 'undefined' && window.parent !== window;
+    let fallbackTimer: number | null = null;
+
+    const unsub = subscribeEvents((ev) => {
+      if (ev.type === 'pass-sent') {
+        if (fallbackTimer !== null) {
+          window.clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+        sessionWaitingOutside = false;
+        sessionClangLanded = false;
+        setWaitingOutside(false);
+        setClangLanded(false);
+      } else if (ev.type === 'walked-in' && !inIframe) {
+        // Standalone non-stage fallback: match ClangScreen HOLD_MS + DROP_MS (480ms)
+        fallbackTimer = window.setTimeout(() => {
+          sessionClangLanded = true;
+          setClangLanded(true);
+        }, 480);
       }
     });
+
+    const onMessage = (event: MessageEvent<unknown>) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as Partial<StageFriendMessage> | null;
+      if (!data || data.source !== STAGE_MSG_SOURCE) return;
+
+      if (data.type === 'doorway-wait') {
+        sessionWaitingOutside = true;
+        setWaitingOutside(true);
+      } else if (data.type === 'clang-landed') {
+        sessionWaitingOutside = true;
+        sessionClangLanded = true;
+        setWaitingOutside(true);
+        setClangLanded(true);
+      } else if (data.type === 'reset-stage') {
+        sessionWaitingOutside = false;
+        sessionClangLanded = false;
+        setWaitingOutside(false);
+        setClangLanded(false);
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => {
+      unsub();
+      window.removeEventListener('message', onMessage);
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+      }
+    };
   }, []);
 
-  const showClangMoment = (walkedInProp ?? walkedInState) && replyChoice !== false;
+  const showWaitMoment = waitingOutside && replyChoice !== false;
+  const showClangMoment = (walkedInProp ?? clangLanded) && replyChoice !== false;
+
+  useEffect(() => {
+    const el = threadRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [incomingPass, replyChoice, showWaitMoment, showClangMoment]);
 
   return (
     <div className="friend-chat" data-testid="friend-chat">
@@ -51,7 +111,7 @@ export function FriendChat({
         <span className="friend-chat-name">Mei</span>
       </header>
 
-      <div className="friend-chat-thread" aria-live="polite">
+      <div className="friend-chat-thread" ref={threadRef} aria-live="polite">
         <span className="friend-chat-date">Today</span>
 
         {incomingPass && (
@@ -102,6 +162,24 @@ export function FriendChat({
               {replyChoice ? CHAT_REPLIES.yes : CHAT_REPLIES.no}
             </p>
           </div>
+        )}
+
+        {showWaitMoment && (
+          <>
+            <div
+              className="friend-wait-card friend-chat-pop"
+              data-testid="friend-wait-scene"
+            >
+              <FriendWaitScene />
+            </div>
+
+            <div
+              className="friend-chat-bubble is-outgoing is-yes friend-chat-pop"
+              data-testid="friend-wait-bubble"
+            >
+              <p className="friend-chat-text">I&apos;ll wait here.</p>
+            </div>
+          </>
         )}
 
         {showClangMoment && (
