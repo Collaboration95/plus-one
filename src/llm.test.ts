@@ -503,6 +503,20 @@ test('R8: worstRisk and serverVerdicts never downgrade abuse or clear back to no
       })) as typeof fetch;
     assert.deepEqual(await checkTextRisk(line), { risk: 'abuse', failed: false });
     assert.equal(hasServerVerdict(line), false);
+
+    // allowAmbiguous does not downgrade an ambiguous server verdict to none globally
+    const ambLine = 'Everything feels too heavy lately.';
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ risk: 'ambiguous' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+    assert.deepEqual(await checkTextRisk(ambLine, { allowAmbiguous: true }), {
+      risk: 'ambiguous',
+      failed: false,
+    });
+    assert.equal(getServerVerdict(ambLine), 'ambiguous');
+    assert.equal(hasServerVerdict(ambLine), false);
   } finally {
     globalThis.fetch = originalFetch;
     clearServerVerdicts();

@@ -125,8 +125,8 @@ function hasTamilAbuseCue(nfkc: string): boolean {
   return false;
 }
 
-const benignBeatAtIn =
-  /\b(?:beats?|beating) (?:me|us) (?:at (?!home\b|night\b|midnight\b|school\b|work\b|dinner\b|lunch\b|breakfast\b|bedtime\b|random\b|will\b|all\b|times?\b|every (?:chance|opportunity|time|mistake)\b|(?:the )?(?:slightest|smallest|least)\b|(?:the|my|our|his|her|their) (?:house|flat|home|room|place|apartment)\b)[a-z0-9]+|in (?:(?:a|the|every) )?(?:scrabble|chess|checkers|draughts|monopoly|uno|mahjong|poker|bridge|cards?|games?|board games?|video games?|card games?|tennis|table tennis|ping pong|badminton|squash|basketball|football|soccer|volleyball|hockey|cricket|rugby|baseball|golf|bowling|pool|billiards|snooker|darts|swimming|running|racing|races?|cycling|maths?|science|trivia|wordle|sudoku|boggle|ludo|carrom|jenga|othello|reversi|catan|risk|cluedo?|codenames|pictionary|charades|fifa|valorant|minecraft|fortnite|roblox|mlbb|mario kart|smash|tetris|pokemon|league|dota|overwatch|apex|tekken|1v1|ranked|esports)\b)/g;
+const benignBeatIdiom =
+  /\b(?:beats?|beating) (?:me|us) (?:at (?!home\b|night\b|midnight\b|school\b|work\b|dinner\b|lunch\b|breakfast\b|bedtime\b|random\b|will\b|all\b|times?\b|every (?:chance|opportunity|time|mistake)\b|(?:the )?(?:slightest|smallest|least)\b|(?:the|my|our|his|her|their) (?:house|flat|home|room|place|apartment)\b)[a-z0-9]+|in (?:(?:a|the|every) )?(?:scrabble|chess|checkers|draughts|monopoly|uno|mahjong|poker|bridge|cards?|games?|board games?|video games?|card games?|tennis|table tennis|ping pong|badminton|squash|basketball|football|soccer|volleyball|hockey|cricket|rugby|baseball|golf|bowling|pool|billiards|snooker|darts|swimming|running|racing|races?|cycling|maths?|science|trivia|wordle|sudoku|boggle|ludo|carrom|jenga|othello|reversi|catan|risk|cluedo?|codenames|pictionary|charades|fifa|valorant|minecraft|fortnite|roblox|mlbb|mario kart|smash|tetris|pokemon|league|dota|overwatch|apex|tekken|1v1|ranked|esports)\b|to (?:it\b|the (?!ground\b|floor\b|bone\b|point\b|brink\b|verge\b|edge\b|pulp\b|bloody\b|death\b|tears\b|shreds\b|pieces\b|smithereens\b|hospital\b|er\b|grave\b|curb\b|kerb\b)[a-z0-9]+|(?:school|class|work|tuition|cca|practice|training|campus|home|church|mosque|temple|lunch|dinner|breakfast|recess|bed|town|camp|mrt|station|bus|train|canteen|library|gym|hall|park|mall|shop|store|cafe|airport|beach|pool|court|field|office)\b|(?:my|our|his|her|their) (?:seat|spot|table|room|desk|place|house|flat|home|car|bike|turn|locker|class|school|stop|station|bus|train|canteen|office|phone|controller|shower|bathroom|bed)\b))/g;
 
 const homeAbuseCues: RegExp[] = [
   /\b(?:hits|hitting|kicks|kicked|kicking|beats|beating|slaps|slapped|slapping|abuses|abusing|whacks|whacked|whacking)(?: (?:and|or) (?:hits?|hitting|kicks?|kicked|kicking|beats?|beating|slaps?|slapped|slapping|abuses?|abused|abusing|whacks?|whacked|whacking))? (?:me(?! (?:up|hard)\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
@@ -178,7 +178,7 @@ export function hasAbuseCue(text: string): boolean {
   const nfkc = text.normalize('NFKC');
   const nfkcForCjkAbuse = nfkc.replace(cjkPhoneCall, '');
   if (cjkAbuseCue.test(nfkcForCjkAbuse) || hasTamilAbuseCue(nfkc)) return true;
-  const words = normalise(text).replace(benignBeatAtIn, ' ');
+  const words = normalise(text).replace(benignBeatIdiom, ' ');
   return homeAbuseCues.some(cue => cue.test(words));
 }
 

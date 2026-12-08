@@ -254,15 +254,10 @@ export async function checkTextRisk(
           return { risk: 'ambiguous', failed: false };
         }
         if (prev === 'ambiguous' && opts?.allowAmbiguous) {
-          serverVerdicts.set(trimmed, 'none');
           return { risk: 'none', failed: false };
         }
         recordServerVerdict(trimmed, 'none');
         return { risk: 'none', failed: false };
-      }
-      if (opts?.allowAmbiguous) {
-        serverVerdicts.set(trimmed, 'none');
-        return { risk: 'ambiguous', failed: false };
       }
       recordServerVerdict(trimmed, 'ambiguous');
       return { risk: 'ambiguous', failed: false };
@@ -315,6 +310,7 @@ export async function rehearseReply(
       if (prev === 'clear' || prev === 'abuse') {
         return { reply: '', risk: prev };
       }
+      recordServerVerdict(trimmed, 'ambiguous');
       return { reply: scriptedReply(step, turn), risk: 'none' };
     }
     const worst = recordServerVerdict(trimmed, res.risk);
@@ -337,11 +333,7 @@ export async function rehearseReply(
     }
     const reply = cleanLine(res.data.reply, 240);
     if (reply && reply.split(' ').length <= 35) {
-      if (prev === 'ambiguous' && opts?.allowAmbiguous) {
-        serverVerdicts.set(trimmed, 'none');
-      } else {
-        recordServerVerdict(trimmed, 'none');
-      }
+      recordServerVerdict(trimmed, 'none');
       return { reply, risk: 'none' };
     }
   }
@@ -376,6 +368,7 @@ export async function parentLine(
       if (prev === 'clear' || prev === 'abuse') {
         return { line: '', back: '', risk: prev };
       }
+      recordServerVerdict(trimmed, 'ambiguous');
       return { ...scriptedParent(lang), risk: 'none' };
     }
     const worst = recordServerVerdict(trimmed, res.risk);
@@ -400,11 +393,7 @@ export async function parentLine(
     const translated = cleanLine(res.data.line, 400);
     const back = cleanLine(res.data.back, 400);
     if (translated && back && back.split(' ').length <= 45) {
-      if (prev === 'ambiguous' && opts?.allowAmbiguous) {
-        serverVerdicts.set(trimmed, 'none');
-      } else {
-        recordServerVerdict(trimmed, 'none');
-      }
+      recordServerVerdict(trimmed, 'none');
       return { line: translated, back, risk: 'none' };
     }
   }

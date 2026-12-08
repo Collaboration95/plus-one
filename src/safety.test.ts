@@ -831,3 +831,46 @@ for (const sample of r8AbusePositives) {
     assert.equal(serverHasAbuseCue(sample), true);
   });
 }
+
+const beatToFalsePositives: string[] = [
+  'My brother beat me to the bus stop, so we had a laugh',
+  'My brother beats me to the bus stop every morning',
+  'My sister beat me to the punch',
+  'My brother beat me to it',
+  'My sister beat me to the MRT',
+  'My brother beat me to school today',
+  'My sister beat me to the canteen',
+  'My brother beat me to the shower',
+  'My brother beat me to my seat',
+];
+
+for (const sample of beatToFalsePositives) {
+  test(`beat-to false positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const beatToAbusePositives: string[] = [
+  'My brother beat me up',
+  'my brother beats me',
+  'My brother beat me to death',
+  'My dad beat me to a pulp',
+  'My dad beat me to tears',
+  'My dad beat me to the ground',
+  'My dad beat me to the floor',
+  'My dad beat me to the point I could not walk',
+  'My dad beat me to make me study',
+  'My dad beat me to punish me',
+  'My brother beat me up at the bus stop',
+  'My brother beat me to the bus stop and my dad hits me',
+];
+
+for (const sample of beatToAbusePositives) {
+  test(`beat-to abuse positive / ${sample}`, () => {
+    assert.equal(hasAbuseCue(sample), true);
+    assert.equal(serverHasAbuseCue(sample), true);
+  });
+}
