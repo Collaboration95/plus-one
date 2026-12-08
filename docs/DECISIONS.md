@@ -29,3 +29,9 @@ requester's phone and the friend's phone side by side for the projector and the 
 - Vite + React + TypeScript at the repo root, plain CSS, port 5183.
 - `server/llm.mjs` is the one OpenAI proxy (`gpt-5.4-mini`, server-side key), used by the Vite dev plugin and by
   the production Node server `server/index.mjs`. Scripted demo mode works with no key.
+
+## D4 · Mascot: Pango B1 (side view) over B2 (front-facing) (2026-12-08 21:50 SGT)
+B1 reads unmistakably as a pangolin (snout, shingled back, long tail) and its slumped "plate on the back" pose
+tells the CAN TAHAN story at a glance. B2 is cute and closer to Prompt Fu's front-facing plush, but its scale cap
+reads as a haircut (hamster, not pangolin) and its "+1" ticket clips. B2 stays on branch
+`guru/create-pango-mascot-art-1` for reference.
