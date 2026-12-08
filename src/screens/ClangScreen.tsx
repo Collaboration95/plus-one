@@ -126,7 +126,7 @@ export function ClangScreen({
   const hasGuess = typeof guessed === 'number' && guessed >= 1 && guessed <= 10;
   const showComparison = didSendPass && hasGuess;
   const questionText = didSendPass
-    ? 'How awkward did asking a friend feel?'
+    ? 'How awkward did it feel to ask a friend to come with you?'
     : 'How hard was the step?';
   const completionPill =
     step === 'mindline'
@@ -135,7 +135,7 @@ export function ClangScreen({
         ? 'You contacted CHAT'
         : solo
           ? 'You did it'
-          : 'Your +1 came with you.';
+          : 'Your friend walked you to the door.';
 
   return (
     <section className="screen-body is-spaced clang-screen" aria-label="Drop the plate">

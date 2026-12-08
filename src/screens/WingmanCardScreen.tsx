@@ -179,21 +179,25 @@ export function WingmanCardScreen({
         )}
       </div>
 
-      <div className="friend-pango-wrap">
-        <Pango pose="wingman" size={216} />
-      </div>
+      {choice !== 'no' && (
+        <>
+          <div className="friend-pango-wrap">
+            <Pango pose="wingman" size={216} />
+          </div>
 
-      <div className="friend-moves-card">
-        <ol className="friend-moves-list">
-          {MOVES.map((move, index) => (
-            <li key={move} className="friend-move-row">
-              <span className="friend-move-num">{index + 1}</span>
-              <span>{move}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="friend-guard-line">You&apos;re a friend, not their counsellor.</p>
-      </div>
+          <div className="friend-moves-card">
+            <ol className="friend-moves-list">
+              {MOVES.map((move, index) => (
+                <li key={move} className="friend-move-row">
+                  <span className="friend-move-num">{index + 1}</span>
+                  <span>{move}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="friend-guard-line">You&apos;re a friend, not their counsellor.</p>
+          </div>
+        </>
+      )}
 
       {inAppPreview && (onBackToPass || onNextDoor) && (
         <div className="friend-preview-nav">

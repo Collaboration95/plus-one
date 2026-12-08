@@ -58,7 +58,7 @@ export function ChooseStepScreen({
         <div className="meter-card">
           <div className="meter-head">
             <label className="meter-label" htmlFor="awkward-slider">
-              How awkward will asking a friend feel?
+              How awkward will it feel to ask a friend to come with you?
             </label>
             <div className="meter-val-group">
               {demo && <span className="fictional-note">Fictional example</span>}
