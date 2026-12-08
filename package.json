@@ -11,7 +11,9 @@
     "stage-shots": "node scripts/stage-shots.mjs",
     "test": "node --test src/*.test.ts",
     "start": "node server/index.mjs",
-    "secrets": "bash scripts/check-secrets.sh"
+    "secrets": "bash scripts/check-secrets.sh",
+    "record": "node media/tools/record-stage.mjs && node media/tools/record-walkthrough.mjs",
+    "compose": "node media/tools/compose.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
