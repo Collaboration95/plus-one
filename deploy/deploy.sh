@@ -22,6 +22,7 @@ REMOTE_NPM_CI=0                 # 1 = run npm ci on the host when package-lock.j
 CADDY_PROXY_OPTS=''
 SECRET_SCAN='scripts/check-secrets.sh'
 SSH_KEY_DEFAULT='$MAIN_ROOT/deploy/.keys/yih-plus-one-key.pem'
+EXTRA_ENV=''                     # non-secret lines appended to the env file
 SYNC_PATHS=(dist server package.json package-lock.json)
 
 # ---------------------------------------------------------------------------
@@ -94,10 +95,11 @@ if [ -z "$REF" ] && [ -n "${SECRET_SCAN:-}" ] && [ -f "$REPO_ROOT/$SECRET_SCAN" 
   (cd "$REPO_ROOT" && bash "$SECRET_SCAN")
 fi
 
-# 3. Env file: copy only OPENAI_* / ELEVENLABS_* lines to /etc/yih/$SLUG.env (root, 600).
+# 3. Env file: OPENAI_* / ELEVENLABS_* lines from .env.local plus EXTRA_ENV -> /etc/yih/$SLUG.env (root, 600).
 if [ -f "$ENV_SRC" ]; then
   log "updating /etc/yih/$SLUG.env from .env.local (values not printed)"
-  grep -E '^(export )?(OPENAI|ELEVENLABS)_[A-Z0-9_]*=' "$ENV_SRC" | sed 's/^export //' | rssh \
+  { grep -E '^(export )?(OPENAI|ELEVENLABS)_[A-Z0-9_]*=' "$ENV_SRC" | sed 's/^export //' || true
+    [ -z "$EXTRA_ENV" ] || printf '%s\n' "$EXTRA_ENV"; } | rssh \
     "sudo install -d -m 755 -o root -g root /etc/yih && sudo sh -c 'umask 077; cat > /etc/yih/$SLUG.env.tmp' && sudo chown root:root /etc/yih/$SLUG.env.tmp && sudo chmod 600 /etc/yih/$SLUG.env.tmp && sudo mv -f /etc/yih/$SLUG.env.tmp /etc/yih/$SLUG.env"
 else
   log "no $ENV_SRC; keeping the server's existing /etc/yih/$SLUG.env"
@@ -166,7 +168,7 @@ systemctl restart "$SERVICE.service"
 
 ok=0
 for _ in $(seq 40); do
-  if curl -fsS -o /dev/null "http://127.0.0.1:$PORT$HEALTH_PATH"; then ok=1; break; fi
+  if curl -fs -o /dev/null "http://127.0.0.1:$PORT$HEALTH_PATH"; then ok=1; break; fi
   sleep 1
 done
 if [ "$ok" != 1 ]; then

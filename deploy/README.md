@@ -1,24 +1,45 @@
-# Plus-One Lightsail Deploy
+# Plus-One: deploy
 
-Deploys Plus-One to AWS Lightsail (`ap-southeast-1`, profile `rewind-terraform-apply`).
-Resources created (prefix `yih-plus-one`): instance `yih-plus-one` (`nano_3_0`, `ubuntu_24_04`, tag `project=yih-2026`, ports 22/80/443), static IP `yih-plus-one-ip`, and key pair `yih-plus-one-key` (stored in gitignored `deploy/.keys/`).
+**Live:** https://plus-one.54-251-104-130.sslip.io/ (landing page for all three apps: https://54-251-104-130.sslip.io/)
 
-## Run Order
-1. `./deploy/create.sh` — create key pair, instance, static IP, and firewall rules (idempotent)
-2. `./deploy/provision.sh` — install Node 22, Caddy (`<ip>.sslip.io` TLS), 1 GB swap, and `plus-one.service`
-3. `./deploy/push-env.sh` — push `OPENAI_API_KEY` (and optional `OPENAI_MODEL`) from `.env.local` to `/etc/plus-one.env`
-4. `./deploy/deploy.sh` — run `npm ci && npm run build`, rsync to `/opt/plus-one`, restart, verify `/healthz`
-5. `./deploy/status.sh` — read-only check of `yih-plus-one` state, IP, and `/healthz`
+Plus-One shares one AWS Lightsail instance with the other two yih apps. The instance is
+`yih-care-label` (micro_3_0, 1 GB RAM + 2 GB swap, Ubuntu 24.04, ap-southeast-1) and
+holds static IP `yih-hi-lite-ip` = 54.251.104.130. Caddy routes by hostname and gets a
+Let's Encrypt cert per sslip.io name.
 
-## Safety & Cost
-- **Account safety**: Every mutating AWS call is gated by `guard_name` (`yih-plus-one*` only). Never touch unrelated resources.
-- **Cost**: Uses the smallest dual-stack Linux bundle (`nano_3_0`); check the AWS Lightsail pricing page for current pricing.
+| App | URL | Port | systemd unit |
+|---|---|---|---|
+| care-label | https://care-label.54-251-104-130.sslip.io/ | 3001 | `yih-care-label` |
+| plus-one | https://plus-one.54-251-104-130.sslip.io/ | 3002 | `yih-plus-one` |
+| hi-lite | https://hi-lite.54-251-104-130.sslip.io/ | 3003 | `yih-hi-lite` |
 
-## Teardown (Manual, `yih-plus-one*` Only)
-```bash
-source deploy/config.sh
-guard_name "$STATIC_IP_NAME" && aws_ls detach-static-ip --static-ip-name "$STATIC_IP_NAME"
-guard_name "$STATIC_IP_NAME" && aws_ls release-static-ip --static-ip-name "$STATIC_IP_NAME"
-guard_name "$NAME" && aws_ls delete-instance --instance-name "$NAME"
-guard_name "$KEY_PAIR_NAME" && aws_ls delete-key-pair --key-pair-name "$KEY_PAIR_NAME"
+## Redeploy Plus-One (only Plus-One)
+
+```sh
+deploy/deploy.sh          # build the current working tree
+deploy/deploy.sh main     # build a clean export of origin/main (any pushed branch, tag or SHA)
+```
+
+The script:
+
+1. builds locally (`npm run build`; `npm ci` first in a clean export, or if `node_modules` is missing),
+   and refuses to ship if any key value from `.env.local` appears in `dist/`;
+2. copies the `OPENAI_*` / `ELEVENLABS_*` lines from the main checkout's `.env.local` to
+   `/etc/yih/plus-one.env` (root, mode 600) over ssh stdin. Values are never printed;
+3. rsyncs to `/opt/yih/plus-one`;
+4. writes `yih-plus-one.service` (port 3002, user `plusone`) and `/etc/caddy/sites/plus-one.caddy`,
+   restarts only `yih-plus-one`, waits for `http://127.0.0.1:3002/healthz`, then *reloads* Caddy;
+5. checks `https://plus-one.54-251-104-130.sslip.io/healthz` from this Mac.
+
+It never touches the other apps' files or services and makes no AWS calls.
+SSH key: `deploy/.keys/yih-plus-one-key.pem` (authorized on the shared host). Host keys are kept in
+`~/.ssh/known_hosts_yih_shared`.
+
+## Debug
+
+```sh
+ssh -i deploy/.keys/yih-plus-one-key.pem -o UserKnownHostsFile=~/.ssh/known_hosts_yih_shared ubuntu@54.251.104.130
+sudo journalctl -u yih-plus-one -f     # app
+sudo journalctl -u caddy -f          # TLS / routing
+cat /opt/yih/plus-one.deploys.log       # deploy history (UTC, ref)
 ```
