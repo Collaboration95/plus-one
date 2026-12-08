@@ -8,6 +8,20 @@ const MAX_BODY_BYTES = 8 * 1024;
 const RATE_LIMIT_MAX = 30;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 
+const HTML_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
+  "connect-src 'self'",
+  "frame-src 'self'",
+  "frame-ancestors 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -88,11 +102,18 @@ function checkRateLimit(ip) {
 }
 
 function clientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
+  const raw = req.headers['x-forwarded-for'];
+  const forwarded = Array.isArray(raw) ? raw.join(',') : raw;
   if (typeof forwarded === 'string' && forwarded.trim()) {
-    return forwarded.split(',')[0].trim();
+    const parts = forwarded
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    if (parts.length > 0) {
+      return parts[parts.length - 1];
+    }
   }
-  return req.socket.remoteAddress || 'unknown';
+  return req.socket?.remoteAddress || 'unknown';
 }
 
 function sendJson(res, status, data, extraHeaders = {}) {
@@ -128,13 +149,17 @@ async function serveFile(res, filePath, method, cacheControl) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = CONTENT_TYPES[ext] || 'application/octet-stream';
   const data = await readFile(filePath);
-  res.writeHead(200, {
+  const headers = {
     'content-type': contentType,
     'content-length': data.length,
     'cache-control': cacheControl,
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer',
-  });
+  };
+  if (ext === '.html') {
+    headers['content-security-policy'] = HTML_CSP;
+  }
+  res.writeHead(200, headers);
   res.end(method === 'HEAD' ? undefined : data);
 }
 

@@ -174,13 +174,18 @@ async function main() {
       const clangGeometry = await page.evaluate(() => {
         const word = document.querySelector('[data-testid="clang-word"]');
         const svg = document.querySelector('.clang-stage svg');
-        if (!word || !svg) return null;
+        const cups = document.querySelector('[data-testid="win-milo-cups"]');
+        if (!word || !svg || !cups) return null;
         const wordStyle = window.getComputedStyle(word);
+        const cupsStyle = window.getComputedStyle(cups);
         const wordRect = word.getBoundingClientRect();
         const svgRect = svg.getBoundingClientRect();
         return {
           fontSize: parseFloat(wordStyle.fontSize),
           gapBelowSvg: Math.round(wordRect.top - svgRect.bottom),
+          cupsAttr: cups.getAttribute('data-cups-visible'),
+          cupsVisibility: cupsStyle.visibility,
+          cupsOpacity: parseFloat(cupsStyle.opacity),
         };
       });
       if (!clangGeometry || clangGeometry.fontSize < 63) {
@@ -189,10 +194,36 @@ async function main() {
       if (!clangGeometry || clangGeometry.gapBelowSvg < 10) {
         errors.push(`CLANG! must sit ~16px below landed plate, got ${JSON.stringify(clangGeometry)}`);
       }
+      if (
+        !clangGeometry ||
+        clangGeometry.cupsAttr !== 'false' ||
+        clangGeometry.cupsVisibility !== 'hidden' ||
+        clangGeometry.cupsOpacity !== 0
+      ) {
+        errors.push(`Milo cups must be hidden at CLANG impact frame, got ${JSON.stringify(clangGeometry)}`);
+      }
       await page.screenshot({ path: path.join(SHOTS_DIR, '07a-clang-impact.png') });
       console.log('saved 07a-clang-impact.png');
       await page.locator('[data-testid="clang-word"]').waitFor({ state: 'hidden', timeout: 1500 }).catch(() => {});
       await page.waitForTimeout(300);
+      const cupsAfterReveal = await page.evaluate(() => {
+        const cups = document.querySelector('[data-testid="win-milo-cups"]');
+        if (!cups) return null;
+        const style = window.getComputedStyle(cups);
+        return {
+          attr: cups.getAttribute('data-cups-visible'),
+          visibility: style.visibility,
+          opacity: parseFloat(style.opacity),
+        };
+      });
+      if (
+        !cupsAfterReveal ||
+        cupsAfterReveal.attr !== 'true' ||
+        cupsAfterReveal.visibility !== 'visible' ||
+        cupsAfterReveal.opacity < 0.9
+      ) {
+        errors.push(`Milo cups must be visible after impact + 700ms reveal, got ${JSON.stringify(cupsAfterReveal)}`);
+      }
     } catch {
       await page.waitForTimeout(1500);
     }
@@ -392,6 +423,13 @@ async function main() {
     await page.getByTestId('friend-yes').waitFor({ state: 'visible' });
     await shot('04-friend-card.png');
     await page.getByTestId('friend-yes').click();
+    await page.getByTestId('friend-guidance').waitFor({ state: 'visible' });
+    if ((await page.locator('.friend-moves-card').count()) !== 0) {
+      errors.push('Accept state must not repeat the companionship checklist');
+    }
+    if ((await page.locator('.friend-pango-wrap').count()) !== 1) {
+      errors.push('Accept state should keep Pango wingman illustration');
+    }
     await shot('05-friend-yes.png');
     await page.getByTestId('friend-no').click();
     await page.getByTestId('friend-reply-card').waitFor({ state: 'visible' });
@@ -401,6 +439,33 @@ async function main() {
     }
     if ((await page.locator('.friend-moves-card').count()) !== 0) {
       errors.push('Decline state must hide companionship checklist');
+    }
+
+    // Verify non-solo completion pill copy for friend, parent, counsellor, and mindline rungs
+    const pillChecks = [
+      { rung: 'rung-friend', expected: 'You reached out.', parentYes: false },
+      { rung: 'rung-parent', expected: 'Your friend had your back.', parentYes: true },
+      { rung: 'rung-counsellor', expected: 'Your friend walked you to the door.', parentYes: false },
+      { rung: 'rung-mindline', expected: 'You messaged mindline', parentYes: false },
+    ];
+    await page.goto(`${BASE_URL}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });
+    for (const check of pillChecks) {
+      await page.getByTestId(check.rung).waitFor({ state: 'visible' });
+      await page.getByTestId(check.rung).click();
+      await page.getByTestId('build-pass').click();
+      await page.getByTestId('send-whatsapp').click();
+      await page.getByTestId('sent-confirm').click();
+      await page.getByTestId('friend-coming').click();
+      if (check.parentYes) {
+        await page.getByTestId('parent-yes').click();
+      }
+      await page.getByTestId('walked-in').click();
+      await page.getByTestId('clang').waitFor({ state: 'visible' });
+      const actualPill = (await page.locator('.clang-screen .status-pill').textContent())?.trim();
+      if (actualPill !== check.expected) {
+        errors.push(`Unexpected Clang pill for ${check.rung}: expected ${JSON.stringify(check.expected)}, got ${JSON.stringify(actualPill)}`);
+      }
+      await page.getByRole('button', { name: 'Choose another step' }).click();
     }
 
     // 1b. Everyday mode check (slider shows "–" and aria-valuetext="Not rated" until moved)
@@ -474,6 +539,31 @@ async function main() {
     }
     await compactPage.screenshot({ path: path.join(SHOTS_DIR, '01c-choose-375x667.png') });
     console.log('saved 01c-choose-375x667.png');
+
+    // 375x667 Clang result scroll-into-view check
+    await compactPage.goto(`${BASE_URL}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });
+    await compactPage.getByTestId('build-pass').click();
+    await compactPage.getByTestId('send-whatsapp').click();
+    await compactPage.getByTestId('sent-confirm').click();
+    await compactPage.getByTestId('friend-coming').click();
+    await compactPage.getByTestId('walked-in').click();
+    await compactPage.getByTestId('rating-3').waitFor({ state: 'visible' });
+    await compactPage.locator('[data-testid="clang-word"]').waitFor({ state: 'hidden', timeout: 2500 }).catch(() => {});
+    await compactPage.getByTestId('rating-3').click();
+    await compactPage.getByTestId('big-result').waitFor({ state: 'visible' });
+    await compactPage.waitForTimeout(450);
+    const compactClangBounds = await compactPage.evaluate(() => {
+      const footer = document.querySelector('.phone-footer');
+      const result = document.querySelector('[data-testid="fictional-bars"]');
+      if (!footer || !result) return null;
+      return {
+        footerTop: Math.round(footer.getBoundingClientRect().top),
+        resultBottom: Math.round(result.getBoundingClientRect().bottom),
+      };
+    });
+    if (!compactClangBounds || compactClangBounds.resultBottom > compactClangBounds.footerTop) {
+      errors.push(`Clang result clips at 375x667 after selecting rating: ${JSON.stringify(compactClangBounds)}`);
+    }
     await compactContext.close();
 
     // Compact 320x568 Choose + Check-in scroll check
@@ -523,7 +613,65 @@ async function main() {
     }
     await smallPage.screenshot({ path: path.join(SHOTS_DIR, '01d-choose-320x568.png') });
     console.log('saved 01d-choose-320x568.png');
+
+    // Compact 320x568 BuildPass pinned primary action + urgent help check
+    await smallPage.getByTestId('build-pass').click();
+    await smallPage.getByTestId('send-whatsapp').waitFor({ state: 'visible' });
+    await settle(smallPage);
+    const smallPassBounds = await smallPage.evaluate(() => {
+      const footer = document.querySelector('.phone-footer');
+      const urgent = document.querySelector('[data-testid="urgent-help"]');
+      const wa = document.querySelector('[data-testid="send-whatsapp"]');
+      if (!footer || !urgent || !wa) return null;
+      const f = footer.getBoundingClientRect();
+      const u = urgent.getBoundingClientRect();
+      const w = wa.getBoundingClientRect();
+      return {
+        footerTop: Math.round(f.top),
+        urgentTop: Math.round(u.top),
+        urgentBottom: Math.round(u.bottom),
+        waTop: Math.round(w.top),
+        waBottom: Math.round(w.bottom),
+        waHeight: Math.round(w.height),
+      };
+    });
+    if (
+      !smallPassBounds ||
+      smallPassBounds.waHeight < 48 ||
+      smallPassBounds.waBottom > smallPassBounds.footerTop ||
+      smallPassBounds.urgentBottom > smallPassBounds.waTop ||
+      smallPassBounds.urgentTop < 0
+    ) {
+      errors.push(`BuildPass primary action or urgent help clipped at 320x568: ${JSON.stringify(smallPassBounds)}`);
+    }
+    await smallPage.screenshot({ path: path.join(SHOTS_DIR, '02c-build-pass-320x568.png') });
+    console.log('saved 02c-build-pass-320x568.png');
+
+    // Compact 320x568 Doorway pinned completion button + Clang result scroll check
     await smallPage.getByRole('button', { name: 'Continue on my own' }).click();
+    await smallPage.getByTestId('walked-in').waitFor({ state: 'visible' });
+    await settle(smallPage);
+    const smallDoorBounds = await smallPage.evaluate(() => {
+      const footer = document.querySelector('.phone-footer');
+      const walkedIn = document.querySelector('[data-testid="walked-in"]');
+      if (!footer || !walkedIn) return null;
+      const f = footer.getBoundingClientRect();
+      const b = walkedIn.getBoundingClientRect();
+      return {
+        footerTop: Math.round(f.top),
+        btnTop: Math.round(b.top),
+        btnBottom: Math.round(b.bottom),
+        btnHeight: Math.round(b.height),
+      };
+    });
+    if (
+      !smallDoorBounds ||
+      smallDoorBounds.btnHeight < 48 ||
+      smallDoorBounds.btnBottom > smallDoorBounds.footerTop
+    ) {
+      errors.push(`Doorway completion button clipped at 320x568: ${JSON.stringify(smallDoorBounds)}`);
+    }
+
     await smallPage.getByRole('button', { name: 'Practise first line' }).click();
     await smallPage.getByLabel('Try your first line').fill('want to die lah');
     await smallPage.getByRole('button', { name: 'Try' }).click();
@@ -543,6 +691,31 @@ async function main() {
     });
     if (!smallBounds || smallBounds.safeBottom > smallBounds.footerTop) {
       errors.push(`AmbiguousCheckIn clips under footer at 320x568: ${JSON.stringify(smallBounds)}`);
+    }
+
+    // 320x568 Clang rating scroll-into-view check (with "Fictional example 8 → 3")
+    await smallPage.goto(`${BASE_URL}/?demo=1&clean=1&t=clang320#/`, { waitUntil: 'networkidle' });
+    await smallPage.getByTestId('build-pass').click();
+    await smallPage.getByTestId('send-whatsapp').click();
+    await smallPage.getByTestId('sent-confirm').click();
+    await smallPage.getByTestId('friend-coming').click();
+    await smallPage.getByTestId('walked-in').click();
+    await smallPage.getByTestId('rating-3').waitFor({ state: 'visible' });
+    await smallPage.locator('[data-testid="clang-word"]').waitFor({ state: 'hidden', timeout: 2500 }).catch(() => {});
+    await smallPage.getByTestId('rating-3').click();
+    await smallPage.getByTestId('big-result').waitFor({ state: 'visible' });
+    await smallPage.waitForTimeout(450);
+    const smallClangBounds = await smallPage.evaluate(() => {
+      const footer = document.querySelector('.phone-footer');
+      const result = document.querySelector('[data-testid="fictional-bars"]');
+      if (!footer || !result) return null;
+      return {
+        footerTop: Math.round(footer.getBoundingClientRect().top),
+        resultBottom: Math.round(result.getBoundingClientRect().bottom),
+      };
+    });
+    if (!smallClangBounds || smallClangBounds.resultBottom > smallClangBounds.footerTop) {
+      errors.push(`Clang result clips at 320x568 after selecting rating: ${JSON.stringify(smallClangBounds)}`);
     }
     await smallContext.close();
 
@@ -575,11 +748,24 @@ async function main() {
     await reducedPage.getByTestId('walked-in').click();
     await reducedPage.getByTestId('clang').waitFor({ state: 'visible' });
     await reducedPage.waitForTimeout(200);
-    const reducedWithSound = await reducedPage.evaluate(() => ({
-      phase: document.querySelector('[data-testid="clang-stage"]')?.getAttribute('data-clang-phase'),
-      starts: window.__clangOscStarts,
-    }));
-    if (reducedWithSound.phase !== 'landed' || reducedWithSound.starts < 1) {
+    const reducedWithSound = await reducedPage.evaluate(() => {
+      const cups = document.querySelector('[data-testid="win-milo-cups"]');
+      const cupsStyle = cups ? window.getComputedStyle(cups) : null;
+      return {
+        phase: document.querySelector('[data-testid="clang-stage"]')?.getAttribute('data-clang-phase'),
+        pill: document.querySelector('.clang-screen .status-pill')?.textContent?.trim(),
+        cupsAttr: cups?.getAttribute('data-cups-visible'),
+        cupsVisibility: cupsStyle?.visibility,
+        starts: window.__clangOscStarts,
+      };
+    });
+    if (
+      reducedWithSound.phase !== 'landed' ||
+      reducedWithSound.starts < 1 ||
+      reducedWithSound.pill !== 'You did it' ||
+      reducedWithSound.cupsAttr !== 'true' ||
+      reducedWithSound.cupsVisibility !== 'visible'
+    ) {
       errors.push(`Reduced motion with sound=1 failed: ${JSON.stringify(reducedWithSound)}`);
     }
     await reducedPage.getByTestId('clang').click();

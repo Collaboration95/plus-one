@@ -31,6 +31,15 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function getCompletionPill(step: StepId | undefined, solo: boolean): string {
+  if (step === 'mindline') return 'You messaged mindline';
+  if (step === 'chat') return 'You contacted CHAT';
+  if (solo) return 'You did it';
+  if (step === 'parent') return 'Your friend had your back.';
+  if (step === 'friend') return 'You reached out.';
+  return 'Your friend walked you to the door.';
+}
+
 export function ClangScreen({
   solo = false,
   passSent,
@@ -48,9 +57,11 @@ export function ClangScreen({
   const [phase, setPhase] = useState<ClangPhase>(() => (reduced ? 'landed' : 'hold'));
   const [showClangWord, setShowClangWord] = useState(false);
   const [cardVisible, setCardVisible] = useState<boolean>(() => reduced);
+  const [cupsVisible, setCupsVisible] = useState<boolean>(() => reduced);
   const [skipped, setSkipped] = useState(false);
 
   const lastPlayedRunRef = useRef(0);
+  const resultSlotRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const isReduced = prefersReducedMotion();
@@ -61,6 +72,7 @@ export function ClangScreen({
       setPhase('landed');
       setShowClangWord(false);
       setCardVisible(true);
+      setCupsVisible(true);
       if ((isReplay || explicitSound) && lastPlayedRunRef.current !== dropRun) {
         lastPlayedRunRef.current = dropRun;
         playClang();
@@ -72,6 +84,7 @@ export function ClangScreen({
     setShowClangWord(false);
     if (actual === null || isReplay) {
       setCardVisible(false);
+      setCupsVisible(false);
     }
 
     const dropTimer = window.setTimeout(() => {
@@ -90,6 +103,7 @@ export function ClangScreen({
     const revealTimer = window.setTimeout(() => {
       setShowClangWord(false);
       setCardVisible(true);
+      setCupsVisible(true);
     }, HOLD_MS + DROP_MS + POST_IMPACT_HOLD_MS);
 
     return () => {
@@ -99,12 +113,42 @@ export function ClangScreen({
     };
   }, [dropRun]);
 
-  // If a rating is picked (e.g., via automated test or quick tap), ensure card is visible immediately
+  // Also honor explicit Stage 'clang-landed' messages if dispatched to this frame
+  useEffect(() => {
+    const onMessage = (event: MessageEvent<unknown>) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as { source?: string; type?: string } | null;
+      if (data?.source === 'plus-one-stage' && data.type === 'clang-landed') {
+        setShowClangWord(false);
+        setCardVisible(true);
+        setCupsVisible(true);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  // If a rating is picked (e.g., via automated test or quick tap), ensure card & cups are visible immediately
   useEffect(() => {
     if (actual !== null) {
       setCardVisible(true);
+      setCupsVisible(true);
     }
   }, [actual]);
+
+  // On short phones where the reserved result sits below the fold, scroll it cleanly into view
+  useEffect(() => {
+    if (actual === null || skipped) return;
+    const el = resultSlotRef.current;
+    if (!el || typeof el.scrollIntoView !== 'function') return;
+    const raf = window.requestAnimationFrame(() => {
+      el.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+        block: 'nearest',
+      });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [actual, skipped]);
 
   const handleReplay = () => {
     unlockAudio();
@@ -114,12 +158,14 @@ export function ClangScreen({
   const handlePick = (n: number) => {
     setSkipped(false);
     setCardVisible(true);
+    setCupsVisible(true);
     onSelectActual(n);
   };
 
   const handleSkip = () => {
     setSkipped(true);
     setCardVisible(true);
+    setCupsVisible(true);
   };
 
   const didSendPass = passSent ?? invitedFriend ?? !solo;
@@ -128,14 +174,7 @@ export function ClangScreen({
   const questionText = didSendPass
     ? 'How awkward did it feel to ask a friend to come with you?'
     : 'How hard was the step?';
-  const completionPill =
-    step === 'mindline'
-      ? 'You messaged mindline'
-      : step === 'chat'
-        ? 'You contacted CHAT'
-        : solo
-          ? 'You did it'
-          : 'Your friend walked you to the door.';
+  const completionPill = getCompletionPill(step, solo);
 
   return (
     <section className="screen-body is-spaced clang-screen" aria-label="Drop the plate">
@@ -150,6 +189,7 @@ export function ClangScreen({
           className="clang-stage"
           data-testid="clang-stage"
           data-clang-phase={phase}
+          data-cups-visible={cupsVisible ? 'true' : 'false'}
         >
           <Pango
             pose="win"
@@ -157,6 +197,7 @@ export function ClangScreen({
             dropping={phase !== 'landed' || showClangWord}
             solo={solo}
             clangPhase={phase}
+            showCups={cupsVisible}
           />
           {showClangWord && (
             <span className="clang-word-overlay" data-testid="clang-word" aria-hidden="true">
@@ -199,20 +240,25 @@ export function ClangScreen({
             ))}
           </div>
 
-          {skipped && actual === null && (
-            <p className="equal-note">Skipped. You still took the step.</p>
-          )}
+          <div
+            ref={resultSlotRef}
+            className={`result-slot${actual !== null && !skipped ? ' is-filled' : ''}`}
+          >
+            {skipped && actual === null && (
+              <p className="equal-note">Skipped. You still took the step.</p>
+            )}
 
-          {actual !== null && !skipped && (
-            <div className="result-reveal" data-testid="fictional-bars">
-              {demo && showComparison && (
-                <span className="fictional-plain">Fictional example</span>
-              )}
-              <div className="big-result-num" data-testid="big-result">
-                {showComparison ? `${guessed} \u2192 ${actual}` : `${actual}/10`}
+            {actual !== null && !skipped && (
+              <div className="result-reveal" data-testid="fictional-bars">
+                {demo && showComparison && (
+                  <span className="fictional-plain">Fictional example</span>
+                )}
+                <div className="big-result-num" data-testid="big-result">
+                  {showComparison ? `${guessed} \u2192 ${actual}` : `${actual}/10`}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 

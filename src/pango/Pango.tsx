@@ -10,6 +10,7 @@ export interface PangoProps {
   dropping?: boolean;
   solo?: boolean;
   clangPhase?: ClangPhase;
+  showCups?: boolean;
   className?: string;
 }
 
@@ -28,6 +29,7 @@ export function Pango({
   dropping = false,
   solo = false,
   clangPhase,
+  showCups = true,
   className,
 }: PangoProps): JSX.Element {
   const svgClass = className ? `pango-svg ${className}` : 'pango-svg';
@@ -36,10 +38,15 @@ export function Pango({
   const height = isWin ? Math.round(size * (202 / 280)) : size;
   const viewBox = isWin ? '0 66 280 202' : '0 0 280 280';
 
-  const ariaLabel =
-    isWin && solo
-      ? 'Unarmoured Pango happily holding an iced Milo cup with the cracked CAN TAHAN iron plate on the floor'
-      : ARIA_LABELS[pose];
+  const ariaLabel = isWin
+    ? showCups
+      ? solo
+        ? 'Unarmoured Pango happily holding an iced Milo cup with the cracked CAN TAHAN iron plate on the floor'
+        : ARIA_LABELS.win
+      : solo
+        ? 'Unarmoured Pango happily celebrating as the CAN TAHAN iron plate drops to the floor'
+        : 'Unarmoured Pango and lavender friend happily celebrating as the CAN TAHAN iron plate drops to the floor'
+    : ARIA_LABELS[pose];
 
   return (
     <svg
@@ -52,7 +59,9 @@ export function Pango({
     >
       {pose === 'armoured' && <ArmouredPose />}
       {pose === 'wingman' && <WingmanPose />}
-      {pose === 'win' && <WinPose dropping={dropping} solo={solo} clangPhase={clangPhase} />}
+      {pose === 'win' && (
+        <WinPose dropping={dropping} solo={solo} clangPhase={clangPhase} showCups={showCups} />
+      )}
       {pose === 'still' && <StillPose />}
     </svg>
   );
@@ -436,10 +445,12 @@ function WinPose({
   dropping,
   solo,
   clangPhase,
+  showCups = true,
 }: {
   dropping: boolean;
   solo: boolean;
   clangPhase?: ClangPhase;
+  showCups?: boolean;
 }) {
   const phase: ClangPhase = clangPhase ?? (dropping ? 'drop' : 'landed');
   const plateClass =
@@ -611,10 +622,15 @@ function WinPose({
         </g>
       )}
 
-      {/* Iced Milo cup(s) */}
-      <g className={isLanded ? 'pango-milo-ready' : 'pango-milo-prep'}>
-        {/* Sparkles above Milo(s) when landed */}
-        {isLanded && (
+      {/* Iced Milo cup(s) — hidden until reveal (impact + 700ms; immediately under reduced motion) */}
+      <g
+        data-testid="win-milo-cups"
+        data-cups-visible={showCups ? 'true' : 'false'}
+        className={`pango-milo-cups ${showCups ? 'is-visible' : 'is-hidden'}`}
+        aria-hidden={!showCups || undefined}
+      >
+        {/* Sparkles above Milo(s) when landed and revealed */}
+        {isLanded && showCups && (
           solo ? (
             <path d="M 192 128 L 194 117 M 184 131 L 180 124 M 200 133 L 207 127" stroke="#E0703A" strokeWidth="3.6" strokeLinecap="round" />
           ) : (
@@ -641,47 +657,51 @@ function WinPose({
             <path d="M 7.5 10 L 9.5 36" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
             <path d="M 0 5 L 30 5" stroke="#2B2350" strokeWidth="4" strokeLinecap="round" />
           </g>
-          <path
-            d="M 88 172 C 99 170, 114 172, 116 182 C 117 190, 106 194, 90 191"
-            fill="#E0703A"
-            stroke="#2B2350"
-            strokeWidth="4.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
         </g>
 
         {/* Friend's Iced Milo cup (omitted in solo mode) */}
         {!solo && (
-          <>
-            <g transform="translate(150 153) rotate(-13 15 22)">
-              <path d="M 12 4 L 8 -14" stroke="#2B2350" strokeWidth="7.2" strokeLinecap="round" />
-              <path d="M 12 4 L 8 -14" stroke="#5CC28C" strokeWidth="3.2" strokeLinecap="round" />
-              <path
-                d="M 2 5 L 28 5 L 24 41 C 23.5 43, 22 44, 20 44 L 10 44 C 8 44, 6.5 43, 6 41 Z"
-                fill="#F2FAFC"
-                stroke="#2B2350"
-                strokeWidth="3.6"
-                strokeLinejoin="round"
-              />
-              <path d="M 4.5 15 L 25.5 15 L 22.5 40.5 L 7.5 40.5 Z" fill="#6E3F24" />
-              <path d="M 4.5 14 L 25.5 14 L 25 19.5 L 5 19.5 Z" fill="#A56D49" />
-              <rect x="6.5" y="17.5" width="7" height="6.5" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(10 10 20.5)" />
-              <rect x="15.5" y="15.5" width="7.5" height="7" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(-12 19 19)" />
-              <path d="M 22.5 10 L 20.5 36" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
-              <path d="M 0 5 L 30 5" stroke="#2B2350" strokeWidth="4" strokeLinecap="round" />
-            </g>
+          <g transform="translate(150 153) rotate(-13 15 22)">
+            <path d="M 12 4 L 8 -14" stroke="#2B2350" strokeWidth="7.2" strokeLinecap="round" />
+            <path d="M 12 4 L 8 -14" stroke="#5CC28C" strokeWidth="3.2" strokeLinecap="round" />
             <path
-              d="M 200 174 C 190 172, 176 174, 174 183 C 173 190, 184 194, 198 191"
-              fill="#A6A8E8"
+              d="M 2 5 L 28 5 L 24 41 C 23.5 43, 22 44, 20 44 L 10 44 C 8 44, 6.5 43, 6 41 Z"
+              fill="#F2FAFC"
               stroke="#2B2350"
-              strokeWidth="4.2"
-              strokeLinecap="round"
+              strokeWidth="3.6"
               strokeLinejoin="round"
             />
-          </>
+            <path d="M 4.5 15 L 25.5 15 L 22.5 40.5 L 7.5 40.5 Z" fill="#6E3F24" />
+            <path d="M 4.5 14 L 25.5 14 L 25 19.5 L 5 19.5 Z" fill="#A56D49" />
+            <rect x="6.5" y="17.5" width="7" height="6.5" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(10 10 20.5)" />
+            <rect x="15.5" y="15.5" width="7.5" height="7" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(-12 19 19)" />
+            <path d="M 22.5 10 L 20.5 36" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+            <path d="M 0 5 L 30 5" stroke="#2B2350" strokeWidth="4" strokeLinecap="round" />
+          </g>
         )}
       </g>
+
+      {/* Foreground paws (tucked naturally before reveal, holding cups once revealed) */}
+      <g transform={soloShift}>
+        <path
+          d="M 88 172 C 99 170, 114 172, 116 182 C 117 190, 106 194, 90 191"
+          fill="#E0703A"
+          stroke="#2B2350"
+          strokeWidth="4.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+      {!solo && (
+        <path
+          d="M 200 174 C 190 172, 176 174, 174 183 C 173 190, 184 194, 198 191"
+          fill="#A6A8E8"
+          stroke="#2B2350"
+          strokeWidth="4.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
 
       {/* CAN TAHAN iron plate: held up 180ms -> drops ~100px in 300ms -> cracked on floor */}
       <g className={plateClass}>
