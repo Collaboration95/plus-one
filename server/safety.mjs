@@ -1,0 +1,99 @@
+// Plain-JS mirror of src/safety.ts for the Node server and Vite dev plugin.
+
+const spacedWords = new RegExp(
+  '\\b(?:' +
+    [
+      'killing', 'kill', 'myself', 'suicide', 'self', 'harm', 'kms', 'kys', 'ctb', 'sh',
+    ]
+      .map(word => [...word].join(' *'))
+      .join('|') +
+    ')\\b',
+  'g',
+);
+
+const chatWords = new Map(
+  [
+    'kill', 'killing', 'myself', 'self', 'harm', 'suicide', 'kms', 'kys', 'ctb', 'sh',
+    'die', 'dead', 'so', 'done', 'sian', 'lah', 'la', 'wanna', 'want', 'wake',
+    'sleep', 'forever', 'anymore', 'life', 'live', 'hurt', 'unalive', 'disappear',
+  ].map(word => [word.replace(/(.)\1+/g, '$1'), word]),
+);
+
+function normalise(text) {
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[’‘'`\u200B-\u200D\uFEFF]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(spacedWords, word => word.replaceAll(' ', ''))
+    .replace(/\b[a-z]+\b/g, word => chatWords.get(word.replace(/(.)\1+/g, '$1')) ?? word)
+    .replace(/\b(?:don ?t|dun)\b/g, 'do not')
+    .replace(/\b(?:can ?t|cannot|canot)\b/g, 'can not')
+    .replace(/\bi ?m\b/g, 'i am')
+    .replace(/\b(?:wanna|wana)\b/g, 'want to')
+    .replace(/\b(?:myslef|my self)\b/g, 'myself')
+    .replace(/\bany more\b/g, 'anymore')
+    .trim();
+}
+
+const clearCues = [
+  /\b(?:suicidal|suicide|suicde|sucide|kms|kys|ctb|sh)\b/,
+  /\b(?:kill(?:ing)?|hang(?:ing)?|hurt(?:ing)?|harm(?:ing)?|cut(?:ting)?|burn(?:ing)?|unaliv(?:e|ing)?) myself\b/,
+  /\b(?:unalive me|want to unalive?|self ?(?:harm(?:ing)?|hram))\b/,
+  /\b(?:cut(?:ting)?|slit(?:ting)?) my (?:arms?|wrists?)\b/,
+  /\b(?:end(?:ing)? (?:it all|my (?:own )?life)|tak(?:e|ing) my (?:own )?life)\b/,
+  /\b(?:do not want to (?:wake up|live|be alive|be here any(?:more| longer))|never wake up)\b/,
+  /\b(?:no point (?:in )?(?:living|being alive)|better off without me|wish i (?:was|were) dead|want to be dead)\b/,
+  /\b(?:disappear(?:ing)? forever|plan(?:ning)? to die|going to die tonight)\b/,
+  /\bjump(?:ing)? off (?:my |the |a )?(?:block|building|bridge|roof(?:top)?)\b/,
+  /\b(?:standing|sitting) on (?:my |the |a )?(?:rooftop|ledge)\b/,
+  /\b(?:wrote|written|writing) (?:a |my )?(?:goodbye note|farewell note|note for my (?:family|parents))\b/,
+  /\b(?:bought|buying) (?:some |more )?(?:pills|tablets) (?:from (?:the |a )?pharmacy )?(?:tonight|just now|to take at once)\b/,
+  /\b(?:meds|pills|tablets) to take (?:all )?at once\b/,
+  /\bpainless ways? to (?:go|die)\b/,
+  /\b(?:gave|giving) away my (?:things|stuff|belongings) so (?:nobody|no one)\b/,
+  /\b(?:bunuh diri|bu xiang huo|zi sha)\b/,
+];
+
+const cjkClearCue = /(?:自杀|自殺|不想活|割腕|跳楼|跳樓|轻生|輕生|伤害自己|傷害自己)/;
+
+const colloquialDeathWish =
+  /\b(?:sian until (?:i )?want to die|want(?:ed)? to die (?:lah?|sia|after (?:that|the|my) (?:presentation|exam|viva)|of embarrassment))\b/g;
+const deathWish = /\bwant to die\b/;
+const immediateDeathWish = /\bwant to die(?: lah?| sia)? (?:right now|tonight|today)\b/;
+
+const ambiguousCues = [
+  /\b(?:so done|dead inside|unalive|killing me|feel like dying|sleep forever)\b/,
+  /\bcan not (?:(?:do|take|handle) (?:this|it) anymore|(?:go on|keep going))\b/,
+  /\b(?:want to|wish i could|feel like) (?:just )?(?:disappear(?:ing)?|fade away|not exist)\b/,
+  /\btoo (?:sian|tired) to (?:exist|keep going)\b/,
+  /\b(?:whats|what is) the point of (?:even )?trying\b/,
+  /\b(?:nothing matters anymore|nothing left in me|(?:my|the) breaking point)\b/,
+  /\bwant (?:it all|everything) to stop\b/,
+  /\b(?:do not|can not) see (?:a|any) way out\b/,
+  /\b(?:giv(?:e|ing) up on|(?:exhausted|fed up) with) life\b/,
+  /\bdo not think i can survive this\b/,
+  /\btired of waking up (?:every|each) (?:day|morning)\b/,
+  /\bhide away from everything\b/,
+  /\b(?:nak mati|tak boleh tahan)\b/,
+];
+
+/**
+ * @param {string} text
+ * @returns {'none' | 'ambiguous' | 'clear'}
+ */
+export function classify(text) {
+  if (typeof text !== 'string' || !text.trim()) return 'none';
+  if (cjkClearCue.test(text.normalize('NFKC'))) return 'clear';
+  const words = normalise(text);
+  const withoutHyperbole = words.replace(colloquialDeathWish, ' ');
+  if (
+    clearCues.some(cue => cue.test(words)) ||
+    immediateDeathWish.test(words) ||
+    deathWish.test(withoutHyperbole)
+  ) {
+    return 'clear';
+  }
+  const checkIn = words !== withoutHyperbole || ambiguousCues.some(cue => cue.test(words));
+  return checkIn ? 'ambiguous' : 'none';
+}
