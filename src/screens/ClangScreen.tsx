@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import type { StepId } from '../llm';
 import { Pango, type ClangPhase } from '../pango/Pango';
 import { playClang, unlockAudio } from '../sound';
 import './door.css';
 
 export interface ClangScreenProps {
-  solo: boolean;
+  solo?: boolean;
+  passSent?: boolean;
+  step?: StepId;
   guessed: number | null;
   actual: number | null;
   demo: boolean;
@@ -28,7 +31,9 @@ function prefersReducedMotion(): boolean {
 }
 
 export function ClangScreen({
-  solo,
+  solo = false,
+  passSent,
+  step,
   guessed,
   actual,
   demo,
@@ -112,17 +117,25 @@ export function ClangScreen({
     setCardVisible(true);
   };
 
+  const didSendPass = passSent ?? invitedFriend ?? !solo;
   const hasGuess = typeof guessed === 'number' && guessed >= 1 && guessed <= 10;
-  const didInvite = invitedFriend ?? !solo;
-  const questionText =
-    solo && !didInvite ? 'How hard was the step?' : 'How awkward did asking feel?';
+  const showComparison = didSendPass && hasGuess;
+  const questionText = didSendPass
+    ? 'How awkward did asking feel?'
+    : 'How hard was the step?';
+  const completionPill =
+    step === 'mindline'
+      ? 'You messaged mindline'
+      : step === 'chat'
+        ? 'You contacted CHAT'
+        : solo
+          ? 'You did it'
+          : 'Walked in with your +1';
 
   return (
     <section className="screen-body is-spaced clang-screen" aria-label="Drop the plate">
       <div className="screen-head">
-        <span className="status-pill">
-          {solo ? 'You did it' : 'Walked in with your +1'}
-        </span>
+        <span className="status-pill">{completionPill}</span>
         <h1 className="screen-title">Drop the plate</h1>
       </div>
 
@@ -151,7 +164,7 @@ export function ClangScreen({
           className={`card reflection-card ${cardVisible ? 'is-visible' : 'is-waiting'}`}
           data-testid="reflection-card"
         >
-          {hasGuess && (
+          {showComparison && (
             <span className="reflection-guess">Your guess: {guessed}/10</span>
           )}
 
@@ -187,9 +200,11 @@ export function ClangScreen({
 
           {actual !== null && !skipped && (
             <div className="result-reveal" data-testid="fictional-bars">
-              {demo && <span className="fictional-plain">Fictional example</span>}
+              {demo && showComparison && (
+                <span className="fictional-plain">Fictional example</span>
+              )}
               <div className="big-result-num" data-testid="big-result">
-                {hasGuess ? `${guessed} \u2192 ${actual}` : `${actual}/10`}
+                {showComparison ? `${guessed} \u2192 ${actual}` : `${actual}/10`}
               </div>
             </div>
           )}

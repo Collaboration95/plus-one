@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { isDemo, parentLine, rehearseReply, type ParentLang, type StepId } from '../llm';
+import { useEffect, useRef, useState } from 'react';
+import { parentLine, rehearseReply, type ParentLang, type StepId } from '../llm';
 import { DoorScene } from '../pango/DoorScene';
 import { Pango } from '../pango/Pango';
 import { classify, hasAbuseCue } from '../safety';
@@ -96,6 +96,24 @@ const ABUSE_COPY = {
   body: "You don't have to tell them. A school counsellor can help you plan what to do.",
 } as const;
 
+const CJK_ABUSE_FALLBACK =
+  /(?:打我|揍我|殴打|毆打|家暴|虐待|不敢回家|怕回家|锁在门外|鎖在門外|(?:家里|家裡|在家).{0,4}不安全)/;
+
+function isDemoUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('demo') === '1';
+}
+
+function checkParentDraftRisk(text: string): 'clear' | 'abuse' | 'ambiguous' | 'none' {
+  const localRisk = classify(text);
+  if (localRisk === 'clear') return 'clear';
+  if (hasAbuseCue(text) || CJK_ABUSE_FALLBACK.test(text.normalize('NFKC'))) {
+    return 'abuse';
+  }
+  if (localRisk === 'ambiguous') return 'ambiguous';
+  return 'none';
+}
+
 interface ParentSample {
   id: number;
   en: string;
@@ -175,10 +193,11 @@ export function DoorwayScreen({
   onWalkedIn,
   onOpenSafety,
 }: DoorwayScreenProps) {
-  const demoMode = demo ?? isDemo();
+  const demoMode = demo ?? isDemoUrl();
   const copy = STEP_COPY[step];
 
-  const [activeLine, setActiveLine] = useState(copy.firstLine);
+  const [prevStep, setPrevStep] = useState<StepId>(step);
+  const [customLine, setCustomLine] = useState<{ step: StepId; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   // Rehearsal drawer state (2 turns)
@@ -186,6 +205,7 @@ export function DoorwayScreen({
   const [draft, setDraft] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
+  const [rehearseClearRisk, setRehearseClearRisk] = useState(false);
 
   // Parent rung state
   const [parentSafe, setParentSafe] = useState<ParentSafety>(null);
@@ -195,24 +215,64 @@ export function DoorwayScreen({
   const [parentResult, setParentResult] = useState<{ line: string; back: string } | null>(null);
   const [parentBusy, setParentBusy] = useState(false);
   const [parentAbuse, setParentAbuse] = useState(false);
+  const [parentClearRisk, setParentClearRisk] = useState(false);
 
   // Ambiguous safety check-in
   const [showCheckIn, setShowCheckIn] = useState(false);
+  const [checkInSource, setCheckInSource] = useState<'rehearse' | 'parent' | null>(null);
 
-  useEffect(() => {
-    setActiveLine(STEP_COPY[step].firstLine);
+  const abuseTitleRef = useRef<HTMLHeadingElement | null>(null);
+  const rehearseInputRef = useRef<HTMLInputElement | null>(null);
+  const parentDraftRef = useRef<HTMLTextAreaElement | null>(null);
+  const pendingFocusRef = useRef<'rehearse' | 'parent' | null>(null);
+  const parentReqIdRef = useRef(0);
+
+  // Synchronously reset state during render when switching rungs (zero one-frame flash)
+  if (prevStep !== step) {
+    setPrevStep(step);
+    setCustomLine(null);
     setCopied(false);
     setDrawerOpen(false);
     setDraft('');
     setTurns([]);
+    setBusy(false);
+    setRehearseClearRisk(false);
     setParentSafe(null);
     setSampleIndex(0);
     setParentDraft(PARENT_SAMPLES[0].en);
     setParentLang(null);
     setParentResult(null);
+    setParentBusy(false);
     setParentAbuse(false);
+    setParentClearRisk(false);
     setShowCheckIn(false);
+    setCheckInSource(null);
+  }
+
+  const activeLine = customLine?.step === step ? customLine.text : copy.firstLine;
+
+  useEffect(() => {
+    parentReqIdRef.current += 1;
+    pendingFocusRef.current = null;
   }, [step]);
+
+  useEffect(() => {
+    if (parentAbuse) {
+      abuseTitleRef.current?.focus();
+    }
+  }, [parentAbuse]);
+
+  useEffect(() => {
+    if (!showCheckIn && pendingFocusRef.current) {
+      const target = pendingFocusRef.current;
+      pendingFocusRef.current = null;
+      if (target === 'rehearse') {
+        rehearseInputRef.current?.focus();
+      } else if (target === 'parent') {
+        parentDraftRef.current?.focus();
+      }
+    }
+  }, [showCheckIn]);
 
   const handleCopy = async (text: string) => {
     try {
@@ -246,10 +306,12 @@ export function DoorwayScreen({
 
     const localRisk = classify(trimmed);
     if (localRisk === 'clear') {
+      setRehearseClearRisk(true);
       onOpenSafety();
       return;
     }
     if (localRisk === 'ambiguous') {
+      setCheckInSource('rehearse');
       setShowCheckIn(true);
       return;
     }
@@ -260,17 +322,21 @@ export function DoorwayScreen({
       const res = await rehearseReply(step, trimmed, nextTurn);
       const riskStr = res.risk as string;
       if (riskStr === 'clear') {
+        setRehearseClearRisk(true);
         onOpenSafety();
         return;
       }
       if (riskStr === 'ambiguous') {
+        setCheckInSource('rehearse');
         setShowCheckIn(true);
         return;
       }
       if (riskStr === 'abuse') {
+        setRehearseClearRisk(true);
         onOpenSafety();
         return;
       }
+      setRehearseClearRisk(false);
       setTurns((prev) => [...prev, { user: trimmed, reply: res.reply }]);
       setDraft('');
     } finally {
@@ -278,41 +344,84 @@ export function DoorwayScreen({
     }
   };
 
-  const runParentTranslation = async (lang: ParentLang, draftText: string, pickedSampleIdx: number) => {
-    const trimmed = draftText.trim() || PARENT_SAMPLES[pickedSampleIdx].en;
+  const triggerParentAbuse = () => {
+    parentReqIdRef.current += 1;
+    setParentAbuse(true);
+    setParentResult(null);
+    setParentLang(null);
+    setParentBusy(false);
+    setParentClearRisk(false);
+    setShowCheckIn(false);
+    setCheckInSource(null);
+    setCopied(false);
+  };
 
-    const localRisk = classify(trimmed);
-    if (localRisk === 'clear') {
+  const handleParentDraftChange = (nextDraft: string) => {
+    parentReqIdRef.current += 1;
+    setParentDraft(nextDraft);
+    setParentResult(null);
+    setParentLang(null);
+    setParentBusy(false);
+    setParentClearRisk(false);
+    setCopied(false);
+  };
+
+  const runParentTranslation = async (lang: ParentLang, draftText: string, pickedSampleIdx: number) => {
+    const trimmed = demoMode
+      ? (draftText.trim() || PARENT_SAMPLES[pickedSampleIdx].en)
+      : draftText.trim();
+    if (!trimmed) return;
+
+    const draftRisk = checkParentDraftRisk(trimmed);
+    if (draftRisk === 'clear') {
+      parentReqIdRef.current += 1;
+      setParentClearRisk(true);
+      setParentResult(null);
+      setParentLang(null);
+      setCopied(false);
       onOpenSafety();
       return;
     }
-    if (localRisk === 'ambiguous') {
+    if (draftRisk === 'abuse') {
+      triggerParentAbuse();
+      return;
+    }
+    if (draftRisk === 'ambiguous') {
+      parentReqIdRef.current += 1;
+      setParentResult(null);
+      setParentLang(null);
+      setCopied(false);
+      setCheckInSource('parent');
       setShowCheckIn(true);
       return;
     }
-    if (hasAbuseCue(trimmed)) {
-      setParentAbuse(true);
-      setParentResult(null);
-      return;
-    }
 
+    const reqId = ++parentReqIdRef.current;
     setParentAbuse(false);
+    setParentClearRisk(false);
     setParentLang(lang);
     setParentBusy(true);
     try {
       const res = await parentLine(lang, trimmed);
+      if (reqId !== parentReqIdRef.current) return;
+
       const riskStr = res.risk as string;
       if (riskStr === 'clear') {
+        setParentClearRisk(true);
+        setParentResult(null);
+        setParentLang(null);
         onOpenSafety();
         return;
       }
-      if (riskStr === 'ambiguous') {
-        setShowCheckIn(true);
+      if (riskStr === 'abuse') {
+        triggerParentAbuse();
         return;
       }
-      if (riskStr === 'abuse') {
-        setParentAbuse(true);
+      if (riskStr === 'ambiguous') {
         setParentResult(null);
+        setParentLang(null);
+        setCheckInSource('parent');
+        setShowCheckIn(true);
         return;
       }
 
@@ -324,7 +433,9 @@ export function DoorwayScreen({
       }
       setCopied(false);
     } finally {
-      setParentBusy(false);
+      if (reqId === parentReqIdRef.current) {
+        setParentBusy(false);
+      }
     }
   };
 
@@ -338,13 +449,50 @@ export function DoorwayScreen({
     }
   };
 
+  const handleDismissCheckIn = () => {
+    pendingFocusRef.current = checkInSource;
+    setShowCheckIn(false);
+    setCheckInSource(null);
+  };
+
   const handleWalkedInClick = () => {
+    if (showCheckIn) return;
+
+    if (step === 'parent' && parentSafe === 'yes' && !demoMode) {
+      const currentText = parentDraft.trim();
+      if (currentText) {
+        const draftRisk = checkParentDraftRisk(currentText);
+        if (draftRisk === 'clear') {
+          setParentClearRisk(true);
+          setParentResult(null);
+          setParentLang(null);
+          setCopied(false);
+          onOpenSafety();
+          return;
+        }
+        if (draftRisk === 'abuse') {
+          triggerParentAbuse();
+          return;
+        }
+        if (draftRisk === 'ambiguous') {
+          setParentResult(null);
+          setParentLang(null);
+          setCopied(false);
+          setCheckInSource('parent');
+          setShowCheckIn(true);
+          return;
+        }
+      }
+    }
+
     unlockAudio();
     onWalkedIn();
   };
 
   const showCompletionButton =
-    step !== 'parent' || (parentSafe === 'yes' && !parentAbuse);
+    !showCheckIn &&
+    !rehearseClearRisk &&
+    (step !== 'parent' || (parentSafe === 'yes' && !parentAbuse && !parentClearRisk));
 
   return (
     <section className="screen-body is-spaced door-screen" aria-label={copy.title}>
@@ -373,7 +521,7 @@ export function DoorwayScreen({
       </div>
 
       <div className="screen-center">
-        {step === 'teacher' ? (
+        {showCheckIn ? null : step === 'teacher' ? (
           <div className="door-art-slot">
             <DoorScene solo={solo} size={272} />
           </div>
@@ -393,16 +541,28 @@ export function DoorwayScreen({
           {showCheckIn && (
             <AmbiguousCheckIn
               onOpenSafety={onOpenSafety}
-              onDismiss={() => setShowCheckIn(false)}
+              onDismiss={handleDismissCheckIn}
             />
           )}
 
           {step === 'parent' ? (
-            parentAbuse ? (
-              <div className="abuse-card" data-testid="abuse-card">
+            showCheckIn ? null : parentAbuse ? (
+              <div
+                className="abuse-card"
+                data-testid="abuse-card"
+                role="region"
+                aria-labelledby="abuse-card-title"
+              >
                 <div className="abuse-head">
                   <Pango pose="still" size={56} />
-                  <h2 className="abuse-title">{ABUSE_COPY.title}</h2>
+                  <h2
+                    id="abuse-card-title"
+                    ref={abuseTitleRef}
+                    tabIndex={-1}
+                    className="abuse-title"
+                  >
+                    {ABUSE_COPY.title}
+                  </h2>
                 </div>
                 <p className="abuse-body">{ABUSE_COPY.body}</p>
                 <button
@@ -413,39 +573,45 @@ export function DoorwayScreen({
                   School counsellor
                 </button>
                 <div className="abuse-support-list" role="list" aria-label="Support contacts">
-                  {SAFETY_CONTACTS.map((c) => (
-                    <div
-                      key={c.id}
-                      role="listitem"
-                      className={`abuse-support-row${c.urgent ? ' is-urgent' : ''}`}
-                    >
-                      <div className="safety-row-main">
-                        <span className="safety-name">{c.name}</span>
-                        <span className="safety-meta">{c.meta}</span>
-                      </div>
-                      <div className="safety-actions">
-                        <a
-                          className="abuse-support-link"
-                          href={c.href}
-                          aria-label={c.external ? `Message ${c.name}` : `Call ${c.name}`}
-                          {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        >
-                          {c.external ? 'Chat' : 'Call'}
-                        </a>
-                        {c.secondaryHref && c.secondaryLabel && (
+                  {SAFETY_CONTACTS.map((c) => {
+                    const secondaryAriaLabel =
+                      c.id === 'mindline-1771'
+                        ? 'WhatsApp mindline 6669 1771'
+                        : (c.secondaryAriaLabel ?? `${c.secondaryLabel} ${c.name}`);
+                    return (
+                      <div
+                        key={c.id}
+                        role="listitem"
+                        className={`abuse-support-row${c.urgent ? ' is-urgent' : ''}`}
+                      >
+                        <div className="safety-row-main">
+                          <span className="safety-name">{c.name}</span>
+                          <span className="safety-meta">{c.meta}</span>
+                        </div>
+                        <div className="safety-actions">
                           <a
                             className="abuse-support-link"
-                            href={c.secondaryHref}
-                            aria-label={`${c.secondaryLabel} ${c.name}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href={c.href}
+                            aria-label={c.ariaLabel}
+                            {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                           >
-                            {c.secondaryLabel}
+                            {c.urgent ? 'Call 995' : c.actionLabel}
                           </a>
-                        )}
+                          {c.secondaryHref && c.secondaryLabel && (
+                            <a
+                              className="abuse-support-link"
+                              href={c.secondaryHref}
+                              aria-label={secondaryAriaLabel}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {c.secondaryLabel}
+                            </a>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ) : (
@@ -552,10 +718,11 @@ export function DoorwayScreen({
                         </label>
                         <textarea
                           id="parent-draft-area"
+                          ref={parentDraftRef}
                           className="text-area"
                           rows={3}
                           value={parentDraft}
-                          onChange={(e) => setParentDraft(e.target.value)}
+                          onChange={(e) => handleParentDraftChange(e.target.value)}
                         />
                       </>
                     )}
@@ -654,82 +821,88 @@ export function DoorwayScreen({
                 )}
               </div>
 
-              <div className="drawer-card">
-                <button
-                  type="button"
-                  className="drawer-trigger"
-                  aria-expanded={drawerOpen}
-                  onClick={() => setDrawerOpen((prev) => !prev)}
-                >
-                  <span>Practise first line</span>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 20 20"
-                    aria-hidden="true"
-                    style={{
-                      transform: drawerOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.15s ease',
-                    }}
+              {!showCheckIn && (
+                <div className="drawer-card">
+                  <button
+                    type="button"
+                    className="drawer-trigger"
+                    aria-expanded={drawerOpen}
+                    onClick={() => setDrawerOpen((prev) => !prev)}
                   >
-                    <path
-                      d="M5 8l5 5 5-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
+                    <span>Practise first line</span>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 20 20"
+                      aria-hidden="true"
+                      style={{
+                        transform: drawerOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.15s ease',
+                      }}
+                    >
+                      <path
+                        d="M5 8l5 5 5-5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
 
-                {drawerOpen && (
-                  <div className="drawer-content">
-                    {turns.length > 0 && (
-                      <div className="chat-log" aria-live="polite">
-                        {turns.map((t, i) => (
-                          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                            <div className="msg-user">{t.user}</div>
-                            <div className="msg-reply">{t.reply}</div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                  {drawerOpen && (
+                    <div className="drawer-content">
+                      {turns.length > 0 && (
+                        <div className="chat-log" aria-live="polite">
+                          {turns.map((t, i) => (
+                            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                              <div className="msg-user">{t.user}</div>
+                              <div className="msg-reply">{t.reply}</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
 
-                    {turns.length < 2 ? (
-                      <form className="input-row" onSubmit={handleRehearseSubmit}>
-                        <input
-                          type="text"
-                          className="text-input"
-                          placeholder={copy.rehearsePlaceholder}
-                          value={draft}
-                          onChange={(e) => setDraft(e.target.value)}
-                          aria-label="Try your first line"
-                        />
+                      {turns.length < 2 ? (
+                        <form className="input-row" onSubmit={handleRehearseSubmit}>
+                          <input
+                            ref={rehearseInputRef}
+                            type="text"
+                            className="text-input"
+                            placeholder={copy.rehearsePlaceholder}
+                            value={draft}
+                            onChange={(e) => {
+                              setDraft(e.target.value);
+                              setRehearseClearRisk(false);
+                            }}
+                            aria-label="Try your first line"
+                          />
+                          <button
+                            type="submit"
+                            className="btn btn-primary btn-sm"
+                            disabled={busy}
+                          >
+                            {busy ? '...' : 'Try'}
+                          </button>
+                        </form>
+                      ) : (
                         <button
-                          type="submit"
-                          className="btn btn-primary btn-sm"
-                          disabled={busy}
+                          type="button"
+                          className="btn btn-mint btn-sm"
+                          onClick={() => {
+                            const opening = turns[0];
+                            if (opening) setCustomLine({ step, text: opening.user });
+                            setDrawerOpen(false);
+                          }}
                         >
-                          {busy ? '...' : 'Try'}
+                          Use my opening line
                         </button>
-                      </form>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-mint btn-sm"
-                        onClick={() => {
-                          const opening = turns[0];
-                          if (opening) setActiveLine(opening.user);
-                          setDrawerOpen(false);
-                        }}
-                      >
-                        Use my opening line
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
             </>
           )}
         </div>
