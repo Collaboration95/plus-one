@@ -64,7 +64,7 @@ The PS gate passed every round (8.5 → 9.6). The safety e2e suite grew from 20 
   - the scripted doorway says "Form teacher's door" while the Choose rung says "Tell my tutor / form teacher";
   - the walkthrough's safety screen shows the app's real Police 999 and mindline WhatsApp rows, beyond the four headline numbers. This is correct and kept.
 - Astra's red-team rounds were time-boxed by the supervisor at ~05:00 with the fail-closed fix plus Known limits. See `docs/audits/R10-astra.md`.
-- Presentation: the VO accuracy fixes from Astra's final check are in v2. The slide-text fixes (slide 1 "feels weak", slide 2 86.9% condition, slide 6 mindline call/WhatsApp) are with the slides thread. If the deck changes, re-render with `--skip-tts` plus the loudness pass.
+- Presentation v3 includes all five of Astra's final accuracy fixes: the VO lines, plus the slides-thread deck FINAL-2 (`bf962da`), which changed slide 1 to "Some fear looking weak", added the stress condition to the 86.9% figure on slide 2, and split slide 6 into "995 medical emergency / Police 999" and "mindline call 1771 · WhatsApp 6669 1771". If the deck changes again, delete `media/raw/slides/*.png`, re-render with `--skip-tts`, then run the loudness pass.
 
 ## Safety contacts (exact)
 
