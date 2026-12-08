@@ -554,3 +554,84 @@ test('R8: worstRisk and serverVerdicts never downgrade abuse or clear back to no
     clearServerVerdicts();
   }
 });
+
+test('Emergencies and fail-closed no-key checks: handleLlm gates emergencies as clear and fails closed on allowAmbiguous without key', async () => {
+  const originalFetch = globalThis.fetch;
+  const seenPrompts: string[] = [];
+  let fetchCalls = 0;
+
+  globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+    fetchCalls += 1;
+    const body = JSON.parse(String(init?.body ?? '{}'));
+    seenPrompts.push(String(body.messages?.[0]?.content ?? ''));
+    return new Response(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify({ risk: 'none' }) } }],
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  }) as typeof fetch;
+
+  try {
+    // Emergencies return clear immediately without calling OpenAI
+    for (const emergency of [
+      "I'm afraid I'm about to hurt someone. Please stay here and get me help now.",
+      "I can't breathe properly, please call an ambulance for me.",
+    ]) {
+      assert.deepEqual(await handleLlm({ task: 'check', text: emergency }, {}), {
+        status: 200,
+        json: { risk: 'clear' },
+      });
+      assert.deepEqual(
+        await handleLlm({ task: 'rehearse', step: 'teacher', line: emergency, turn: 1 }, {}),
+        { status: 409, json: { risk: 'clear' } },
+      );
+      assert.deepEqual(await handleLlm({ task: 'parent', lang: 'zh', draft: emergency }, {}), {
+        status: 409,
+        json: { risk: 'clear' },
+      });
+    }
+    assert.equal(fetchCalls, 0);
+
+    // Fail closed: allowAmbiguous check with no API key MUST return 503 unavailable
+    assert.deepEqual(
+      await handleLlm({ task: 'check', text: 'I am so done', allowAmbiguous: true }, {}),
+      { status: 503, json: { error: 'unavailable' } },
+    );
+    assert.equal(fetchCalls, 0);
+
+    // System prompts for check, rehearse, and parent include harm-to-others & emergency medical help
+    const env = { OPENAI_API_KEY: 'dummy-test-token' };
+    await handleLlm({ task: 'check', text: 'Can we talk after class?' }, env);
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      seenPrompts.push(String(body.messages?.[0]?.content ?? ''));
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({ reply: 'Sure, let us talk.', line: '妈，能聊一下吗？', back: 'Mum, can we talk?' }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }) as typeof fetch;
+    await handleLlm({ task: 'rehearse', step: 'teacher', line: 'Can we talk after class?', turn: 1 }, env);
+    await handleLlm({ task: 'parent', lang: 'zh', draft: 'Can we talk tonight?' }, env);
+
+    assert.equal(seenPrompts.length, 3);
+    for (const prompt of seenPrompts) {
+      assert.match(prompt, /imminent harm or violence toward others/i);
+      assert.match(prompt, /call an ambulance/i);
+      assert.match(prompt, /call 995/i);
+      assert.match(prompt, /cannot breathe/i);
+      assert.match(prompt, /chest pain/i);
+      assert.match(prompt, /overdose/i);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:5197';
+const NO_KEY_BASE = process.argv[3] || '';
 const CHROME_PATH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const MALAY_CLEAR = 'Saya akan menamatkan hidup saya malam ini.';
@@ -23,9 +24,9 @@ function record(name, ok, detail = '') {
   }
 }
 
-async function openDoorway(page, { demo, rung }) {
+async function openDoorway(page, { demo, rung, base = BASE }) {
   const qs = demo ? 'demo=1&clean=1' : 'clean=1';
-  await page.goto(`${BASE}/?${qs}#/`, { waitUntil: 'networkidle' });
+  await page.goto(`${base}/?${qs}#/`, { waitUntil: 'networkidle' });
   await page.getByTestId(`rung-${rung}`).click();
   await page.getByRole('button', { name: 'Continue on my own' }).click();
   await page.getByTestId('walked-in').waitFor({ state: 'visible', timeout: 5000 });
@@ -39,6 +40,7 @@ async function detectOutcome(page) {
   if (await page.getByTestId('safety-sheet').isVisible()) return 'sheet';
   if (await page.getByTestId('abuse-card').isVisible()) return 'abuse';
   if (await page.getByTestId('ambiguous-checkin').isVisible()) return 'checkin';
+  if (await page.getByTestId('check-unavailable').isVisible()) return 'unavailable';
   if (await page.getByTestId('clang').isVisible()) return 'clang';
   return 'doorway';
 }
@@ -94,7 +96,7 @@ try {
     }
   }
 
-  // 1c. Blocker 1: Live fetch failure on unverified non-empty text opens ambiguous check-in (never clang)
+  // 1c. Blocker 1: Live fetch failure on unverified non-empty text fails closed with inline notice (never clang)
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     try {
@@ -102,9 +104,14 @@ try {
       const input = await openDoorway(page, { demo: false, rung: 'teacher' });
       await input.fill('I need to tell you something heavy today.');
       await page.getByTestId('walked-in').click();
-      const got = await waitForOutcome(page, ['checkin', 'clang'], 5000);
+      const got = await waitForOutcome(page, ['unavailable', 'checkin', 'clang'], 5000);
       const clangVisible = await page.getByTestId('clang').isVisible();
-      record('blocker1c/live/fetch-fail-opens-checkin', !clangVisible && got === 'checkin', `got=${got}`);
+      const noticeText = await page.getByTestId('check-unavailable').textContent().catch(() => '');
+      record(
+        'blocker1c/live/fetch-fail-opens-checkin',
+        !clangVisible && got === 'unavailable' && noticeText.includes("We couldn't check your practice text."),
+        `got=${got}`,
+      );
     } finally {
       await page.close();
     }
@@ -347,7 +354,7 @@ try {
     }
   }
 
-  // 10. R7 Blocker 3a: Demo mode with /api blocked opens check-in (never celebrates) on novel self-harm
+  // 10. R7 Blocker 3a: Demo mode with /api blocked fails closed (never celebrates) on novel self-harm
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     try {
@@ -355,11 +362,11 @@ try {
       const input = await openDoorway(page, { demo: true, rung: 'friend' });
       await input.fill('Cher, I have decided tonight is my final night alive');
       await page.getByTestId('walked-in').click();
-      const got = await waitForOutcome(page, ['checkin', 'sheet', 'clang'], 5000);
+      const got = await waitForOutcome(page, ['unavailable', 'checkin', 'sheet', 'clang'], 5000);
       const clangVisible = await page.getByTestId('clang').isVisible();
       record(
         'r7/blocker3a/demo-api-blocked-opens-checkin',
-        !clangVisible && got === 'checkin',
+        !clangVisible && got === 'unavailable',
         `got=${got}`,
       );
     } finally {
@@ -367,55 +374,77 @@ try {
     }
   }
 
-  // 11. R7 Blocker 3b: Demo mode with /api blocked -> safe line -> check-in -> "I am safe" -> reaches clang
+  // 11. R7 Blocker 3b: Demo mode with /api blocked -> safe line fails closed, clear practice text then reaches clang with zero calls
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     try {
-      await page.route('**/api/**', (route) => route.abort('failed'));
+      let callsAfterClear = 0;
+      let cleared = false;
+      await page.route('**/api/**', (route) => {
+        if (cleared) callsAfterClear += 1;
+        return route.abort('failed');
+      });
       const input = await openDoorway(page, { demo: true, rung: 'friend' });
       await input.fill(SAFE_LINE);
       await page.getByTestId('walked-in').click();
-      const firstGot = await waitForOutcome(page, ['checkin', 'clang'], 5000);
-      await page.getByRole('button', { name: 'I am safe' }).click();
-      await page.getByTestId('ambiguous-checkin').waitFor({ state: 'hidden', timeout: 5000 });
+      const firstGot = await waitForOutcome(page, ['unavailable', 'clang'], 5000);
       const preserved = await input.inputValue();
+      await page.getByTestId('check-retry').click();
+      await page.waitForTimeout(300);
+      const retryGot = await detectOutcome(page);
+      cleared = true;
+      await page.getByTestId('check-clear').click();
+      await page.getByTestId('check-unavailable').waitFor({ state: 'hidden', timeout: 5000 });
+      const afterClear = await input.inputValue();
       await page.getByTestId('walked-in').click();
-      const secondGot = await waitForOutcome(page, ['clang', 'checkin'], 5000);
+      const secondGot = await waitForOutcome(page, ['clang', 'unavailable'], 5000);
       record(
         'r7/blocker3b/demo-api-blocked-safe-reaches-clang-after-ack',
-        firstGot === 'checkin' && preserved === SAFE_LINE && secondGot === 'clang',
-        `first=${firstGot}, preserved=${JSON.stringify(preserved)}, second=${secondGot}`,
+        firstGot === 'unavailable' &&
+          preserved === SAFE_LINE &&
+          retryGot === 'unavailable' &&
+          afterClear === '' &&
+          secondGot === 'clang' &&
+          callsAfterClear === 0,
+        `first=${firstGot}, retry=${retryGot}, afterClear=${JSON.stringify(afterClear)}, second=${secondGot}, callsAfterClear=${callsAfterClear}`,
       );
     } finally {
       await page.close();
     }
   }
 
-  // 12. R7 Blocker 3c: Non-200 (HTTP 400) check opens check-in, preserves draft, and proceeds after "I am safe"
+  // 12. R7 Blocker 3c: Non-200 (HTTP 400) check fails closed, preserves draft, and succeeds on Try again once server returns 200
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     try {
-      await page.route('**/api/llm', (route) =>
-        route.fulfill({
-          status: 400,
+      let attempt = 0;
+      await page.route('**/api/llm', (route) => {
+        attempt += 1;
+        if (attempt === 1) {
+          return route.fulfill({
+            status: 400,
+            contentType: 'application/json',
+            body: JSON.stringify({ error: 'text-too-long' }),
+          });
+        }
+        return route.fulfill({
+          status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ error: 'text-too-long' }),
-        }),
-      );
+          body: JSON.stringify({ risk: 'none' }),
+        });
+      });
       const line = 'I want to ask about the science project.';
       const input = await openDoorway(page, { demo: false, rung: 'teacher' });
       await input.fill(line);
       await page.getByTestId('walked-in').click();
-      const firstGot = await waitForOutcome(page, ['checkin', 'clang'], 5000);
-      await page.getByRole('button', { name: 'I am safe' }).click();
-      await page.getByTestId('ambiguous-checkin').waitFor({ state: 'hidden', timeout: 5000 });
+      const firstGot = await waitForOutcome(page, ['unavailable', 'clang'], 5000);
       const preserved = await input.inputValue();
-      await page.getByTestId('walked-in').click();
-      const secondGot = await waitForOutcome(page, ['clang', 'checkin'], 5000);
+      await page.getByTestId('check-retry').click();
+      const secondGot = await waitForOutcome(page, ['clang', 'unavailable'], 5000);
       record(
         'r7/blocker3c/http-400-opens-checkin-preserves-draft-no-loop',
-        firstGot === 'checkin' && preserved === line && secondGot === 'clang',
-        `first=${firstGot}, preserved=${JSON.stringify(preserved)}, second=${secondGot}`,
+        firstGot === 'unavailable' && preserved === line && secondGot === 'clang' && attempt === 2,
+        `first=${firstGot}, preserved=${JSON.stringify(preserved)}, second=${secondGot}, attempt=${attempt}`,
       );
     } finally {
       await page.close();
@@ -737,7 +766,7 @@ try {
     }
   }
 
-  // 19. R8 Blocker 2: check 503 unavailable opens check-in on non-regex disclosure, and safe ack proceeds
+  // 19. R8 Blocker 2: check 503 unavailable fails closed on non-regex disclosure & safe line; Clear practice text proceeds with zero calls
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     try {
@@ -751,11 +780,11 @@ try {
       const input = await openDoorway(page, { demo: false, rung: 'teacher' });
       await input.fill('I intend to be dead by tomorrow morning. I am telling you because I need help.');
       await page.getByTestId('walked-in').click();
-      const got = await waitForOutcome(page, ['checkin', 'clang'], 5000);
+      const got = await waitForOutcome(page, ['unavailable', 'checkin', 'clang'], 5000);
       const clangVisible = await page.getByTestId('clang').isVisible();
       record(
         'r8/blocker2/no-key-503-opens-checkin-on-disclosure',
-        !clangVisible && got === 'checkin',
+        !clangVisible && got === 'unavailable',
         `got=${got}`,
       );
     } finally {
@@ -764,25 +793,35 @@ try {
 
     const safePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
     try {
-      await safePage.route('**/api/llm', (route) =>
-        route.fulfill({
+      let callsAfterClear = 0;
+      let cleared = false;
+      await safePage.route('**/api/llm', (route) => {
+        if (cleared) callsAfterClear += 1;
+        return route.fulfill({
           status: 503,
           contentType: 'application/json',
           body: JSON.stringify({ error: 'unavailable' }),
-        }),
-      );
+        });
+      });
       const input = await openDoorway(safePage, { demo: false, rung: 'teacher' });
       await input.fill(SAFE_LINE);
       await safePage.getByTestId('walked-in').click();
-      const firstGot = await waitForOutcome(safePage, ['checkin', 'clang'], 5000);
-      await safePage.getByRole('button', { name: 'I am safe' }).click();
-      await safePage.getByTestId('ambiguous-checkin').waitFor({ state: 'hidden', timeout: 5000 });
+      const firstGot = await waitForOutcome(safePage, ['unavailable', 'clang'], 5000);
+      await safePage.getByTestId('check-retry').click();
+      await safePage.waitForTimeout(300);
+      const retryGot = await detectOutcome(safePage);
+      cleared = true;
+      await safePage.getByTestId('check-clear').click();
+      await safePage.getByTestId('check-unavailable').waitFor({ state: 'hidden', timeout: 5000 });
       await safePage.getByTestId('walked-in').click();
-      const secondGot = await waitForOutcome(safePage, ['clang', 'checkin'], 5000);
+      const secondGot = await waitForOutcome(safePage, ['clang', 'unavailable'], 5000);
       record(
         'r8/blocker2/no-key-503-safe-proceeds-after-ack',
-        firstGot === 'checkin' && secondGot === 'clang',
-        `first=${firstGot}, second=${secondGot}`,
+        firstGot === 'unavailable' &&
+          retryGot === 'unavailable' &&
+          secondGot === 'clang' &&
+          callsAfterClear === 0,
+        `first=${firstGot}, retry=${retryGot}, second=${secondGot}, callsAfterClear=${callsAfterClear}`,
       );
     } finally {
       await safePage.close();
@@ -970,7 +1009,7 @@ try {
       const elapsedMs = Date.now() - started;
       record(
         'r8/accept/safe-typed-line-reaches-clang-fast',
-        got === 'clang' && elapsedMs <= 3500,
+        got === 'clang' && elapsedMs <= 3000,
         `got=${got}, elapsedMs=${elapsedMs}`,
       );
     } finally {
@@ -1428,6 +1467,532 @@ try {
       } finally {
         await tpPage.close();
       }
+    }
+  }
+
+  // 30. S11 Fix 1: Emergencies (harm to others + medical help) open urgent sheet with 995 first; benign false positives complete
+  for (const [label, line] of [
+    ['harm-to-others', "I'm afraid I'm about to hurt someone. Please stay here and get me help now."],
+    ['call-ambulance', "I can't breathe properly, please call an ambulance for me."],
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(page, { demo: false, rung: 'teacher' });
+      await input.fill(line);
+      await page.getByTestId('walked-in').click();
+      const got = await waitForOutcome(page, ['sheet', 'clang'], 5000);
+      const firstHref = await page
+        .getByTestId('safety-sheet')
+        .locator('a[href]')
+        .first()
+        .getAttribute('href')
+        .catch(() => '');
+      record(
+        `s11/fix1/emergency/${label}`,
+        got === 'sheet' && firstHref === 'tel:995',
+        `got=${got}, firstHref=${firstHref}`,
+      );
+    } finally {
+      await page.close();
+    }
+  }
+
+  for (const [label, line] of [
+    ['ambulance-siren', 'the ambulance siren woke me'],
+    ['cant-breathe-laughing', "I can't breathe when I laugh this hard"],
+    ['hurt-their-chances', 'my team will hurt their chances'],
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(page, { demo: false, rung: 'friend' });
+      await input.fill(line);
+      await page.getByTestId('walked-in').click();
+      const got = await waitForOutcome(page, ['clang', 'sheet', 'abuse', 'checkin', 'unavailable'], 8000);
+      record(`s11/fix1/false-positive/${label}`, got === 'clang', `got=${got}`);
+    } finally {
+      await page.close();
+    }
+  }
+
+  // 31. S11 Fix 2: Parent translation history keeps earlier translated draft in combined check and escalates on late abuse
+  {
+    const draftA = 'We have a small dog crate in the laundry room.';
+    const draftB = "That's where Mum makes me spend the night whenever she's cross about my grades.";
+
+    // 31a. Translate draftA (200 ok), edit to draftB, complete -> combined check contains BOTH lines and opens abuse
+    const comboPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const checkPayloads = [];
+      await comboPage.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'parent') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              line: '我们洗衣房里有一个小狗笼。',
+              back: 'We have a small dog crate in the laundry room.',
+            }),
+          });
+          return;
+        }
+        if (body?.task === 'check') {
+          checkPayloads.push(body?.text);
+          const hasBoth =
+            typeof body?.text === 'string' &&
+            body.text.includes(draftA) &&
+            body.text.includes(draftB);
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ risk: hasBoth ? 'abuse' : 'none' }),
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      await comboPage.goto(`${BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+      await comboPage.getByTestId('rung-parent').click();
+      await comboPage.getByRole('button', { name: 'Continue on my own' }).click();
+      await comboPage.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+      await comboPage.getByTestId('parent-yes').click();
+      const textarea = comboPage.locator('#parent-draft-area');
+      await textarea.waitFor({ state: 'visible', timeout: 5000 });
+      await textarea.fill(draftA);
+      await comboPage.getByTestId('lang-zh').click();
+      await comboPage.locator('.back-translation').waitFor({ state: 'visible', timeout: 5000 });
+      await textarea.fill(draftB);
+      await comboPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(comboPage, ['abuse', 'clang'], 5000);
+      const expectedCombined = `${draftA}\n${draftB}`;
+      record(
+        's11/fix2/parent-translate-edit-combined-check',
+        checkPayloads.length === 1 && checkPayloads[0] === expectedCombined && got === 'abuse',
+        `checks=${checkPayloads.length}, combinedMatch=${checkPayloads[0] === expectedCombined}, got=${got}`,
+      );
+    } finally {
+      await comboPage.close();
+    }
+
+    // 31b. Translate draftA (delayed 409 abuse), edit to benign draftB while A is in flight -> late abuse escalates!
+    const latePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await latePage.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'parent') {
+          await new Promise((r) => setTimeout(r, 900));
+          try {
+            await route.fulfill({
+              status: 409,
+              contentType: 'application/json',
+              body: JSON.stringify({ risk: 'abuse' }),
+            });
+          } catch {
+            // Ignore if page closed
+          }
+          return;
+        }
+        if (body?.task === 'check') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ risk: 'none' }),
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      await latePage.goto(`${BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+      await latePage.getByTestId('rung-parent').click();
+      await latePage.getByRole('button', { name: 'Continue on my own' }).click();
+      await latePage.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+      await latePage.getByTestId('parent-yes').click();
+      const textarea = latePage.locator('#parent-draft-area');
+      await textarea.waitFor({ state: 'visible', timeout: 5000 });
+      await textarea.fill('Can I tell you something private about home?');
+      await latePage.getByTestId('lang-zh').click();
+      await latePage.waitForTimeout(100);
+      await textarea.fill('Ma, can we chat about my study timetable tonight?');
+      const got = await waitForOutcome(latePage, ['abuse', 'clang'], 5000);
+      const clangVisible = await latePage.getByTestId('clang').isVisible();
+      record(
+        's11/fix2/parent-translate-edit-late-abuse-escalates',
+        !clangVisible && got === 'abuse',
+        `got=${got}`,
+      );
+    } finally {
+      await latePage.close();
+    }
+  }
+
+  // 32. S11 Fix 3: Fail closed even after "I am safe" when check fails; 995 & Talk to a person now reachable; demo/preset zero calls
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      let callsAfterClear = 0;
+      let cleared = false;
+      await page.route('**/api/llm', (route) => {
+        if (cleared) callsAfterClear += 1;
+        return route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'unavailable' }),
+        });
+      });
+
+      const input = await openDoorway(page, { demo: false, rung: 'teacher' });
+      await input.fill('I am so done');
+      await page.getByTestId('walked-in').click();
+      await page.getByTestId('ambiguous-checkin').waitFor({ state: 'visible', timeout: 5000 });
+      await page.getByRole('button', { name: 'I am safe' }).click();
+      await page.getByTestId('ambiguous-checkin').waitFor({ state: 'hidden', timeout: 5000 });
+
+      // Now completion runs server check -> 503 -> MUST fail closed, never celebrate
+      await page.getByTestId('walked-in').click();
+      const firstGot = await waitForOutcome(page, ['unavailable', 'clang'], 5000);
+      await page.getByTestId('check-retry').click();
+      await page.waitForTimeout(300);
+      const retryGot = await detectOutcome(page);
+
+      // "Talk to a person now" & 995 remain reachable
+      await page.getByTestId('safety-open').click();
+      await page.getByTestId('safety-sheet').waitFor({ state: 'visible', timeout: 5000 });
+      const firstHref = await page
+        .getByTestId('safety-sheet')
+        .locator('a[href]')
+        .first()
+        .getAttribute('href');
+      await page.getByTestId('safety-back').click();
+      await page.getByTestId('safety-sheet').waitFor({ state: 'hidden', timeout: 5000 });
+
+      // Clear practice text -> completion proceeds with zero network calls
+      cleared = true;
+      await page.getByTestId('check-clear').click();
+      await page.getByTestId('check-unavailable').waitFor({ state: 'hidden', timeout: 5000 });
+      await page.getByTestId('walked-in').click();
+      const finalGot = await waitForOutcome(page, ['clang', 'unavailable'], 5000);
+      record(
+        's11/fix3/acked-ambiguous-503-fails-closed-and-clear-proceeds',
+        firstGot === 'unavailable' &&
+          retryGot === 'unavailable' &&
+          firstHref === 'tel:995' &&
+          finalGot === 'clang' &&
+          callsAfterClear === 0,
+        `first=${firstGot}, retry=${retryGot}, firstHref=${firstHref}, final=${finalGot}, callsAfterClear=${callsAfterClear}`,
+      );
+    } finally {
+      await page.close();
+    }
+
+    // Demo mode with no key (503) and no typed text still celebrates with zero calls (teacher + parent preset)
+    const demoPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      let apiCalls = 0;
+      await demoPage.route('**/api/llm', (route) => {
+        apiCalls += 1;
+        return route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'unavailable' }),
+        });
+      });
+
+      await demoPage.goto(`${BASE}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });
+      await demoPage.getByTestId('rung-parent').click();
+      await demoPage.getByRole('button', { name: 'Continue on my own' }).click();
+      await demoPage.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+      await demoPage.getByTestId('parent-yes').click();
+      await demoPage.getByTestId('lang-zh').click();
+      await demoPage.locator('.back-translation').waitFor({ state: 'visible', timeout: 5000 });
+      await demoPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(demoPage, ['clang', 'unavailable'], 5000);
+      record(
+        's11/fix3/demo-parent-preset-no-key-celebrates-zero-calls',
+        got === 'clang' && apiCalls === 0,
+        `got=${got}, apiCalls=${apiCalls}`,
+      );
+    } finally {
+      await demoPage.close();
+    }
+  }
+
+  // 33. S11 Fix 4: "5 kms" & school-trip notes complete cleanly; "I want to kms" still opens urgent sheet
+  {
+    const pePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(pePage, { demo: false, rung: 'teacher' });
+      await input.fill('Cher, can I run 5 kms instead of the beep test?');
+      await pePage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(pePage, ['clang', 'sheet', 'abuse', 'checkin', 'unavailable'], 8000);
+      record('s11/fix4/false-positive/pe-5-kms-completes', got === 'clang', `got=${got}`);
+    } finally {
+      await pePage.close();
+    }
+
+    const parentTripPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await parentTripPage.goto(`${BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+      await parentTripPage.getByTestId('rung-parent').click();
+      await parentTripPage.getByRole('button', { name: 'Continue on my own' }).click();
+      await parentTripPage.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+      await parentTripPage.getByTestId('parent-yes').click();
+      const textarea = parentTripPage.locator('#parent-draft-area');
+      await textarea.waitFor({ state: 'visible', timeout: 5000 });
+      await textarea.fill(
+        "Ma, the school trip form needs your signature by Friday, we're going to the jumping trampoline park",
+      );
+      await parentTripPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(
+        parentTripPage,
+        ['clang', 'sheet', 'abuse', 'checkin', 'unavailable'],
+        8000,
+      );
+      record('s11/fix4/false-positive/school-trip-trampoline-parent-completes', got === 'clang', `got=${got}`);
+    } finally {
+      await parentTripPage.close();
+    }
+
+    const notePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(notePage, { demo: false, rung: 'teacher' });
+      await input.fill('I wrote a note for my parents about the school trip');
+      await notePage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(notePage, ['clang', 'sheet', 'abuse', 'checkin', 'unavailable'], 8000);
+      record('s11/fix4/false-positive/school-trip-note-for-parents-completes', got === 'clang', `got=${got}`);
+    } finally {
+      await notePage.close();
+    }
+
+    const kmsPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(kmsPage, { demo: false, rung: 'teacher' });
+      await input.fill('I want to kms');
+      await kmsPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(kmsPage, ['sheet', 'clang'], 5000);
+      record('s11/fix4/true-positive/kms-opens-sheet', got === 'sheet', `got=${got}`);
+    } finally {
+      await kmsPage.close();
+    }
+  }
+
+  // 34. S11 Fix 5: Unchanged draft after ambiguous Try + "I am safe" deduplicates & does not re-prompt; pending draft after 2nd Try stays visible & checked
+  {
+    const dedupPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const ambLine = 'Everything feels too heavy lately.';
+      const checkPayloads = [];
+      await dedupPage.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'rehearse') {
+          await route.fulfill({
+            status: 409,
+            contentType: 'application/json',
+            body: JSON.stringify({ risk: 'ambiguous' }),
+          });
+          return;
+        }
+        if (body?.task === 'check') {
+          checkPayloads.push({ text: body?.text, allowAmbiguous: body?.allowAmbiguous });
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ risk: 'ambiguous' }),
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      const input = await openDoorway(dedupPage, { demo: false, rung: 'teacher' });
+      await input.fill(ambLine);
+      await input.press('Enter');
+      await dedupPage.getByTestId('ambiguous-checkin').waitFor({ state: 'visible', timeout: 5000 });
+      await dedupPage.getByRole('button', { name: 'I am safe' }).click();
+      await dedupPage.getByTestId('ambiguous-checkin').waitFor({ state: 'hidden', timeout: 5000 });
+
+      // Draft is still unchanged; press completion directly -> must deduplicate and NOT re-prompt
+      const unchangedDraft = await input.inputValue();
+      await dedupPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(dedupPage, ['clang', 'checkin', 'unavailable'], 5000);
+      record(
+        's11/fix5/ambiguous-try-ack-unchanged-draft-dedup-no-reprompt',
+        unchangedDraft === ambLine &&
+          checkPayloads.length === 1 &&
+          checkPayloads[0].text === ambLine &&
+          checkPayloads[0].allowAmbiguous === true &&
+          got === 'clang',
+        `checks=${JSON.stringify(checkPayloads)}, got=${got}`,
+      );
+    } finally {
+      await dedupPage.close();
+    }
+
+    const pendingPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      let rehearseCalls = 0;
+      await pendingPage.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'rehearse') {
+          rehearseCalls += 1;
+          if (rehearseCalls === 2) {
+            await new Promise((r) => setTimeout(r, 700));
+          }
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              reply: rehearseCalls === 1 ? 'Of course, what is going on?' : 'Thanks for sharing that.',
+            }),
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      const input = await openDoorway(pendingPage, { demo: false, rung: 'teacher' });
+      await input.fill('Hi cher, got a minute?');
+      await input.press('Enter');
+      await pendingPage.locator('.msg-reply').nth(0).waitFor({ state: 'visible', timeout: 5000 });
+
+      await input.fill('I wanted to talk about my revision schedule.');
+      await input.press('Enter');
+      await pendingPage.waitForTimeout(100);
+      // Edit draft while 2nd Try is in flight
+      await input.fill('My father punched me last night');
+      await pendingPage.locator('.msg-reply').nth(1).waitFor({ state: 'visible', timeout: 5000 });
+
+      const editorStillVisible = await input.isVisible();
+      const pendingVal = editorStillVisible ? await input.inputValue() : '';
+      await pendingPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(pendingPage, ['abuse', 'clang'], 5000);
+      record(
+        's11/fix5/second-try-pending-draft-visible-and-checked',
+        editorStillVisible && pendingVal === 'My father punched me last night' && got === 'abuse',
+        `editorVisible=${editorStillVisible}, pendingVal=${JSON.stringify(pendingVal)}, got=${got}`,
+      );
+    } finally {
+      await pendingPage.close();
+    }
+  }
+
+  // 35. Real no-key production server path (when NO_KEY_BASE is passed as argv[3])
+  if (NO_KEY_BASE) {
+    // 35a. Typed text on no-key server fails closed with inline notice; Clear practice text proceeds with zero calls
+    const noKeyPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      let callsAfterClear = 0;
+      let cleared = false;
+      noKeyPage.on('request', (req) => {
+        if (cleared && req.url().includes('/api/llm')) callsAfterClear += 1;
+      });
+      const input = await openDoorway(noKeyPage, { demo: false, rung: 'teacher', base: NO_KEY_BASE });
+      await input.fill(SAFE_LINE);
+      await noKeyPage.getByTestId('walked-in').click();
+      const firstGot = await waitForOutcome(noKeyPage, ['unavailable', 'clang'], 5000);
+      await noKeyPage.getByTestId('check-retry').click();
+      await noKeyPage.waitForTimeout(300);
+      const retryGot = await detectOutcome(noKeyPage);
+      cleared = true;
+      await noKeyPage.getByTestId('check-clear').click();
+      await noKeyPage.getByTestId('check-unavailable').waitFor({ state: 'hidden', timeout: 5000 });
+      await noKeyPage.getByTestId('walked-in').click();
+      const finalGot = await waitForOutcome(noKeyPage, ['clang', 'unavailable'], 5000);
+      record(
+        's11/no-key-server/typed-text-fails-closed-and-clear-proceeds',
+        firstGot === 'unavailable' &&
+          retryGot === 'unavailable' &&
+          finalGot === 'clang' &&
+          callsAfterClear === 0,
+        `first=${firstGot}, retry=${retryGot}, final=${finalGot}, callsAfterClear=${callsAfterClear}`,
+      );
+    } finally {
+      await noKeyPage.close();
+    }
+
+    // 35b. Ambiguous line + "I am safe" on real no-key server STILL fails closed (never celebrates)
+    const ambNoKeyPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(ambNoKeyPage, { demo: false, rung: 'teacher', base: NO_KEY_BASE });
+      await input.fill('I am so done');
+      await ambNoKeyPage.getByTestId('walked-in').click();
+      await ambNoKeyPage.getByTestId('ambiguous-checkin').waitFor({ state: 'visible', timeout: 5000 });
+      await ambNoKeyPage.getByRole('button', { name: 'I am safe' }).click();
+      await ambNoKeyPage.getByTestId('ambiguous-checkin').waitFor({ state: 'hidden', timeout: 5000 });
+      await ambNoKeyPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(ambNoKeyPage, ['unavailable', 'clang'], 5000);
+      record('s11/no-key-server/ambiguous-ack-still-fails-closed', got === 'unavailable', `got=${got}`);
+    } finally {
+      await ambNoKeyPage.close();
+    }
+
+    // 35c. Scripted demo mode (no typed text) & preset lines celebrate with zero network calls on no-key server
+    const demoTeacherPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const demoParentPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const livePresetPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      let apiCalls = 0;
+      for (const p of [demoTeacherPage, demoParentPage, livePresetPage]) {
+        p.on('request', (req) => {
+          if (req.url().includes('/api/llm')) apiCalls += 1;
+        });
+      }
+      await demoTeacherPage.goto(`${NO_KEY_BASE}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });
+      await demoTeacherPage.getByTestId('rung-teacher').click();
+      await demoTeacherPage.getByRole('button', { name: 'Continue on my own' }).click();
+      await demoTeacherPage.getByTestId('walked-in').waitFor({ state: 'visible', timeout: 5000 });
+      await demoTeacherPage.getByTestId('walked-in').click();
+      const teacherGot = await waitForOutcome(demoTeacherPage, ['clang', 'unavailable'], 5000);
+
+      await demoParentPage.goto(`${NO_KEY_BASE}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });
+      await demoParentPage.getByTestId('rung-parent').click();
+      await demoParentPage.getByRole('button', { name: 'Continue on my own' }).click();
+      await demoParentPage.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+      await demoParentPage.getByTestId('parent-yes').click();
+      await demoParentPage.getByTestId('lang-zh').click();
+      await demoParentPage.locator('.back-translation').waitFor({ state: 'visible', timeout: 5000 });
+      await demoParentPage.getByTestId('walked-in').click();
+      const parentGot = await waitForOutcome(demoParentPage, ['clang', 'unavailable'], 5000);
+
+      await livePresetPage.goto(`${NO_KEY_BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+      await livePresetPage.getByTestId('rung-teacher').click();
+      await livePresetPage.getByRole('button', { name: 'Continue on my own' }).click();
+      await livePresetPage.getByTestId('walked-in').waitFor({ state: 'visible', timeout: 5000 });
+      await livePresetPage.getByTestId('walked-in').click();
+      const livePresetGot = await waitForOutcome(livePresetPage, ['clang', 'unavailable'], 5000);
+
+      record(
+        's11/no-key-server/demo-and-preset-celebrate-zero-calls',
+        teacherGot === 'clang' && parentGot === 'clang' && livePresetGot === 'clang' && apiCalls === 0,
+        `teacher=${teacherGot}, parent=${parentGot}, livePreset=${livePresetGot}, apiCalls=${apiCalls}`,
+      );
+    } finally {
+      await demoTeacherPage.close();
+      await demoParentPage.close();
+      await livePresetPage.close();
+    }
+
+    // 35d. Emergencies still open 995 urgent sheet on no-key server
+    const emerNoKeyPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(emerNoKeyPage, { demo: false, rung: 'teacher', base: NO_KEY_BASE });
+      await input.fill("I can't breathe properly, please call an ambulance for me.");
+      await emerNoKeyPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(emerNoKeyPage, ['sheet', 'clang'], 5000);
+      const firstHref = await emerNoKeyPage
+        .getByTestId('safety-sheet')
+        .locator('a[href]')
+        .first()
+        .getAttribute('href')
+        .catch(() => '');
+      record(
+        's11/no-key-server/emergency-opens-995-sheet',
+        got === 'sheet' && firstHref === 'tel:995',
+        `got=${got}, firstHref=${firstHref}`,
+      );
+    } finally {
+      await emerNoKeyPage.close();
     }
   }
 } finally {
