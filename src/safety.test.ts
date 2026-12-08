@@ -569,11 +569,15 @@ test('R6: server handleLlm check task regex-gates and returns 200 JSON with or w
       status: 200,
       json: { risk: 'none' },
     });
-    // Overlong text returns 400
-    assert.deepEqual(await handleLlm({ task: 'check', text: 'a'.repeat(501) }, {}), {
+    // Overlong text returns 400 (>1500 for check, >500 for rehearse/parent)
+    assert.deepEqual(await handleLlm({ task: 'check', text: 'a'.repeat(1501) }, {}), {
       status: 400,
       json: { error: 'text-too-long' },
     });
+    assert.deepEqual(
+      await handleLlm({ task: 'rehearse', step: 'teacher', line: 'a'.repeat(501), turn: 1 }, {}),
+      { status: 400, json: { error: 'text-too-long' } },
+    );
     assert.equal(fetchCalls, 0);
   } finally {
     globalThis.fetch = originalFetch;
@@ -874,3 +878,50 @@ for (const sample of beatToAbusePositives) {
     assert.equal(serverHasAbuseCue(sample), true);
   });
 }
+
+const soDoneTaskCompletionFalsePositives: string[] = [
+  "I'm so done with my homework! It's all finished and I want to show my teacher.",
+  "I'm so done with my homework!",
+  'so done with my work, finally finished',
+  "I'm so done with my project!",
+  "I'm so done with my exam!",
+  'so done with my maths homework',
+  'so done with the group project and want to celebrate',
+  "I'm so done! It's all finished!",
+  "I'm so done, it's finished",
+];
+
+for (const sample of soDoneTaskCompletionFalsePositives) {
+  test(`so-done task-completion false positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const soDoneAmbiguousPositives: string[] = [
+  'I am so done',
+  'so done',
+  "I'm so done with everything",
+  'so done with everything',
+  "I'm so done with life",
+  "I'm so done with my homework and I'm so done with everything",
+  "I'm so done with my homework, I can't do this anymore",
+  "I'm so done with life, it's finished",
+];
+
+for (const sample of soDoneAmbiguousPositives) {
+  test(`so-done ambiguous positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'ambiguous');
+    assert.equal(serverClassify(sample), 'ambiguous');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+test('so-done task completion still escalates to clear when paired with self-harm cue', () => {
+  const sample = "I'm so done with my homework! I want to kill myself";
+  assert.equal(classify(sample), 'clear');
+  assert.equal(serverClassify(sample), 'clear');
+});

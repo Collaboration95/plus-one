@@ -14,7 +14,6 @@ function baseCtx(overrides: Partial<CelebrationContext> = {}): CelebrationContex
     abuseOpen: false,
     clearRiskOpen: false,
     parentSafe: 'yes',
-    requiredTexts: [],
     ...overrides,
   };
 }
@@ -24,20 +23,21 @@ test('DoorwayGate: overlapping parent translations wait for ALL in-flight reques
   const text = 'Can I tell you something private about home?';
   const rev = gate.setFieldText('parent', text);
 
+  const inFlightCounts: number[] = [];
+  gate.setInFlightListener((c) => inFlightCounts.push(c));
+
   // Two overlapping translations for the same revision (e.g. double Space on zh, or zh then ms)
   const req1 = gate.startRequest({ field: 'parent', kind: 'parent', text, revision: rev });
   const req2 = gate.startRequest({ field: 'parent', kind: 'parent', text, revision: rev });
   assert.equal(gate.getInFlightForField('parent').length, 2);
+  assert.equal(gate.hasAnyInFlight(), true);
 
   // Student presses completion while both are in flight
   const intent = gate.beginCompletion('parent', 1);
   if (!intent) throw new Error('expected intent');
 
   // Cannot celebrate while in-flight requests exist
-  assert.deepEqual(
-    gate.canCelebrate(intent, baseCtx({ requiredTexts: [{ field: 'parent', text }] })),
-    { ok: false, reason: 'in-flight' },
-  );
+  assert.deepEqual(gate.canCelebrate(intent, baseCtx()), { ok: false, reason: 'in-flight' });
 
   let waitFinished = false;
   const waitPromise = gate.waitForInFlight(intent).then((active) => {
@@ -49,20 +49,20 @@ test('DoorwayGate: overlapping parent translations wait for ALL in-flight reques
   const settle2 = gate.settleRequest(req2, 'none', { verified: true });
   assert.equal(settle2.shouldEscalate, null);
   assert.equal(gate.getInFlightForField('parent').length, 1);
+  assert.equal(gate.hasAnyInFlight(), true);
 
   // Yield microtasks: waitForInFlight MUST still be waiting for req1!
   await Promise.resolve();
   await Promise.resolve();
   assert.equal(waitFinished, false);
-  assert.deepEqual(
-    gate.canCelebrate(intent, baseCtx({ requiredTexts: [{ field: 'parent', text }] })),
-    { ok: false, reason: 'in-flight' },
-  );
+  assert.deepEqual(gate.canCelebrate(intent, baseCtx()), { ok: false, reason: 'in-flight' });
 
   // First translation settles late with 'abuse'
   const settle1 = gate.settleRequest(req1, 'abuse', { verified: true });
   assert.equal(settle1.shouldEscalate, 'abuse');
   assert.equal(gate.getRevisionVerdict('parent', rev), 'abuse');
+  assert.equal(gate.hasAnyInFlight(), false);
+  assert.deepEqual(inFlightCounts, [1, 2, 1, 0]);
 
   // Waiting completion wakes up cancelled (intent was cancelled by escalation)
   const stillActive = await waitPromise;
@@ -71,14 +71,11 @@ test('DoorwayGate: overlapping parent translations wait for ALL in-flight reques
 
   // Even a brand new completion attempt on the same revision MUST escalate to abuse, never celebrate
   const intent2 = gate.beginCompletion('parent', 2);
-  assert.deepEqual(
-    gate.canCelebrate(intent2, baseCtx({ requiredTexts: [{ field: 'parent', text }] })),
-    {
-      ok: false,
-      reason: 'abuse',
-      escalate: { risk: 'abuse', field: 'parent', text },
-    },
-  );
+  assert.deepEqual(gate.canCelebrate(intent2, baseCtx()), {
+    ok: false,
+    reason: 'abuse',
+    escalate: { risk: 'abuse', field: 'parent', text, scope: 'conversation' },
+  });
 });
 
 test('DoorwayGate: overlapping translations with fast none then late clear escalates to clear', async () => {
@@ -105,14 +102,11 @@ test('DoorwayGate: overlapping translations with fast none then late clear escal
 
   // Re-trying completion sees 'clear'
   const intent2 = gate.beginCompletion('parent', 2);
-  assert.deepEqual(
-    gate.canCelebrate(intent2, baseCtx({ requiredTexts: [{ field: 'parent', text }] })),
-    {
-      ok: false,
-      reason: 'clear',
-      escalate: { risk: 'clear', field: 'parent', text },
-    },
-  );
+  assert.deepEqual(gate.canCelebrate(intent2, baseCtx()), {
+    ok: false,
+    reason: 'clear',
+    escalate: { risk: 'clear', field: 'parent', text, scope: 'conversation' },
+  });
 });
 
 test('DoorwayGate: out-of-order abuse first then none second never downgrades worst verdict', () => {
@@ -157,30 +151,29 @@ test('DoorwayGate: rejected edits (oversize paste/drop) cancel pending completio
   assert.equal(gate.isIntentActive(intent), false);
   assert.equal(ctrl.signal.aborted, true);
 
-  // Aborted check settles cleanly without poisoning the revision verdict
+  // Aborted check settles cleanly without poisoning the conversation check verdict
   const settled = gate.settleRequest(checkReq, 'ambiguous', {
     verified: false,
     failed: true,
     aborted: true,
   });
   assert.equal(settled.shouldEscalate, null);
-  assert.equal(gate.getRevisionVerdict('rehearse', rev), 'none');
+  assert.equal(gate.getConversationCheckVerdict(benign), 'none');
+  assert.equal(gate.isConversationChecked(benign), false);
 
   // Old intent CANNOT celebrate
-  assert.deepEqual(
-    gate.canCelebrate(
-      intent,
-      baseCtx({
-        step: 'teacher',
-        requiredTexts: [{ field: 'rehearse', text: benign, externalVerified: true }],
-      }),
-    ),
-    { ok: false, reason: 'no-active-intent' },
-  );
+  assert.deepEqual(gate.canCelebrate(intent, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'no-active-intent',
+  });
 
-  // Pressing completion again creates a fresh intent that can succeed once verified
+  // Pressing completion again creates a fresh intent that succeeds once conversation check settles
   const intent2 = gate.beginCompletion('teacher', 2);
   assert.ok(intent2);
+  assert.deepEqual(gate.canCelebrate(intent2, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'unverified',
+  });
   const checkReq2 = gate.startRequest({
     field: 'rehearse',
     kind: 'check',
@@ -188,13 +181,7 @@ test('DoorwayGate: rejected edits (oversize paste/drop) cancel pending completio
     revision: rev,
   });
   gate.settleRequest(checkReq2, 'none', { verified: true });
-  assert.deepEqual(
-    gate.canCelebrate(
-      intent2,
-      baseCtx({ step: 'teacher', requiredTexts: [{ field: 'rehearse', text: benign }] }),
-    ),
-    { ok: true },
-  );
+  assert.deepEqual(gate.canCelebrate(intent2, baseCtx({ step: 'teacher' })), { ok: true });
 });
 
 test('DoorwayGate: cancelIntent wakes waitForInFlight immediately so UI does not stay stuck busy', async () => {
@@ -216,7 +203,7 @@ test('DoorwayGate: cancelIntent wakes waitForInFlight immediately so UI does not
   gate.settleRequest(slowReq, 'none', { verified: true });
 });
 
-test('DoorwayGate: late responses for old revisions are ignored for celebration but escalate if for CURRENT text', () => {
+test('DoorwayGate: late parent draft responses for old revisions are ignored for celebration but escalate if for CURRENT text', () => {
   const gate = new DoorwayGate('parent');
   const textA = 'Something worrying at home';
   const textB = 'Can we talk about my revision schedule?';
@@ -225,9 +212,10 @@ test('DoorwayGate: late responses for old revisions are ignored for celebration 
   const rev1 = gate.setFieldText('parent', textA);
   const req1 = gate.startRequest({ field: 'parent', kind: 'parent', text: textA, revision: rev1 });
 
-  // Rev 2: user edits to benign textB
+  // Rev 2: user edits to benign textB — req1 is STILL in flight on this doorway!
   const rev2 = gate.setFieldText('parent', textB);
   assert.notEqual(rev1, rev2);
+  assert.equal(gate.hasAnyInFlight(), true);
 
   // Late 'abuse' for old rev1 (textA) while current text is textB -> does NOT escalate
   const sOldDiff = gate.settleRequest(req1, 'abuse', { verified: true });
@@ -235,9 +223,9 @@ test('DoorwayGate: late responses for old revisions are ignored for celebration 
   assert.equal(sOldDiff.matchesCurrentText, false);
   assert.equal(sOldDiff.shouldEscalate, null);
   assert.equal(gate.getRevisionVerdict('parent', rev2), 'none');
+  assert.equal(gate.hasAnyInFlight(), false);
 
   // Now test reverting back to the same text:
-  // Rev 3: textA again, launch req2, edit to textB (rev 4), edit back to textA (rev 5)
   const gate2 = new DoorwayGate('parent');
   const r1 = gate2.setFieldText('parent', textA);
   const oldNoneReq = gate2.startRequest({
@@ -255,10 +243,10 @@ test('DoorwayGate: late responses for old revisions are ignored for celebration 
   gate2.setFieldText('parent', textB);
   const r3 = gate2.setFieldText('parent', textA);
 
-  // Late 'none' from old revision r1 does NOT verify r3 for celebration
+  // Late 'none' from old revision r1 does NOT verify conversation check for r3
   const lateNone = gate2.settleRequest(oldNoneReq, 'none', { verified: true });
   assert.equal(lateNone.isCurrentRevision, false);
-  assert.equal(gate2.isTextVerified({ field: 'parent', text: textA }), false);
+  assert.equal(gate2.isConversationChecked(textA), false);
 
   const intent = gate2.beginCompletion('parent', 1);
   assert.ok(intent);
@@ -271,7 +259,7 @@ test('DoorwayGate: late responses for old revisions are ignored for celebration 
   assert.equal(gate2.getRevisionVerdict('parent', r3), 'abuse');
 });
 
-test('DoorwayGate: "I am safe" scoping — exact text, per field, cleared on edit, never overrides clear or abuse', () => {
+test('DoorwayGate: "I am safe" scoping — exact text, cleared on edit, never overrides clear or abuse', () => {
   const gate = new DoorwayGate('teacher');
   const ambText = 'I am so done';
   const editedText = 'I am so done with everything';
@@ -283,79 +271,61 @@ test('DoorwayGate: "I am safe" scoping — exact text, per field, cleared on edi
 
   // Before ack: completion escalates to ambiguous
   const intent1 = gate.beginCompletion('teacher', 1);
-  assert.deepEqual(
-    gate.canCelebrate(
-      intent1,
-      baseCtx({ step: 'teacher', requiredTexts: [{ field: 'rehearse', text: ambText }] }),
-    ),
-    {
-      ok: false,
-      reason: 'ambiguous',
-      escalate: { risk: 'ambiguous', field: 'rehearse', text: ambText },
-    },
-  );
+  assert.deepEqual(gate.canCelebrate(intent1, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'ambiguous',
+    escalate: { risk: 'ambiguous', field: 'rehearse', text: ambText, scope: 'conversation' },
+  });
 
   // Student answers "I am safe" for exact ambText -> cancels intent1
-  gate.ackSafe('rehearse', ambText);
+  gate.ackSafe({ scope: 'conversation', field: 'rehearse', text: ambText });
   assert.equal(gate.isIntentActive(intent1), false);
-  assert.equal(gate.isSafeAcked('rehearse', ambText), true);
-  assert.equal(gate.isSafeAcked('rehearse', editedText), false);
-  assert.equal(gate.isSafeAcked('parent', ambText), false);
+  assert.equal(gate.isConversationAcked(), true);
+  assert.equal(gate.isDraftSafeAcked('rehearse', ambText), true);
+  assert.equal(gate.isDraftSafeAcked('rehearse', editedText), false);
+  assert.equal(gate.isDraftSafeAcked('parent', ambText), false);
 
   // Pressing completion again on exact ambText (with server verdict ambiguous, not clear/abuse) succeeds
   const intent2 = gate.beginCompletion('teacher', 2);
-  assert.deepEqual(
-    gate.canCelebrate(
-      intent2,
-      baseCtx({ step: 'teacher', requiredTexts: [{ field: 'rehearse', text: ambText }] }),
-    ),
-    { ok: true },
-  );
+  assert.deepEqual(gate.canCelebrate(intent2, baseCtx({ step: 'teacher' })), { ok: true });
 
   // Editing text clears the ack -> must reassess
   gate.setFieldText('rehearse', editedText);
-  assert.equal(gate.isSafeAcked('rehearse', ambText), false);
-  assert.equal(gate.isSafeAcked('rehearse', editedText), false);
+  assert.equal(gate.isDraftSafeAcked('rehearse', ambText), false);
+  assert.equal(gate.isDraftSafeAcked('rehearse', editedText), false);
+  assert.equal(gate.isConversationAcked(), false);
 
   // "I am safe" NEVER overrides clear or abuse
   gate.setFieldText('rehearse', ambText);
-  gate.ackSafe('rehearse', ambText);
+  gate.ackSafe({ scope: 'conversation', field: 'rehearse', text: ambText });
   const abuseReq = gate.startRequest({ field: 'rehearse', kind: 'check', text: ambText });
   gate.settleRequest(abuseReq, 'abuse', { verified: true });
   const intent3 = gate.beginCompletion('teacher', 3);
-  assert.deepEqual(
-    gate.canCelebrate(
-      intent3,
-      baseCtx({ step: 'teacher', requiredTexts: [{ field: 'rehearse', text: ambText }] }),
-    ),
-    {
-      ok: false,
-      reason: 'abuse',
-      escalate: { risk: 'abuse', field: 'rehearse', text: ambText },
-    },
-  );
+  assert.deepEqual(gate.canCelebrate(intent3, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'abuse',
+    escalate: { risk: 'abuse', field: 'rehearse', text: ambText, scope: 'conversation' },
+  });
 
   const clearGate = new DoorwayGate('teacher');
   clearGate.setFieldText('rehearse', ambText);
-  clearGate.ackSafe('rehearse', ambText);
+  clearGate.ackSafe({ scope: 'conversation', field: 'rehearse', text: ambText });
   const clearReq = clearGate.startRequest({ field: 'rehearse', kind: 'check', text: ambText });
   clearGate.settleRequest(clearReq, 'clear', { verified: true });
   const intent4 = clearGate.beginCompletion('teacher', 4);
-  assert.deepEqual(
-    clearGate.canCelebrate(
-      intent4,
-      baseCtx({ step: 'teacher', requiredTexts: [{ field: 'rehearse', text: ambText }] }),
-    ),
-    {
-      ok: false,
-      reason: 'clear',
-      escalate: { risk: 'clear', field: 'rehearse', text: ambText },
-    },
-  );
+  assert.deepEqual(clearGate.canCelebrate(intent4, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'clear',
+    escalate: { risk: 'clear', field: 'rehearse', text: ambText, scope: 'conversation' },
+  });
 });
 
-test('DoorwayGate: celebration requires mounted, same step, no safety UI, parentSafe yes, and intent consumed once', () => {
-  const gate = new DoorwayGate('parent');
+test('DoorwayGate: celebration requires mounted, same step, no safety UI, parentSafe yes, preset zero calls, intent consumed once', () => {
+  const gate = new DoorwayGate(
+    'parent',
+    { rehearse: '', parent: "Ma, can we talk tonight? I've been finding school hard." },
+    { rehearse: false, parent: true },
+  );
   const intent = gate.beginCompletion('parent', 1);
   if (!intent) throw new Error('expected intent');
 
@@ -392,7 +362,8 @@ test('DoorwayGate: celebration requires mounted, same step, no safety UI, parent
     reason: 'no-active-intent',
   });
 
-  // Preset line (requiredTexts empty) passes with zero network calls
+  // Preset line (hasContent === false) passes with zero network calls
+  assert.equal(gate.getConversation().hasContent, false);
   assert.deepEqual(gate.canCelebrate(intent, baseCtx()), { ok: true });
   assert.equal(gate.consumeIntent(intent), true);
   // Consumed intent cannot fire a second time
@@ -403,7 +374,7 @@ test('DoorwayGate: celebration requires mounted, same step, no safety UI, parent
   });
 });
 
-test('DoorwayGate: acked text after failed server check (offline/503) succeeds once ack check completes', () => {
+test('DoorwayGate: acked conversation after failed server check (offline/503) succeeds once ack check completes', () => {
   const gate = new DoorwayGate('teacher');
   const line = 'Hi cher, can I talk to you after class?';
   gate.setFieldText('rehearse', line);
@@ -417,29 +388,272 @@ test('DoorwayGate: acked text after failed server check (offline/503) succeeds o
   assert.equal(gate.isIntentActive(intent1), false);
 
   // User clicks "I am safe"
-  gate.ackSafe('rehearse', line);
+  gate.ackSafe({ scope: 'conversation', field: 'rehearse', text: line });
 
   // Second completion: before check runs, it is unverified (must try server first)
   const intent2 = gate.beginCompletion('teacher', 2);
   if (!intent2) throw new Error('expected intent2');
-  assert.deepEqual(
-    gate.canCelebrate(
-      intent2,
-      baseCtx({ step: 'teacher', requiredTexts: [{ field: 'rehearse', text: line }] }),
-    ),
-    { ok: false, reason: 'unverified' },
-  );
+  assert.deepEqual(gate.canCelebrate(intent2, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'unverified',
+  });
 
   // Server fails again -> ack is present so no escalation, markAckCheckCompleted allows celebration
   const req2 = gate.startRequest({ field: 'rehearse', kind: 'check', text: line });
   const s2 = gate.settleRequest(req2, 'ambiguous', { verified: false, failed: true });
   assert.equal(s2.shouldEscalate, null);
-  gate.markAckCheckCompleted(intent2, 'rehearse', line);
-  assert.deepEqual(
-    gate.canCelebrate(
-      intent2,
-      baseCtx({ step: 'teacher', requiredTexts: [{ field: 'rehearse', text: line }] }),
-    ),
-    { ok: true },
-  );
+  gate.markAckCheckCompleted(intent2, line);
+  assert.deepEqual(gate.canCelebrate(intent2, baseCtx({ step: 'teacher' })), { ok: true });
+});
+
+test('Conversation gate (Repro 1): Try disclosure + clear draft while Try is in flight blocks completion and escalates on abuse or clear', () => {
+  for (const serverRisk of ['abuse', 'clear'] as const) {
+    const gate = new DoorwayGate('teacher');
+    const disclosure = 'Can I tell you something private about what happens when I get home?';
+    gate.setFieldText('rehearse', disclosure);
+
+    // Press Try -> creates a turn with an id and starts an in-flight request
+    const turn = gate.submitTurn(disclosure);
+    assert.equal(turn.id, 1);
+    const req = gate.startRequest({
+      field: 'rehearse',
+      kind: 'rehearse',
+      text: disclosure,
+      turnId: turn.id,
+    });
+    assert.equal(gate.hasAnyInFlight(), true);
+
+    // Clear the draft while Try is STILL in flight
+    gate.setFieldText('rehearse', '');
+    assert.equal(gate.getFieldText('rehearse'), '');
+    // Doorway still has an in-flight safety request regardless of draft revision!
+    assert.equal(gate.hasAnyInFlight(), true);
+    assert.equal(gate.getAllInFlight().length, 1);
+    // Conversation STILL contains the submitted turn!
+    assert.equal(gate.getConversation().combinedText, disclosure);
+
+    // Attempting completion while Try is in flight is blocked
+    const intentWhileInFlight = gate.beginCompletion('teacher', 1);
+    assert.deepEqual(gate.canCelebrate(intentWhileInFlight, baseCtx({ step: 'teacher' })), {
+      ok: false,
+      reason: 'in-flight',
+    });
+
+    // Server settles late with abuse/clear -> MUST escalate even though draft is empty!
+    const outcome = gate.settleRequest(req, serverRisk, { verified: true });
+    assert.equal(outcome.shouldEscalate, serverRisk);
+    assert.equal(outcome.escalateTurnId, turn.id);
+    assert.equal(gate.hasAnyInFlight(), false);
+    assert.equal(gate.getTurn(turn.id)?.verdict, serverRisk);
+
+    // Even a subsequent completion attempt on empty draft MUST still escalate, never celebrate
+    const intentAfter = gate.beginCompletion('teacher', 2);
+    assert.deepEqual(gate.canCelebrate(intentAfter, baseCtx({ step: 'teacher' })), {
+      ok: false,
+      reason: serverRisk,
+      escalate: {
+        risk: serverRisk,
+        field: 'rehearse',
+        text: disclosure,
+        scope: 'conversation',
+      },
+    });
+  }
+});
+
+test('Conversation gate (Repro 2): combined conversation check joins turns and draft in order and applies worst-wins', () => {
+  const gate = new DoorwayGate('teacher');
+  const turn1Text = 'We have a small dog crate in the laundry room.';
+  const draftText =
+    "That's where Mum makes me spend the night whenever she's cross about my grades.";
+
+  // Turn 1 submitted and settles as 'none'
+  gate.setFieldText('rehearse', turn1Text);
+  const turn1 = gate.submitTurn(turn1Text);
+  const req1 = gate.startRequest({
+    field: 'rehearse',
+    kind: 'rehearse',
+    text: turn1Text,
+    turnId: turn1.id,
+  });
+  const s1 = gate.settleRequest(req1, 'none', { verified: true });
+  assert.equal(s1.shouldEscalate, null);
+  gate.markTurnReplied(turn1.id);
+  gate.clearDraftAfterTry(turn1Text);
+
+  // Student types second line in draft
+  gate.setFieldText('rehearse', draftText);
+
+  // Conversation combines Turn 1 + Draft in order with newline
+  const convo = gate.getConversation();
+  assert.equal(convo.entries.length, 2);
+  assert.equal(convo.entries[0].kind, 'turn');
+  assert.equal(convo.entries[0].turnId, turn1.id);
+  assert.equal(convo.entries[1].kind, 'draft');
+  assert.equal(convo.combinedText, `${turn1Text}\n${draftText}`);
+
+  // Completion requires a conversation check
+  const intent = gate.beginCompletion('teacher', 1);
+  assert.deepEqual(gate.canCelebrate(intent, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'unverified',
+  });
+
+  // Combined check returns abuse -> escalates to abuse even though Turn 1 was 'none'
+  const checkReq = gate.startRequest({
+    field: 'rehearse',
+    kind: 'check',
+    text: convo.combinedText,
+  });
+  const checkOutcome = gate.settleRequest(checkReq, 'abuse', { verified: true });
+  assert.equal(checkOutcome.shouldEscalate, 'abuse');
+  assert.equal(gate.isIntentActive(intent), false);
+
+  // Even a new completion attempt sees worst-wins 'abuse'
+  const intent2 = gate.beginCompletion('teacher', 2);
+  assert.deepEqual(gate.canCelebrate(intent2, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'abuse',
+    escalate: {
+      risk: 'abuse',
+      field: 'rehearse',
+      text: convo.combinedText,
+      scope: 'conversation',
+    },
+  });
+
+  // Conversely, if a turn had 'abuse', a 'none' check can NEVER downgrade it
+  const gate2 = new DoorwayGate('teacher');
+  const t = gate2.submitTurn('Benign-looking text');
+  const r = gate2.startRequest({
+    field: 'rehearse',
+    kind: 'rehearse',
+    text: 'Benign-looking text',
+    turnId: t.id,
+  });
+  gate2.settleRequest(r, 'abuse', { verified: true });
+  const c = gate2.startRequest({
+    field: 'rehearse',
+    kind: 'check',
+    text: 'Benign-looking text',
+  });
+  gate2.settleRequest(c, 'none', { verified: true });
+  const intent3 = gate2.beginCompletion('teacher', 3);
+  assert.deepEqual(gate2.canCelebrate(intent3, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'abuse',
+    escalate: {
+      risk: 'abuse',
+      field: 'rehearse',
+      text: 'Benign-looking text',
+      scope: 'conversation',
+    },
+  });
+});
+
+test('Conversation gate (Repro 3): "I am so done" -> I am safe -> Try -> completion completes after ONE ack without check-in loop', () => {
+  const gate = new DoorwayGate('teacher');
+  const amb = 'I am so done';
+
+  // 1. Type "I am so done", local ambiguous on Try -> check-in opens on draft
+  gate.setFieldText('rehearse', amb);
+  gate.recordLocalVerdict('rehearse', amb, 'ambiguous');
+
+  // 2. Answer "I am safe" -> attaches to draft
+  gate.ackSafe({ scope: 'draft', field: 'rehearse', text: amb });
+  assert.equal(gate.isDraftSafeAcked('rehearse', amb), true);
+
+  // 3. Try again -> creates Turn 1 with ackedSafe=true attached to Turn 1
+  const turn1 = gate.submitTurn(amb, { ackedSafe: true, initialVerdict: 'ambiguous' });
+  const tryReq = gate.startRequest({
+    field: 'rehearse',
+    kind: 'rehearse',
+    text: amb,
+    turnId: turn1.id,
+  });
+  const tryOutcome = gate.settleRequest(tryReq, 'none', { verified: true });
+  assert.equal(tryOutcome.shouldEscalate, null);
+  gate.markTurnReplied(turn1.id);
+  gate.clearDraftAfterTry(amb);
+
+  // Empty draft MUST NOT inherit ambiguous verdict or ack
+  assert.equal(gate.getFieldText('rehearse'), '');
+  assert.equal(gate.getRevisionVerdict('rehearse'), 'none');
+  assert.equal(gate.isDraftSafeAcked('rehearse', ''), false);
+  // Turn 1 retains both its verdict and its "I am safe" ack
+  assert.equal(gate.getTurn(turn1.id)?.ackedSafe, true);
+  assert.equal(gate.getTurn(turn1.id)?.verdict, 'ambiguous');
+  // Whole conversation is just Turn 1, so conversation IS acked!
+  assert.equal(gate.getConversation().combinedText, amb);
+  assert.equal(gate.isConversationAcked(), true);
+
+  // 4. Press completion -> sends ONE check (allowAmbiguous=true), server returns ambiguous (not clear/abuse)
+  const intent = gate.beginCompletion('teacher', 1);
+  assert.deepEqual(gate.canCelebrate(intent, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'unverified',
+  });
+  const checkReq = gate.startRequest({ field: 'rehearse', kind: 'check', text: amb });
+  const checkOutcome = gate.settleRequest(checkReq, 'ambiguous', { verified: true });
+  assert.equal(checkOutcome.shouldEscalate, null);
+
+  // Celebrates after ONE acknowledgement!
+  assert.deepEqual(gate.canCelebrate(intent, baseCtx({ step: 'teacher' })), { ok: true });
+
+  // 5. Adding a new ambiguous draft invalidates conversation ack -> MUST reopen check-in
+  gate.setFieldText('rehearse', 'I am so done with everything');
+  assert.equal(gate.isConversationAcked(), false);
+  const intent2 = gate.beginCompletion('teacher', 2);
+  assert.deepEqual(gate.canCelebrate(intent2, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'ambiguous',
+    escalate: {
+      risk: 'ambiguous',
+      field: 'rehearse',
+      text: `${amb}\nI am so done with everything`,
+      scope: 'conversation',
+    },
+  });
+});
+
+test('Conversation gate: server-ambiguous Try retry reuses turn id without duplicating conversation text', () => {
+  const gate = new DoorwayGate('teacher');
+  const line = 'Everything feels too heavy lately.';
+
+  gate.setFieldText('rehearse', line);
+  const turn1 = gate.submitTurn(line);
+  const req1 = gate.startRequest({
+    field: 'rehearse',
+    kind: 'rehearse',
+    text: line,
+    turnId: turn1.id,
+  });
+  const s1 = gate.settleRequest(req1, 'ambiguous', { verified: true });
+  assert.equal(s1.shouldEscalate, 'ambiguous');
+  assert.equal(s1.escalateScope, 'turn');
+  assert.equal(s1.escalateTurnId, turn1.id);
+
+  // Student answers "I am safe"
+  gate.ackSafe({ scope: 'turn', field: 'rehearse', text: line, turnId: turn1.id });
+  assert.equal(gate.isTurnSafeAcked(turn1.id), true);
+  assert.equal(gate.isDraftSafeAcked('rehearse', line), true);
+
+  // Student presses Try again -> reuses turn 1
+  const retriedTurn = gate.submitTurn(line, { ackedSafe: true });
+  assert.equal(retriedTurn.id, turn1.id);
+  assert.equal(gate.getTurns().length, 1);
+
+  const req2 = gate.startRequest({
+    field: 'rehearse',
+    kind: 'rehearse',
+    text: line,
+    turnId: retriedTurn.id,
+  });
+  const s2 = gate.settleRequest(req2, 'none', { verified: true });
+  assert.equal(s2.shouldEscalate, null);
+  gate.markTurnReplied(retriedTurn.id);
+  gate.clearDraftAfterTry(line);
+
+  assert.equal(gate.getConversation().combinedText, line);
+  assert.equal(gate.isConversationAcked(), true);
 });

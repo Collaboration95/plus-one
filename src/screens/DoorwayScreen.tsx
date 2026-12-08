@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ABUSE_COPY,
   checkTextRisk,
+  classifyGateRisk,
   getServerVerdict,
   hasServerVerdict,
   parentLine,
@@ -13,8 +14,8 @@ import {
 import {
   DoorwayGate,
   type CelebrationContext,
+  type CheckInScope,
   type GateField,
-  type RequiredTextCheck,
 } from '../doorwayGate';
 import { DoorScene } from '../pango/DoorScene';
 import { Pango } from '../pango/Pango';
@@ -50,6 +51,7 @@ function isSingleCharAtLimit(prev: string, next: string): boolean {
 type ParentSafety = 'yes' | 'no' | 'unsure' | null;
 
 interface Turn {
+  id: number;
   user: string;
   reply: string;
 }
@@ -125,11 +127,12 @@ function isDemoUrl(): boolean {
 }
 
 function checkParentDraftRisk(text: string): 'clear' | 'abuse' | 'ambiguous' | 'none' {
-  const localRisk = classify(text);
-  if (localRisk === 'clear') return 'clear';
-  if (hasAbuseCue(text)) return 'abuse';
-  if (localRisk === 'ambiguous') return 'ambiguous';
-  return 'none';
+  return classifyGateRisk(text);
+}
+
+function isPresetParentSample(text: string): boolean {
+  const trimmed = text.trim();
+  return PARENT_SAMPLES.some((s) => s.en === trimmed);
 }
 
 interface ParentSample {
@@ -243,9 +246,14 @@ export function DoorwayScreen({
 
   // Ambiguous safety check-in
   const [showCheckIn, setShowCheckIn] = useState(false);
-  const [checkInSource, setCheckInSource] = useState<'rehearse' | 'parent' | null>(null);
-  const [checkInText, setCheckInText] = useState<string | null>(null);
+  const [checkInTarget, setCheckInTarget] = useState<{
+    scope: CheckInScope;
+    field: GateField;
+    text: string;
+    turnId?: number;
+  } | null>(null);
   const [checkingWalkedIn, setCheckingWalkedIn] = useState(false);
+  const [inFlightCount, setInFlightCount] = useState(0);
 
   const screenRef = useRef<HTMLElement | null>(null);
   const abuseTitleRef = useRef<HTMLHeadingElement | null>(null);
@@ -271,7 +279,11 @@ export function DoorwayScreen({
   const latestRehearseDisplayReqIdRef = useRef(0);
   const gateRef = useRef<DoorwayGate | null>(null);
   if (gateRef.current === null) {
-    gateRef.current = new DoorwayGate(step, { rehearse: '', parent: PARENT_SAMPLES[0].en });
+    gateRef.current = new DoorwayGate(
+      step,
+      { rehearse: '', parent: PARENT_SAMPLES[0].en },
+      { rehearse: false, parent: true },
+    );
   }
 
   stepRef.current = step;
@@ -291,10 +303,19 @@ export function DoorwayScreen({
   const ensureGateSession = (): DoorwayGate => {
     const gate = gateRef.current!;
     if (gate.getStep() !== stepRef.current) {
-      gate.reset(stepRef.current, {
-        rehearse: draftRef.current,
-        parent: parentDraftValRef.current,
-      });
+      const parentIsPreset =
+        stepRef.current !== 'parent' || isPresetParentSample(parentDraftValRef.current);
+      gate.reset(
+        stepRef.current,
+        {
+          rehearse: draftRef.current,
+          parent: parentDraftValRef.current,
+        },
+        {
+          rehearse: false,
+          parent: parentIsPreset,
+        },
+      );
     }
     return gate;
   };
@@ -329,9 +350,9 @@ export function DoorwayScreen({
     setParentClearRisk(false);
     setParentTooLong(false);
     setShowCheckIn(false);
-    setCheckInSource(null);
-    setCheckInText(null);
+    setCheckInTarget(null);
     setCheckingWalkedIn(false);
+    setInFlightCount(0);
   }
 
   const activeLine = customLine?.step === step ? customLine.text : copy.firstLine;
@@ -357,6 +378,15 @@ export function DoorwayScreen({
         node.addEventListener(type, onNativeInputEvent, true);
       }
     }
+    const gate = gateRef.current;
+    if (gate) {
+      gate.setInFlightListener((count) => {
+        if (mountedRef.current) {
+          setInFlightCount(count);
+        }
+      });
+      setInFlightCount(gate.getInFlightSize());
+    }
     return () => {
       mountedRef.current = false;
       if (node) {
@@ -367,6 +397,7 @@ export function DoorwayScreen({
       busyRef.current = false;
       latestParentDisplayReqIdRef.current += 1;
       latestRehearseDisplayReqIdRef.current += 1;
+      gateRef.current?.setInFlightListener(null);
       gateRef.current?.dispose();
     };
   }, []);
@@ -380,7 +411,12 @@ export function DoorwayScreen({
     turnsRef.current = [];
     customLineRef.current = null;
     pendingFocusRef.current = null;
-    gateRef.current?.reset(step, { rehearse: '', parent: PARENT_SAMPLES[0].en });
+    gateRef.current?.reset(
+      step,
+      { rehearse: '', parent: PARENT_SAMPLES[0].en },
+      { rehearse: false, parent: true },
+    );
+    setInFlightCount(0);
   }, [step]);
 
   const showAbuseCard = !showCheckIn && (parentAbuse || rehearseAbuse);
@@ -440,11 +476,15 @@ export function DoorwayScreen({
     }
   };
 
-  const openCheckIn = (source: 'rehearse' | 'parent', text: string) => {
+  const openCheckIn = (target: {
+    scope: CheckInScope;
+    field: GateField;
+    text: string;
+    turnId?: number;
+  }) => {
     showCheckInRef.current = true;
     cancelPendingIntent();
-    setCheckInSource(source);
-    setCheckInText(text);
+    setCheckInTarget(target);
     setShowCheckIn(true);
   };
 
@@ -478,8 +518,7 @@ export function DoorwayScreen({
     setRehearseAbuse(true);
     setRehearseClearRisk(false);
     setShowCheckIn(false);
-    setCheckInSource(null);
-    setCheckInText(null);
+    setCheckInTarget(null);
   };
 
   const rejectOversizeRehearseInput = (
@@ -554,7 +593,7 @@ export function DoorwayScreen({
 
     setRehearseTooLong(false);
 
-    const isAckSafe = gate.isSafeAcked('rehearse', trimmed);
+    const isAckSafe = gate.isDraftSafeAcked('rehearse', trimmed);
     const localRisk = classify(trimmed);
     if (localRisk === 'clear') {
       gate.recordLocalVerdict('rehearse', trimmed, 'clear');
@@ -563,7 +602,7 @@ export function DoorwayScreen({
     }
     if (localRisk === 'ambiguous' && !isAckSafe) {
       gate.recordLocalVerdict('rehearse', trimmed, 'ambiguous');
-      openCheckIn('rehearse', trimmed);
+      openCheckIn({ scope: 'draft', field: 'rehearse', text: trimmed });
       return;
     }
     if (hasAbuseCue(trimmed)) {
@@ -572,7 +611,13 @@ export function DoorwayScreen({
       return;
     }
 
-    const req = gate.startRequest({ field: 'rehearse', kind: 'rehearse', text: trimmed });
+    const turn = gate.submitTurn(trimmed, { ackedSafe: isAckSafe, initialVerdict: localRisk });
+    const req = gate.startRequest({
+      field: 'rehearse',
+      kind: 'rehearse',
+      text: trimmed,
+      turnId: turn.id,
+    });
     latestRehearseDisplayReqIdRef.current = req.id;
     busyRef.current = true;
     setBusy(true);
@@ -598,17 +643,23 @@ export function DoorwayScreen({
         return;
       }
       if (outcome.shouldEscalate === 'ambiguous') {
-        openCheckIn('rehearse', trimmed);
+        openCheckIn({
+          scope: outcome.escalateScope ?? 'turn',
+          field: 'rehearse',
+          text: trimmed,
+          turnId: outcome.escalateTurnId ?? turn.id,
+        });
         return;
       }
       if (req.id !== latestRehearseDisplayReqIdRef.current) return;
 
       setRehearseClearRisk(false);
       setRehearseAbuse(false);
-      const nextTurns = [...turnsRef.current, { user: trimmed, reply: res.reply }];
+      gate.markTurnReplied(turn.id);
+      const nextTurns = [...turnsRef.current, { id: turn.id, user: trimmed, reply: res.reply }];
       turnsRef.current = nextTurns;
       setTurns(nextTurns);
-      gate.clearDraftAfterTry(submittedDraft, isAckSafe);
+      gate.clearDraftAfterTry(submittedDraft);
       if (draftRef.current === submittedDraft) {
         draftRef.current = '';
         setDraft('');
@@ -639,8 +690,7 @@ export function DoorwayScreen({
     setParentBusy(false);
     setParentClearRisk(false);
     setShowCheckIn(false);
-    setCheckInSource(null);
-    setCheckInText(null);
+    setCheckInTarget(null);
     setCopied(false);
   };
 
@@ -710,7 +760,7 @@ export function DoorwayScreen({
       return;
     }
     latestParentDisplayReqIdRef.current += 1;
-    gate.setFieldText('parent', nextDraft);
+    gate.setFieldText('parent', nextDraft, { isPreset: isPresetParentSample(nextDraft) });
     parentDraftValRef.current = nextDraft;
     setParentTooLong(false);
     setParentDraft(nextDraft);
@@ -737,7 +787,7 @@ export function DoorwayScreen({
 
     setParentTooLong(false);
 
-    const isAckSafe = gate.isSafeAcked('parent', trimmed);
+    const isAckSafe = gate.isDraftSafeAcked('parent', trimmed);
     const draftRisk = checkParentDraftRisk(trimmed);
     if (draftRisk === 'clear') {
       gate.recordLocalVerdict('parent', trimmed, 'clear');
@@ -756,7 +806,7 @@ export function DoorwayScreen({
       setParentResult(null);
       setParentLang(null);
       setCopied(false);
-      openCheckIn('parent', trimmed);
+      openCheckIn({ scope: 'draft', field: 'parent', text: trimmed });
       return;
     }
 
@@ -790,7 +840,7 @@ export function DoorwayScreen({
         setParentResult(null);
         setParentLang(null);
         setCopied(false);
-        openCheckIn('parent', trimmed);
+        openCheckIn({ scope: 'draft', field: 'parent', text: trimmed });
         return;
       }
       if (!outcome.isCurrentRevision || req.id !== latestParentDisplayReqIdRef.current) {
@@ -820,7 +870,7 @@ export function DoorwayScreen({
     setParentTooLong(false);
     setSampleIndex(idx);
     const text = PARENT_SAMPLES[idx].en;
-    gate.setFieldText('parent', text);
+    gate.setFieldText('parent', text, { isPreset: true });
     parentDraftValRef.current = text;
     setParentDraft(text);
     setCopied(false);
@@ -831,29 +881,23 @@ export function DoorwayScreen({
 
   const handleDismissCheckIn = () => {
     const gate = ensureGateSession();
-    if (checkInText && checkInSource) {
-      const isTurn =
-        checkInSource === 'rehearse' &&
-        (turnsRef.current.some((t) => t.user.trim() === checkInText) ||
-          (customLineRef.current !== null &&
-            customLineRef.current.step === step &&
-            customLineRef.current.text.trim() === checkInText));
-      gate.ackSafe(checkInSource, checkInText, { alsoTurn: isTurn });
+    if (checkInTarget) {
+      gate.ackSafe(checkInTarget);
     } else {
       gate.cancelIntent();
     }
     onDraftChangeRef.current?.();
     setCheckingWalkedIn(false);
     showCheckInRef.current = false;
-    pendingFocusRef.current = checkInSource;
+    pendingFocusRef.current = checkInTarget?.field ?? null;
     setShowCheckIn(false);
-    setCheckInSource(null);
-    setCheckInText(null);
+    setCheckInTarget(null);
   };
 
   const handleWalkedInClick = async () => {
     const gate = ensureGateSession();
-    // Never celebrate while a completion check is already running or any safety UI is open.
+    // Never celebrate while any safety request on this doorway is in flight,
+    // a completion check is already running, or any safety UI is open.
     if (
       safetyOpenRef.current ||
       showCheckInRef.current ||
@@ -862,6 +906,7 @@ export function DoorwayScreen({
       rehearseClearRiskRef.current ||
       parentClearRiskRef.current ||
       checkingWalkedIn ||
+      gate.hasAnyInFlight() ||
       gate.getPendingIntent() !== null
     ) {
       return;
@@ -883,68 +928,7 @@ export function DoorwayScreen({
       }
     };
 
-    const buildRequiredTexts = (): RequiredTextCheck[] => {
-      const list: RequiredTextCheck[] = [];
-      if (attemptStep === 'parent') {
-        const currentText = parentDraftValRef.current.trim();
-        const isPresetSample = PARENT_SAMPLES.some((s) => s.en === currentText);
-        if (currentText && !isPresetSample) {
-          list.push({
-            field: 'parent',
-            text: currentText,
-            localRisk: checkParentDraftRisk(currentText),
-            externalServerVerdict: getServerVerdict(currentText),
-            externalVerified: hasServerVerdict(currentText),
-          });
-        }
-        return list;
-      }
-
-      const seen = new Set<string>();
-      const currentDraft = draftRef.current.trim();
-      if (currentDraft) {
-        seen.add(currentDraft);
-        list.push({
-          field: 'rehearse',
-          text: currentDraft,
-          localRisk: checkParentDraftRisk(currentDraft),
-          externalServerVerdict: getServerVerdict(currentDraft),
-          externalVerified: hasServerVerdict(currentDraft),
-        });
-      }
-      for (const turn of turnsRef.current) {
-        const trimmedTurn = turn.user.trim();
-        if (trimmedTurn && !seen.has(trimmedTurn)) {
-          seen.add(trimmedTurn);
-          list.push({
-            field: 'rehearse',
-            text: trimmedTurn,
-            isTurn: true,
-            localRisk: checkParentDraftRisk(trimmedTurn),
-            externalServerVerdict: getServerVerdict(trimmedTurn),
-            externalVerified: hasServerVerdict(trimmedTurn),
-          });
-        }
-      }
-      const custom =
-        customLineRef.current && customLineRef.current.step === attemptStep
-          ? customLineRef.current.text.trim()
-          : '';
-      if (custom && !seen.has(custom)) {
-        seen.add(custom);
-        list.push({
-          field: 'rehearse',
-          text: custom,
-          isTurn: true,
-          localRisk: checkParentDraftRisk(custom),
-          externalServerVerdict: getServerVerdict(custom),
-          externalVerified: hasServerVerdict(custom),
-        });
-      }
-      return list;
-    };
-
-    const makeContext = (requiredTexts: RequiredTextCheck[]): CelebrationContext => ({
+    const makeContext = (): CelebrationContext => ({
       mounted: mountedRef.current,
       step: stepRef.current,
       safetyOpen: safetyOpenRef.current,
@@ -952,13 +936,15 @@ export function DoorwayScreen({
       abuseOpen: rehearseAbuseRef.current || parentAbuseRef.current,
       clearRiskOpen: rehearseClearRiskRef.current || parentClearRiskRef.current,
       parentSafe: parentSafeRef.current,
-      requiredTexts,
+      getExternalVerdict: getServerVerdict,
     });
 
     const handleEscalation = (esc: {
       risk: 'clear' | 'abuse' | 'ambiguous';
       field: GateField;
       text: string;
+      scope: CheckInScope;
+      turnId?: number;
     }) => {
       if (esc.risk === 'clear') {
         triggerSafetySheet(esc.field);
@@ -971,46 +957,48 @@ export function DoorwayScreen({
           setParentLang(null);
           setCopied(false);
         }
-        openCheckIn(esc.field, esc.text);
+        openCheckIn({
+          scope: esc.scope,
+          field: esc.field,
+          text: esc.text,
+          turnId: esc.turnId,
+        });
       }
     };
 
     try {
-      // Wait for ALL in-flight requests (Try, every overlapping translation, etc.)
-      // for the current revision before making any decision.
-      if (gate.getCurrentInFlight().length > 0) {
+      // Wait for ALL in-flight safety requests on this doorway regardless of draft revision.
+      if (gate.hasAnyInFlight()) {
         markChecking();
         const stillActive = await gate.waitForInFlight(intent);
         if (!stillActive || !mountedRef.current) return;
       }
 
-      let requiredTexts = buildRequiredTexts();
-      let decision = gate.canCelebrate(intent, makeContext(requiredTexts));
+      let decision = gate.canCelebrate(intent, makeContext());
       if (!decision.ok && decision.escalate) {
         handleEscalation(decision.escalate);
         return;
       }
 
       if (!decision.ok && decision.reason === 'unverified') {
-        const toCheck = requiredTexts.filter((item) => !gate.isTextVerified(item));
-        for (const item of toCheck) {
+        const convo = gate.getConversation();
+        if (convo.hasContent) {
           if (!gate.isIntentActive(intent) || !mountedRef.current) return;
           markChecking();
-          const isAckSafe = gate.isSafeAcked(item.field, item.text, {
-            allowTurnAck: item.isTurn,
-          });
+          const activeField: GateField = attemptStep === 'parent' ? 'parent' : 'rehearse';
+          const isAckSafe = gate.isConversationAcked(convo);
           const abortController = new AbortController();
           const checkReq = gate.startRequest({
-            field: item.field,
+            field: activeField,
             kind: 'check',
-            revision: intent.revisions[item.field],
-            text: item.text,
+            revision: intent.revisions[activeField],
+            text: convo.combinedText,
             abortController,
           });
           let res: { risk: GateRisk; failed: boolean } = { risk: 'ambiguous', failed: true };
           let outcome: ReturnType<DoorwayGate['settleRequest']> | null = null;
           try {
-            res = await checkTextRisk(item.text, {
+            res = await checkTextRisk(convo.combinedText, {
               demo: demoMode,
               allowAmbiguous: isAckSafe,
               signal: abortController.signal,
@@ -1028,35 +1016,28 @@ export function DoorwayScreen({
           if (outcome.shouldEscalate) {
             handleEscalation({
               risk: outcome.shouldEscalate,
-              field: item.field,
-              text: item.text,
+              field: activeField,
+              text: convo.combinedText,
+              scope: 'conversation',
             });
             return;
           }
           if (!gate.isIntentActive(intent)) return;
 
           if (res.failed && isAckSafe) {
-            gate.markAckCheckCompleted(intent, item.field, item.text);
-          }
-
-          requiredTexts = buildRequiredTexts();
-          decision = gate.canCelebrate(intent, makeContext(requiredTexts));
-          if (!decision.ok && decision.escalate) {
-            handleEscalation(decision.escalate);
-            return;
+            gate.markAckCheckCompleted(intent, convo.combinedText);
           }
         }
       }
 
       // Final structural gate check: zero in-flight requests and all invariants satisfied.
-      if (gate.getCurrentInFlight().length > 0) {
+      if (gate.hasAnyInFlight()) {
         markChecking();
         const stillActive = await gate.waitForInFlight(intent);
         if (!stillActive || !mountedRef.current) return;
       }
 
-      requiredTexts = buildRequiredTexts();
-      decision = gate.canCelebrate(intent, makeContext(requiredTexts));
+      decision = gate.canCelebrate(intent, makeContext());
       if (!decision.ok) {
         if (decision.escalate) {
           handleEscalation(decision.escalate);
@@ -1077,7 +1058,7 @@ export function DoorwayScreen({
     }
   };
 
-  const completionBusy = checkingWalkedIn;
+  const completionBusy = checkingWalkedIn || inFlightCount > 0;
 
   const showCompletionButton =
     !showCheckIn &&

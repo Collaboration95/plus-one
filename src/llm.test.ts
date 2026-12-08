@@ -400,12 +400,14 @@ test('R4: gateOutput and handleLlm gate multilingual self-harm, Malay abuse infl
   }
 });
 
-test('R7: server handleLlm accepts 280-char drafts plus overhead and rejects >500 chars', async () => {
+test('R7 + conversation check: server handleLlm accepts 1200-char conversation checks (rejects >1500) while keeping rehearse/parent at 500', async () => {
   const originalFetch = globalThis.fetch;
   try {
     const draft280 = 'Can we talk after class about my revision plan? '.repeat(6).slice(0, 280);
     const draft360 = 'Can we talk after class about my revision plan? '.repeat(8).slice(0, 360);
+    const conversation1200 = [draft280, draft280, draft280, draft280].join('\n');
     const draft501 = 'a'.repeat(501);
+    const check1501 = 'a'.repeat(1501);
 
     assert.deepEqual(await handleLlm({ task: 'check', text: draft280 }, {}), {
       status: 503,
@@ -415,12 +417,25 @@ test('R7: server handleLlm accepts 280-char drafts plus overhead and rejects >50
       status: 503,
       json: { error: 'unavailable' },
     });
-    assert.deepEqual(await handleLlm({ task: 'check', text: draft501 }, {}), {
+    assert.deepEqual(await handleLlm({ task: 'check', text: conversation1200 }, {}), {
+      status: 503,
+      json: { error: 'unavailable' },
+    });
+    assert.deepEqual(await handleLlm({ task: 'check', text: check1501 }, {}), {
       status: 400,
       json: { error: 'text-too-long' },
     });
+    // rehearse and parent keep their 500-char limit unchanged
+    assert.deepEqual(
+      await handleLlm({ task: 'rehearse', step: 'teacher', line: draft501, turn: 1 }, {}),
+      { status: 400, json: { error: 'text-too-long' } },
+    );
+    assert.deepEqual(
+      await handleLlm({ task: 'parent', lang: 'zh', draft: draft501 }, {}),
+      { status: 400, json: { error: 'text-too-long' } },
+    );
 
-    // With a configured key, 280-char and 360-char drafts are accepted and checked
+    // With a configured key, 280-char, 360-char, and full 4x280-char conversation checks are accepted
     globalThis.fetch = (async () =>
       new Response(
         JSON.stringify({ choices: [{ message: { content: JSON.stringify({ risk: 'none' }) } }] }),
@@ -435,6 +450,23 @@ test('R7: server handleLlm accepts 280-char drafts plus overhead and rejects >50
       status: 200,
       json: { risk: 'none' },
     });
+    assert.deepEqual(await handleLlm({ task: 'check', text: conversation1200 }, keyEnv), {
+      status: 200,
+      json: { risk: 'none' },
+    });
+
+    // allowAmbiguous never masks abuse cues in a combined conversation
+    assert.deepEqual(
+      await handleLlm(
+        { task: 'check', text: 'I am so done\nMy dad hits me', allowAmbiguous: true },
+        {},
+      ),
+      { status: 200, json: { risk: 'abuse' } },
+    );
+    assert.deepEqual(
+      await checkTextRisk('I am so done\nMy dad hits me', { allowAmbiguous: true }),
+      { risk: 'abuse', failed: false },
+    );
 
     // Benign R7 phrases do not get regex-blocked before upstream call (return 503 no-key)
     for (const benign of [
