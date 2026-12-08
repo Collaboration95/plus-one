@@ -178,12 +178,13 @@ export function ClangScreen({
 
   return (
     <section className="screen-body is-spaced clang-screen" aria-label="Drop the plate">
-      <div className="screen-head">
-        <span className="status-pill">{completionPill}</span>
-        <h1 className="screen-title">Drop the plate</h1>
-      </div>
+      <div className="clang-scroll">
+        <div className="screen-head">
+          <span className="status-pill">{completionPill}</span>
+          <h1 className="screen-title">Drop the plate</h1>
+        </div>
 
-      <div className="screen-center">
+        <div className="screen-center">
         <div
           key={dropRun}
           className="clang-stage"
@@ -259,6 +260,7 @@ export function ClangScreen({
               </div>
             )}
           </div>
+        </div>
         </div>
       </div>
 

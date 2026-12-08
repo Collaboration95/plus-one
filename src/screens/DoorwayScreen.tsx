@@ -1151,7 +1151,7 @@ export function DoorwayScreen({
   return (
     <section
       ref={screenRef}
-      className="screen-body is-spaced door-screen"
+      className={`screen-body is-spaced door-screen${showCheckIn ? ' is-checkin-open' : ''}${checkError && !showCheckIn && !showAbuseCard ? ' has-check-error' : ''}${drawerOpen ? ' is-drawer-open' : ''}`}
       aria-label={copy.title}
     >
       <div className="screen-head">
@@ -1250,7 +1250,7 @@ export function DoorwayScreen({
                     <div
                       key={c.id}
                       role="listitem"
-                      className={`abuse-support-row${c.urgent ? ' is-urgent' : ''}`}
+                      className={`abuse-support-row${c.urgent ? ' is-urgent' : ''}${c.secondaryHref ? ' has-secondary' : ''}`}
                     >
                       <div className="safety-row-main">
                         <span className="safety-name">{c.name}</span>
@@ -1394,12 +1394,7 @@ export function DoorwayScreen({
                           <p
                             data-testid="parent-oversize-error"
                             role="alert"
-                            style={{
-                              fontSize: '13px',
-                              fontWeight: 600,
-                              color: 'var(--ink)',
-                              margin: '-4px 0 0',
-                            }}
+                            className="draft-oversize-error"
                           >
                             {OVERSIZE_ERROR_MSG}
                           </p>
@@ -1408,17 +1403,7 @@ export function DoorwayScreen({
                           <p
                             data-testid="parent-char-count"
                             aria-live="polite"
-                            style={{
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              color:
-                                parentDraft.length >= MAX_DRAFT_CHARS
-                                  ? 'var(--ink)'
-                                  : 'var(--ink-muted)',
-                              textAlign: 'right',
-                              fontVariantNumeric: 'tabular-nums',
-                              margin: '-4px 0 0',
-                            }}
+                            className={`draft-char-count${parentDraft.length >= MAX_DRAFT_CHARS ? ' is-at-limit' : ''}`}
                           >
                             {parentDraft.length}/{MAX_DRAFT_CHARS}
                           </p>
@@ -1474,7 +1459,7 @@ export function DoorwayScreen({
             </div>
           ) : (
             <>
-              <div className="card">
+              <div className={`card door-sample-card${step === 'teacher' ? ' is-teacher' : ''}`}>
                 <span className="door-kicker">{copy.kicker}</span>
                 <p className={step === 'teacher' ? 'door-line-teacher' : 'door-line-wrap'}>
                   &ldquo;{activeLine}&rdquo;
@@ -1617,12 +1602,7 @@ export function DoorwayScreen({
                           <p
                             data-testid="rehearse-oversize-error"
                             role="alert"
-                            style={{
-                              fontSize: '13px',
-                              fontWeight: 600,
-                              color: 'var(--ink)',
-                              margin: '-4px 0 0',
-                            }}
+                            className="draft-oversize-error"
                           >
                             {OVERSIZE_ERROR_MSG}
                           </p>
@@ -1631,17 +1611,7 @@ export function DoorwayScreen({
                           <p
                             data-testid="rehearse-char-count"
                             aria-live="polite"
-                            style={{
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              color:
-                                draft.length >= MAX_DRAFT_CHARS
-                                  ? 'var(--ink)'
-                                  : 'var(--ink-muted)',
-                              textAlign: 'right',
-                              fontVariantNumeric: 'tabular-nums',
-                              margin: '-4px 0 0',
-                            }}
+                            className={`draft-char-count${draft.length >= MAX_DRAFT_CHARS ? ' is-at-limit' : ''}`}
                           >
                             {draft.length}/{MAX_DRAFT_CHARS}
                           </p>
@@ -1677,15 +1647,15 @@ export function DoorwayScreen({
           )}
           {checkError && !showCheckIn && !showAbuseCard && (
             <div
-              className="card"
+              className="card check-error-card"
               data-testid="check-unavailable"
               role="status"
               aria-live="polite"
             >
-              <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)', margin: 0 }}>
+              <p className="check-error-text">
                 We couldn&apos;t check your practice text.
               </p>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="check-error-actions">
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
@@ -1713,13 +1683,13 @@ export function DoorwayScreen({
       {showCompletionButton && (
         <button
           type="button"
-          className="btn btn-primary"
+          className={`btn btn-primary${completionBusy ? ' is-busy' : ''}`}
           data-testid="walked-in"
           disabled={completionBusy}
           aria-busy={completionBusy}
           onClick={() => void handleWalkedInClick()}
         >
-          {copy.completionLabel}
+          {completionBusy ? 'Checking practice text\u2026' : copy.completionLabel}
         </button>
       )}
     </section>
