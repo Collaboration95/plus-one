@@ -20,6 +20,7 @@ A student might be ready to tell a tutor they're struggling, or to open a counse
 
 ## Why it matters
 
+- **Awareness isn't action.** The organisers' problem statement cites Beyond the Label's FY2025 evaluation (NCSS): 94.1% of participants were aware of mental-health support and resources, yet positive attitudes towards persons with mental-health conditions and willingness to seek help both declined.
 - **Informal support (stated willingness).** In [NPHS 2025 (tables 8.4–8.5)](https://isomer-user-content.by.gov.sg/3/6d240639-e156-403e-bb26-1bdddfe0af6f/NPHS%202025%20Survey%20Report_Final.pdf#page=57), 86.9% of Singapore residents aged 18–29 said they would seek informal support (friends, family and others) if unable to cope with stress; among residents aged 18–74, willingness to seek help from healthcare professionals was 53.6%, down from 64.0% in 2024. Both figures measure stated willingness.
 - **Professional support.** [MOH reported in 2026](https://www.moh.gov.sg/newsroom/public-consultation-on-proposed-guidelines-to-support-young-persons--access-to-mental-health-services/) that 70% of young persons with mental health symptoms did not seek professional support, citing the 2024 National Youth Mental Health Study.
 - **Anticipated peer stigma.** In a 2016 survey of 940 Singapore students aged 14–18, 35.1% anticipated that most friends would see them as weak if they thought they had a mental illness ([Pang et al., 2017](https://doi.org/10.1136/bmjopen-2017-016432)).

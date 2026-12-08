@@ -42,3 +42,13 @@ Clinician 8.85 · Youth 8.71 · Funder 8.86 · Designer 9.01 · Tech 8.86. UI/UX
 3. Copy + small screens: "Your +1 came with you" blurs where the friend stopped; reflection doesn't say what was asked; decline path still celebrates; 320×568 everyday hides two choices, 375×667 hides the slider; heavy focus box on safety headings; README hero/copy stale; no solo-app/helpline comparison.
 
 **Next plan (R5)**: S5 safety (6 phrasings + model-level risk exit → 409); UA5 requester copy/layout (Sol 4–7, compact heights, focus-visible, CHAT URL); UB5 Stage (Sol 1–3, 8, sound button); docs (hero, README copy, how-it-differs rows) after merge.
+
+## Round 5 · 2026-12-08 ~23:45 SGT · panel 9.10 / 10 (+0.24) · PS gate PASS (9.6) · RELEASE BLOCKED (Astra)
+Clinician 9.15 · Youth 8.99 · Funder 9.01 · Designer 9.18 · Tech 9.16. UI/UX: Astra (docs/audits/R5-astra.md: completion gate blockers), Sol (docs/audits/R5-sol.md: 6 of 8 R4 items fixed; story reads, not record-ready). Panel score stands, but the release is blocked until S6 lands.
+
+**Top 3 weaknesses**
+1. Completion gate: direct completion checks typed text with regex only, so novel disclosures (Malay "menamatkan hidup") celebrate while Try returns 409; a pending reply erases a newer edit; browser Forward restores the celebration; "I am safe" isn't remembered; two exam lines false-flag as abuse.
+2. Recording polish: requester illustration shows the Milos during CLANG; Stage rating jump scrolls the heading out; 320×568 primary actions below the fold; 8 → 3 needs scrolling; friend guidance line clips.
+3. Credibility edges: completion pill reads "walked you to the door" for counsellor/parent/friend rungs; no "AI practice" label on rehearsal; spoofable x-forwarded-for rate limit, no CSP; Telegram share without url when link off; README lacked the organisers' Beyond the Label anchor (added this round).
+
+**Next plan (R6)**: S6 completion safety gate (server check on exact revision, race, Forward, check-in memory, false positives, committed e2e); UA6 requester/Stage polish + server hardening; lead adds "AI practice" label after S6.
