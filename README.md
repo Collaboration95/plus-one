@@ -16,7 +16,7 @@ A student might be ready to tell a tutor they're struggling, or to open a counse
 2. **Make a +1 Pass.** Tap boundary chips (`Zero questions`, `Don't read my screen`, `Kopi after`, `Just walk me to the door`), preview the message and optional neutral card link, send it yourself via **Open WhatsApp** or **Open Telegram**, and confirm **I sent it**.
 3. **Friend's card.** Your friend sees three concrete moves, "You're a friend, not their counsellor", and two equal choices—**I can come** or **I can't today**—replying in the existing chat with no explanation needed.
 4. **The door.** Walk up together or on your own—for example, `"Cher, got a minute?"` while your friend waits outside—with optional drawers to practise a first line (two turns) or, after an "Is it safe to tell them?" check, draft a Mandarin, Malay or Tamil line for a parent.
-5. **Drop the plate.** Tap **I spoke to my teacher** (or your step's button) and Pango's iron "CAN TAHAN" plate clangs off, then optionally answer **How awkward did asking feel?** (1–10 or skip).
+5. **Drop the plate.** Tap **I spoke to my teacher** (or your step's button) and Pango's iron "CAN TAHAN" plate clangs off, then optionally answer **How awkward did it feel to ask a friend to come with you?** (1–10 or skip).
 
 ## Why it matters
 
