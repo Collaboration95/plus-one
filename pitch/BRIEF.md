@@ -40,7 +40,7 @@ Line 2 lives on as the outcome-③ phrasing on slide 8.
 | C9 | NYP's counselling FAQ suggests offering to accompany a friend to a first session; MindSG suggests accompanying a friend to a first consult; NUS trains Peer Student Supporters. | 7 | PACK.md §7 |
 | C10 | Urgent help: **995** first (immediate danger) · **SOS 1767** (24h) · **SOS CareText WhatsApp 9151 1767** · **mindline 1771** (24/7 call or WhatsApp). | 6 | App safety sheet; SCDF, SOS, MOH |
 | C11 | Core pass + Wingman card need no AI model, no accounts, no server database. Pass/URL/preview carry no venue, service, reason, names or time. Friends' messages never go to a model. | 6 | SPEC.md Privacy; app |
-| C12 | Two-beat safety gate runs before any model call; 290 automated safety and logic tests pass (count from the app thread; final count at the 06:30 freeze). | appendix | docs/LOOP.md R1 |
+| C12 | Two-beat safety gate runs before any model call; 524 automated unit tests + 84 live browser safety checks pass (app thread, code freeze main@7c6b434, 03:15 SGT 9 Dec); no celebration without a fresh whole-conversation safety check. | appendix | docs/LOOP.md R1 |
 | C13 | Cost: budget **≤ S$400/year** core hosting + domain for a 10,000-session scenario; **S$0.15** per printed pocket card (placeholder, pending quotes). Optional model use budgeted separately. | 9 | SPEC.md Pilot + cost |
 | C14 | Proposed pilot: week 1 co-review with counsellors + 5–8 youths with lived experience; weeks 2–4 opt-in campus feasibility pilot, adults 18+, Plus-One vs an ordinary private invite with the same advice and booking link. | 9 | PACK.md §8 |
 | C15 | Day-seven measures, each asked separately of all enrolled requesters: formal contact · attended a visit · had company · had the conversation they wanted; plus pressure, unwanted disclosure, boundary respected. Optional GHSQ. | 9 | PACK.md §8 |
@@ -108,6 +108,7 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 - R5b (22:40): app R3 live (main@a98f219); capture.mjs regenerated from scripts/shots.mjs; screens re-captured from live; slide 3 cards still match the app copy; PDF links re-added.
 - R6 (23:05): Neon R5 fixes (sources card NPHS tables + Chua & Lee DOI, safety numbers on the gate card, plate/screw overlaps, struck 8 contrast); script cues rebalanced at 136 wpm (632 words, ~4:49); test count updated to 289/289 (npm test on main). Optional slide 5 Stage crop skipped (crowding).
 - R7 (23:20): app-thread judge notes: NPHS informal support worded "friends, family and others" (slide 2, script, BRIEF); tests phrased "290 automated safety and logic tests" (final count at freeze); slide 5 gains the friend's "I'll wait here." bubble from the Stage door beat (bridges Pass sent → clang).
+- FINAL (03:20 9 Dec): app code freeze main@7c6b434; screens re-captured from live; test facts 524 unit + 84 live browser safety checks; final PDF → media/deck.pdf (21 pages, 3.5 MB); build thread notified; heartbeat paused.
 
 ## Feedback tracker
 | # | Item | Status |
@@ -118,8 +119,8 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 | F4 | Neon legibility + copy MUSTs (FIX_R3.md) | done R3 |
 | F5 | App R2 screens (new copy, bigger Pango) | done R3 (captured from local :5190) |
 | F7 | Critic R4 top-10 (critic-r4.md): appendix cards as PDF pages, 8→3 unit, slide 7 contrast, live-prototype URL, slide 2/8/9 copy, script rewrite (Pango explained, ~645 words), CCSS unit name dropped (unverified) | done R5 |
-| F8 | App-thread judge notes (NPHS wording, test count, door beat on slide 5) | done R7 (test count: confirm at freeze) |
-| F6 | App R3 changes on-screen copy (urgent link on pass builder, safety sheet "Emergency ambulance · Call 995", friend card buttons above art, Stage wait-outside beat). App screens FREEZE ~06:30 SGT; re-capture after that (live, or local :5190 if not yet deployed) with `node pitch/tools/capture.mjs <url>` + `zsh pitch/final/tools/screens.sh`, check slide 3 moves paper and slide 4 callout still match the app copy, then export final. Do NOT re-capture from live before the R3 deploy (~23:30–00:30). | scheduled ~06:30 |
+| F8 | App-thread judge notes (NPHS wording, test count, door beat on slide 5) | done FINAL (524 + 84) |
+| F6 | App R3 changes on-screen copy (urgent link on pass builder, safety sheet "Emergency ambulance · Call 995", friend card buttons above art, Stage wait-outside beat). App screens FREEZE ~06:30 SGT; re-capture after that (live, or local :5190 if not yet deployed) with `node pitch/tools/capture.mjs <url>` + `zsh pitch/final/tools/screens.sh`, check slide 3 moves paper and slide 4 callout still match the app copy, then export final. Do NOT re-capture from live before the R3 deploy (~23:30–00:30). | done FINAL (freeze came early, 03:15) |
 
 ## Rounds
 - R0 (21:35 SGT 8 Dec): brief, claims, spine, world bible, 4-lane matrix; screens captured from the live app.

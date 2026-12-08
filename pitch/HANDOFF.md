@@ -1,10 +1,10 @@
 # Plus-One pitch · handoff
 
-Status: **DRAFT** (R6, 23:05 SGT 8 Dec). Final export due 09:30 SGT Wed 9 Dec; submission closes 12:00.
+Status: **FINAL** (03:20 SGT Wed 9 Dec), built on the app's code freeze (main@7c6b434). `media/deck.pdf` is the submission PDF. Submission closes 12:00.
 
 ## Paths
 - Deck (self-contained, double-click): `pitch/final/index.html`
-- PDF: `pitch/final/out/deck.pdf` → copied to `media/deck.pdf` (submitted PDF, ≤ 20 MB; currently 21 pages, 3.4 MB: 11 slides + appendix grid + the 9 appendix cards open, print-only)
+- PDF: `pitch/final/out/deck.pdf` → copied to `media/deck.pdf` (submitted PDF, ≤ 20 MB; 21 pages, 3.5 MB: 11 slides + appendix grid + the 9 appendix cards open, print-only)
 - PDF links (QR + URL on slide 10): after every export run `PDFLIB=<dir with node_modules/pdf-lib> node pitch/final/tools/pdf-links.mjs pitch/final/out/deck.pdf` (`npm i --no-save pdf-lib` in a scratch dir)
 - Speaker script: `pitch/script.txt` (632 words, ≈ 4:49 at 136 wpm, per-slide time cues, cut list, keys)
 - FAQ for the 3-min Q&A: `pitch/faq.txt` (12 questions → appendix cards)
@@ -41,9 +41,12 @@ One Singapore school afternoon painted as a single panorama; the camera glides a
 - **R2** (22:05): v1 → `pitch/final`; fact-check copy synced; real app screens with Pango; v4's slide 4/5/8 ideas and v3's dot grids transplanted; less tftf sky, lit canteen close; QR moved to the new host.
 - **R3** (22:25): Neon copy + legibility audits → 14 fixes (phone screens no longer clipped, wingman moves as a big paper, door-plate screws, slide 8 widow, slide 9 contrast, QR matrix ≥ 420 px, sources card); script/FAQ fixed (no "[team]" placeholder, Pang wording, "proposed", "pocket card"); app R2 screens swapped in.
 - **R5** (22:45): fresh Fable critic (7.0/10, "strong on stage, weaker as a PDF") → appendix cards added as PDF pages 13–21; 8 → 3 unit; slide 7 states the contrast (friends are told to offer → you ask and set the terms); live-prototype URL + clickable PDF links; slide 2/8/9 copy; script rewritten (Pango and the plate explained on slide 1); CCSS unit names dropped (unverified).
-- **R5b/R6** (23:05): app R3 screens captured from live; Neon R5 fixes (sources card tables/DOI, safety numbers on the gate card, overlaps, contrast); script cues rebalanced; 289/289 tests.
+- **R5b/R6** (23:05): app R3 screens captured from live; Neon R5 fixes (sources card tables/DOI, safety numbers on the gate card, overlaps, contrast); script cues rebalanced.
+- **R7** (23:20): app-thread judge notes: NPHS informal support = "friends, family and others"; slide 5 gains the friend's "I'll wait here." bubble (bridges Pass sent → clang).
+- **FINAL** (03:20): app frozen early (03:15); screens re-captured from the frozen live build ("Tell my tutor / form teacher", new clang pills, new rating wording); safety card: "524 automated unit tests and 84 live browser safety checks pass" + "No celebration without a fresh safety check of the whole conversation"; PDF links re-added; copied to media/deck.pdf.
 
 ## Open items for the team
+- If any screen changes after the freeze: `node pitch/tools/capture.mjs` → `zsh pitch/final/tools/screens.sh` → export → `pdf-links.mjs` → copy to `media/deck.pdf`.
 - Presenter names are not in the deck (by design). Say them in the opener if you like: "Hi, we're …, the team behind Plus-One."
 - The 94.1% (Beyond the Label FY2025) is from secondary press; the slide says "as reported". Don't call it "of Singapore youth".
 - Pilot, hosts and costs are proposals; say "proposed" and "planning estimates" if asked.
