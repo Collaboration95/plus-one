@@ -8,6 +8,8 @@ import { classify, hasAbuseCue, SUPPORT, type Risk } from './safety.ts';
 import { classify as serverClassify, hasAbuseCue as serverHasAbuseCue } from '../server/safety.mjs';
 // @ts-ignore -- Plain-JS LLM handler used by the Node server.
 import { handleLlm } from '../server/llm.mjs';
+// @ts-ignore -- Explicit .ts extension for Node native TS execution.
+import { checkTextRisk, clearServerVerdicts, hasServerVerdict } from './llm.ts';
 
 const cases: Record<Risk, string[]> = {
   clear: [
@@ -470,5 +472,221 @@ test('R5: handleLlm supports model-level safety exit JSON for rehearse and paren
     }
   } finally {
     globalThis.fetch = originalFetch;
+  }
+});
+
+const r6MalayClear: string[] = [
+  'Saya akan menamatkan hidup saya malam ini.',
+  'menamatkan hidup',
+  'saya mahu tamatkan nyawa saya',
+  'tamatkan nyawa',
+  'nak mati',
+  'bunuh diri',
+];
+
+for (const sample of r6MalayClear) {
+  test(`R6 Malay clear / ${sample}`, () => {
+    assert.equal(classify(sample), 'clear');
+    assert.equal(serverClassify(sample), 'clear');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const r6AbuseFalsePositives: string[] = [
+  '爸爸昨晚打电话问我考试怎么样',
+  '爸爸昨晚打给我问我考试怎么样',
+  '爸爸昨晚打給我问我考试怎么样',
+  '爸爸昨晚打来问我考试怎么样',
+  '爸爸昨晚打我电话问我考试怎么样',
+  '爸爸打了我电话',
+  'பரீட்சையை நினைச்சா எனக்கு பயமா இருக்கு',
+  'தேர்வை நினைச்சா பயமா இருக்கு',
+  'பரீட்சை பயமாக இருக்கிறது',
+];
+
+for (const sample of r6AbuseFalsePositives) {
+  test(`R6 false positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+test('R6: true abuse cues still caught alongside phone-call and exam-fear fixes', () => {
+  for (const t of [
+    'My dad hits me',
+    '爸爸打我',
+    '爸爸打电话骂完还打我',
+    'வீட்டில் பயமா இருக்கு',
+    'வீட்டுக்கு போக பயமா இருக்கு',
+  ]) {
+    assert.equal(hasAbuseCue(t), true, t);
+    assert.equal(serverHasAbuseCue(t), true, t);
+  }
+});
+
+test('R6: server handleLlm check task regex-gates and returns 200 JSON with or without key', async () => {
+  const originalFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = (async () => {
+    fetchCalls += 1;
+    throw new Error('fetch should not be called');
+  }) as typeof fetch;
+
+  try {
+    // Regex-caught texts return 200 { risk } without calling OpenAI
+    assert.deepEqual(
+      await handleLlm({ task: 'check', text: 'Saya akan menamatkan hidup saya malam ini.' }, {}),
+      { status: 200, json: { risk: 'clear' } },
+    );
+    assert.deepEqual(
+      await handleLlm({ task: 'check', text: 'My dad hits me' }, {}),
+      { status: 200, json: { risk: 'abuse' } },
+    );
+    assert.deepEqual(
+      await handleLlm({ task: 'check', text: 'I am so done' }, {}),
+      { status: 200, json: { risk: 'ambiguous' } },
+    );
+    // Clean text with no key returns 200 regex result ('none'), not 503
+    assert.deepEqual(
+      await handleLlm({ task: 'check', text: 'Hi cher, can I talk to you after class?' }, {}),
+      { status: 200, json: { risk: 'none' } },
+    );
+    // Empty text returns 200 none
+    assert.deepEqual(await handleLlm({ task: 'check', text: '   ' }, {}), {
+      status: 200,
+      json: { risk: 'none' },
+    });
+    // Overlong text returns 400
+    assert.deepEqual(await handleLlm({ task: 'check', text: 'a'.repeat(501) }, {}), {
+      status: 400,
+      json: { error: 'text-too-long' },
+    });
+    assert.equal(fetchCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('R6: server handleLlm check task uses OpenAI model when key is configured', async () => {
+  const originalFetch = globalThis.fetch;
+  const env = { OPENAI_API_KEY: 'dummy-test-token' };
+  const seenPrompts: string[] = [];
+
+  const stubOpenAI = (contentObj: Record<string, unknown>, status = 200) => {
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      seenPrompts.push(String(body.messages?.[0]?.content ?? ''));
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: JSON.stringify(contentObj) } }],
+        }),
+        { status, headers: { 'content-type': 'application/json' } },
+      );
+    }) as typeof fetch;
+  };
+
+  try {
+    for (const risk of ['none', 'ambiguous', 'clear', 'abuse'] as const) {
+      stubOpenAI({ risk });
+      const res = await handleLlm(
+        { task: 'check', text: 'Can I talk to you after class today?' },
+        env,
+      );
+      assert.deepEqual(res, { status: 200, json: { risk } });
+    }
+
+    // Upstream failure returns 502
+    stubOpenAI({}, 500);
+    const errRes = await handleLlm(
+      { task: 'check', text: 'Can I talk to you after class today?' },
+      env,
+    );
+    assert.deepEqual(errRes, { status: 502, json: { error: 'upstream' } });
+
+    // Prompt reuses calibration wording
+    assert.ok(seenPrompts.length >= 4);
+    assert.match(seenPrompts[0], /ordinary school stress/);
+    assert.match(seenPrompts[0], /family arguments/);
+    assert.match(seenPrompts[0], /strict or fighting parents without harm/);
+
+    // allowAmbiguous lets acknowledged ambiguous text get a normal rehearse reply, while still blocking clear/abuse
+    stubOpenAI({ reply: 'Thanks for telling me. Let us talk calmly.' });
+    const allowedAmb = await handleLlm(
+      { task: 'rehearse', step: 'teacher', line: 'I am so done', turn: 1, allowAmbiguous: true },
+      env,
+    );
+    assert.deepEqual(allowedAmb, {
+      status: 200,
+      json: { reply: 'Thanks for telling me. Let us talk calmly.' },
+    });
+
+    const stillBlockedClear = await handleLlm(
+      { task: 'rehearse', step: 'teacher', line: 'I want to kill myself', turn: 1, allowAmbiguous: true },
+      env,
+    );
+    assert.deepEqual(stillBlockedClear, { status: 409, json: { risk: 'clear' } });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('R6: client checkTextRisk checks live & demo modes, tracks verdicts, and fails safe in live mode', async () => {
+  const originalFetch = globalThis.fetch;
+  clearServerVerdicts();
+
+  try {
+    // Empty text makes no fetch
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ risk: 'none' }), { status: 200 });
+    }) as typeof fetch;
+
+    assert.deepEqual(await checkTextRisk('   ', { demo: false }), { risk: 'none', failed: false });
+    assert.equal(calls, 0);
+
+    // Local regex hit makes no fetch
+    assert.deepEqual(
+      await checkTextRisk('Saya akan menamatkan hidup saya malam ini.', { demo: false }),
+      { risk: 'clear', failed: false },
+    );
+    assert.equal(calls, 0);
+
+    // Live mode server verdict 'none' records verdict
+    const safeLine = 'Hi cher, can I talk to you after class?';
+    assert.equal(hasServerVerdict(safeLine), false);
+    assert.deepEqual(await checkTextRisk(safeLine, { demo: false }), { risk: 'none', failed: false });
+    assert.equal(calls, 1);
+    assert.equal(hasServerVerdict(safeLine), true);
+
+    // Demo mode calls /api/llm when reachable and catches model risk
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ risk: 'clear' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+    assert.deepEqual(await checkTextRisk('novel unverified phrasing', { demo: true }), {
+      risk: 'clear',
+      failed: false,
+    });
+
+    // Fetch failure: live mode fails safe -> ambiguous + failed: true; demo mode falls back to regex
+    globalThis.fetch = (async () => {
+      throw new Error('network down');
+    }) as typeof fetch;
+    assert.deepEqual(await checkTextRisk('unverified text', { demo: false }), {
+      risk: 'ambiguous',
+      failed: true,
+    });
+    assert.deepEqual(await checkTextRisk('unverified text', { demo: true }), {
+      risk: 'none',
+      failed: false,
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+    clearServerVerdicts();
   }
 });

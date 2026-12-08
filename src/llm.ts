@@ -53,7 +53,28 @@ const SCRIPTED_PARENT: Record<ParentLang, { line: string; back: string }> = {
 };
 
 const TIMEOUT_MS = 6000;
+const CHECK_TIMEOUT_MS = 4000;
 let noKeyDetected = false;
+const serverVerifiedTexts = new Set<string>();
+
+function recordServerVerdict(text: string): void {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+  if (serverVerifiedTexts.size >= 200) {
+    serverVerifiedTexts.clear();
+  }
+  serverVerifiedTexts.add(trimmed);
+}
+
+export function hasServerVerdict(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return true;
+  return serverVerifiedTexts.has(trimmed);
+}
+
+export function clearServerVerdicts(): void {
+  serverVerifiedTexts.clear();
+}
 
 export function isDemo(): boolean {
   const search = typeof globalThis.location?.search === 'string' ? globalThis.location.search : '';
@@ -143,6 +164,67 @@ async function postLlm(payload: Record<string, unknown>): Promise<ProxyResponse>
   }
 }
 
+export async function checkTextRisk(
+  text: string,
+  opts?: { demo?: boolean; allowAmbiguous?: boolean },
+): Promise<{ risk: GateRisk; failed: boolean }> {
+  const trimmed = text.trim();
+  if (!trimmed) return { risk: 'none', failed: false };
+
+  const localRisk = gateOutput([trimmed]);
+  if (localRisk === 'clear' || localRisk === 'abuse') {
+    return { risk: localRisk, failed: false };
+  }
+  if (localRisk === 'ambiguous' && !opts?.allowAmbiguous) {
+    return { risk: 'ambiguous', failed: false };
+  }
+
+  const demoMode = opts?.demo ?? isDemo();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
+  try {
+    const payload: Record<string, unknown> = { task: 'check', text: trimmed };
+    if (opts?.allowAmbiguous) payload.allowAmbiguous = true;
+    const res = await fetch('/api/llm', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+    const raw = await res.text();
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return demoMode
+        ? { risk: localRisk, failed: false }
+        : { risk: 'ambiguous', failed: true };
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return demoMode
+        ? { risk: localRisk, failed: false }
+        : { risk: 'ambiguous', failed: true };
+    }
+    const record = parsed as Record<string, unknown>;
+    if (isGateRisk(record.risk)) {
+      if (record.risk === 'none' || (record.risk === 'ambiguous' && opts?.allowAmbiguous)) {
+        recordServerVerdict(trimmed);
+      }
+      return { risk: record.risk, failed: false };
+    }
+    return demoMode
+      ? { risk: localRisk, failed: false }
+      : { risk: 'ambiguous', failed: true };
+  } catch {
+    return demoMode
+      ? { risk: localRisk, failed: false }
+      : { risk: 'ambiguous', failed: true };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Rehearse a first line with a labelled partner.
  * @param turn 1-based turn number (first user line = 1; 0 also maps to the first reply).
@@ -151,20 +233,39 @@ export async function rehearseReply(
   step: StepId,
   line: string,
   turn: number,
+  opts?: { allowAmbiguous?: boolean },
 ): Promise<{ reply: string; risk: GateRisk }> {
   const inputRisk = gateOutput([line]);
-  if (inputRisk !== 'none') return { reply: '', risk: inputRisk };
+  if (inputRisk === 'clear' || inputRisk === 'abuse') {
+    return { reply: '', risk: inputRisk };
+  }
+  if (inputRisk === 'ambiguous' && !opts?.allowAmbiguous) {
+    return { reply: '', risk: 'ambiguous' };
+  }
   const trimmed = line.trim();
   if (!trimmed) return { reply: scriptedReply(step, turn), risk: 'none' };
 
-  const res = await postLlm({ task: 'rehearse', step, line: trimmed, turn });
-  if (res.kind === 'risk') return { reply: '', risk: res.risk };
+  const payload: Record<string, unknown> = { task: 'rehearse', step, line: trimmed, turn };
+  if (opts?.allowAmbiguous) payload.allowAmbiguous = true;
+  const res = await postLlm(payload);
+  if (res.kind === 'risk') {
+    if (res.risk === 'ambiguous' && opts?.allowAmbiguous) {
+      return { reply: scriptedReply(step, turn), risk: 'none' };
+    }
+    return { reply: '', risk: res.risk };
+  }
   if (res.kind === 'ok') {
     const rawReply = typeof res.data.reply === 'string' ? res.data.reply : '';
     const outputRisk = gateOutput([rawReply]);
-    if (outputRisk !== 'none') return { reply: '', risk: outputRisk };
+    if (outputRisk === 'clear' || outputRisk === 'abuse') {
+      return { reply: '', risk: outputRisk };
+    }
+    if (outputRisk === 'ambiguous' && !opts?.allowAmbiguous) {
+      return { reply: '', risk: 'ambiguous' };
+    }
     const reply = cleanLine(res.data.reply, 240);
     if (reply && reply.split(' ').length <= 35) {
+      recordServerVerdict(trimmed);
       return { reply, risk: 'none' };
     }
   }
@@ -174,22 +275,41 @@ export async function rehearseReply(
 export async function parentLine(
   lang: 'zh' | 'ms' | 'ta',
   draft: string,
+  opts?: { allowAmbiguous?: boolean },
 ): Promise<{ line: string; back: string; risk: GateRisk }> {
   const inputRisk = gateOutput([draft]);
-  if (inputRisk !== 'none') return { line: '', back: '', risk: inputRisk };
+  if (inputRisk === 'clear' || inputRisk === 'abuse') {
+    return { line: '', back: '', risk: inputRisk };
+  }
+  if (inputRisk === 'ambiguous' && !opts?.allowAmbiguous) {
+    return { line: '', back: '', risk: 'ambiguous' };
+  }
   const trimmed = draft.trim();
   if (!trimmed) return { ...scriptedParent(lang), risk: 'none' };
 
-  const res = await postLlm({ task: 'parent', lang, draft: trimmed });
-  if (res.kind === 'risk') return { line: '', back: '', risk: res.risk };
+  const payload: Record<string, unknown> = { task: 'parent', lang, draft: trimmed };
+  if (opts?.allowAmbiguous) payload.allowAmbiguous = true;
+  const res = await postLlm(payload);
+  if (res.kind === 'risk') {
+    if (res.risk === 'ambiguous' && opts?.allowAmbiguous) {
+      return { ...scriptedParent(lang), risk: 'none' };
+    }
+    return { line: '', back: '', risk: res.risk };
+  }
   if (res.kind === 'ok') {
     const rawLine = typeof res.data.line === 'string' ? res.data.line : '';
     const rawBack = typeof res.data.back === 'string' ? res.data.back : '';
     const outputRisk = gateOutput([rawLine, rawBack]);
-    if (outputRisk !== 'none') return { line: '', back: '', risk: outputRisk };
+    if (outputRisk === 'clear' || outputRisk === 'abuse') {
+      return { line: '', back: '', risk: outputRisk };
+    }
+    if (outputRisk === 'ambiguous' && !opts?.allowAmbiguous) {
+      return { line: '', back: '', risk: 'ambiguous' };
+    }
     const translated = cleanLine(res.data.line, 300);
     const back = cleanLine(res.data.back, 300);
     if (translated && back && back.split(' ').length <= 45) {
+      recordServerVerdict(trimmed);
       return { line: translated, back, risk: 'none' };
     }
   }
