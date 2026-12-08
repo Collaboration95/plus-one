@@ -76,10 +76,14 @@ if aws_ls get-static-ip --static-ip-name "$STATIC_IP_NAME" >/dev/null 2>&1; then
 else
   echo "Allocating static IP '${STATIC_IP_NAME}'..."
   guard_name "$STATIC_IP_NAME"
-  aws_ls allocate-static-ip --static-ip-name "$STATIC_IP_NAME" >/dev/null
+  if ! aws_ls allocate-static-ip --static-ip-name "$STATIC_IP_NAME" >/dev/null; then
+    echo "WARNING: static IP quota reached; using the instance's public IP (changes only if the instance is stopped)." >&2
+    NO_STATIC_IP=1
+  fi
 fi
 
 # 5. Attach static IP to yih-plus-one only
+if [[ "${NO_STATIC_IP:-0}" != 1 ]]; then
 is_attached="$(aws_ls get-static-ip --static-ip-name "$STATIC_IP_NAME" --query 'staticIp.isAttached' --output text)"
 attached_to="$(aws_ls get-static-ip --static-ip-name "$STATIC_IP_NAME" --query 'staticIp.attachedTo' --output text)"
 
@@ -98,6 +102,7 @@ else
     --static-ip-name "$STATIC_IP_NAME" \
     --instance-name "$NAME" >/dev/null
 fi
+fi
 
 # 6. Open firewall ports 22, 80, 443 on yih-plus-one only
 echo "Setting public ports (22, 80, 443 TCP) on '${NAME}'..."
@@ -110,7 +115,7 @@ aws_ls put-instance-public-ports \
     "fromPort=443,toPort=443,protocol=tcp" >/dev/null
 
 # 7. Print public IP and sslip.io hostname
-PUBLIC_IP="$(aws_ls get-static-ip --static-ip-name "$STATIC_IP_NAME" --query 'staticIp.ipAddress' --output text)"
+PUBLIC_IP="$(get_instance_ip)"
 HOST_DOMAIN="$(ip_to_sslip_host "$PUBLIC_IP")"
 
 echo ""
