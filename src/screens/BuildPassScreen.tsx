@@ -7,6 +7,7 @@ import {
   buildWhatsAppShareUrl,
   CHIPS,
   FRIEND_REPLIES,
+  isRemoteRung,
   type ChipId,
 } from '../script';
 
@@ -18,6 +19,7 @@ interface BuildPassScreenProps {
   includeLink: boolean;
   stage: PassStage;
   demo: boolean;
+  stageMode?: boolean;
   friendReply: boolean | null;
   onToggleChip: (chip: ChipId) => void;
   onToggleIncludeLink: () => void;
@@ -37,6 +39,7 @@ export function BuildPassScreen({
   includeLink,
   stage,
   demo,
+  stageMode = false,
   friendReply,
   onToggleChip,
   onToggleIncludeLink,
@@ -50,6 +53,9 @@ export function BuildPassScreen({
   onCancel,
 }: BuildPassScreenProps) {
   const message = buildPassMessage(chips, step);
+  const visibleChips = isRemoteRung(step)
+    ? CHIPS.filter((chip) => chip.id !== 'door')
+    : CHIPS;
   const waUrl = buildWhatsAppShareUrl(message, includeLink);
   const tgUrl = buildTelegramShareUrl(message, includeLink);
 
@@ -101,6 +107,7 @@ export function BuildPassScreen({
 
   if (stage === 'sent') {
     const declined = friendReply === false;
+    const waitingForReply = stageMode && friendReply === null;
 
     return (
       <section className="screen-body is-spaced" aria-label="Pass sent">
@@ -148,6 +155,25 @@ export function BuildPassScreen({
                 onClick={onAskAnother}
               >
                 Ask another friend
+              </button>
+            </>
+          ) : waitingForReply ? (
+            <>
+              <div
+                className="waiting-reply-row"
+                data-testid="waiting-for-reply"
+                role="status"
+                aria-live="polite"
+              >
+                Waiting for a reply…
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-testid="go-solo"
+                onClick={onSolo}
+              >
+                Continue on my own
               </button>
             </>
           ) : (
@@ -199,7 +225,7 @@ export function BuildPassScreen({
       </div>
 
       <div className="chip-group" role="group" aria-label="Boundary chips">
-        {CHIPS.map((chip) => {
+        {visibleChips.map((chip) => {
           const active = chips.includes(chip.id);
           return (
             <button

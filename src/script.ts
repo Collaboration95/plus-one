@@ -47,10 +47,13 @@ export function defaultChipsForStep(step: StepId): ChipId[] {
 }
 
 export function buildPassMessage(selected: ChipId[], step?: StepId): string {
-  const opener = isRemoteRung(step)
+  const remote = isRemoteRung(step);
+  const opener = remote
     ? 'Can you sit with me while I reach out?'
     : 'Can you come with me somewhere?';
-  const ordered = PHRASE_ORDER.filter((id) => selected.includes(id));
+  const ordered = PHRASE_ORDER.filter(
+    (id) => selected.includes(id) && !(remote && id === 'door'),
+  );
   const phrases = ordered
     .map((id) => CHIPS.find((c) => c.id === id)?.phrase)
     .filter((p): p is string => Boolean(p));
@@ -182,12 +185,12 @@ export const SAFETY_CONTACTS: SafetyContact[] = [
   {
     id: 'mindline-1771',
     name: 'mindline 1771',
-    meta: 'Call or WhatsApp 6669 1771',
+    meta: 'WhatsApp 6669 1771',
     href: 'tel:1771',
-    actionLabel: 'Call',
+    actionLabel: 'Call 1771',
     ariaLabel: 'Call mindline 1771',
     secondaryHref: 'https://wa.me/6566691771',
     secondaryLabel: 'WhatsApp',
-    secondaryAriaLabel: 'WhatsApp mindline 1771',
+    secondaryAriaLabel: 'WhatsApp mindline 6669 1771',
   },
 ];

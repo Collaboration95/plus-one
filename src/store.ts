@@ -35,6 +35,10 @@ export function isStageMode(): boolean {
   return readQueryFlag('stage') === '1';
 }
 
+export function isExplicitSoundMode(): boolean {
+  return readQueryFlag('sound') === '1';
+}
+
 export function parseHashRoute(): AppRoute {
   if (typeof window === 'undefined') return 'requester';
   const rawHash = window.location.hash.split('?')[0];

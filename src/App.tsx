@@ -19,6 +19,7 @@ import {
   type AppRoute,
 } from './store';
 import { PhoneShell } from './components/PhoneShell';
+import { unlockAudio } from './sound';
 import { ChooseStepScreen } from './screens/ChooseStepScreen';
 import { BuildPassScreen, type PassStage } from './screens/BuildPassScreen';
 import { WingmanCardScreen } from './screens/WingmanCardScreen';
@@ -389,6 +390,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   };
 
   const handleWalkedIn = () => {
+    unlockAudio();
     broadcastEvent({ type: 'walked-in' });
     setActualAwkward(null);
     pushFlowView('clang');
@@ -496,6 +498,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
           includeLink={includeLink}
           stage={passStage}
           demo={demo}
+          stageMode={stage}
           friendReply={friendReply}
           onToggleChip={handleToggleChip}
           onToggleIncludeLink={() => setIncludeLink((v) => !v)}
