@@ -22,3 +22,13 @@ Clinician 8.21 · Youth 7.92 · Funder 8.14 · Designer 8.41 · Tech 8.24. UI/UX
 3. Repo front door: README lacks evidence / how-it-differs / pilot+cost sections; hero and architecture were stale (hero + "offline" wording fixed by lead this round).
 
 **Next plan (R3)**: safety slice (multilingual abuse cues + back-translation check + rehearsal abuse card); requester UI slice (urgent link on pass builder, check-in layout, pass-sent spacing, solo reflection, contrast #29214E, plain-type pills); Stage + friend slice (Sol R2 1–5, 9); README content slice.
+
+## Round 3 · 2026-12-08 ~23:05 SGT · panel 8.56 / 10 (+0.38) · PS gate PASS (9.3)
+Clinician 8.59 · Youth 8.29 · Funder 8.60 · Designer 8.76 · Tech 8.58. UI/UX: Sol (R2 items: 4 fixed, 5 partial), Astra (docs/audits/R3-astra.md: 7 fixed; Mandarin blocker hot-fixed and deployed).
+
+**Top 3 weaknesses**
+1. Multilingual safety gaps: Tamil self-harm ("எனக்கு வாழவே பிடிக்கவில்லை" → "I really don't like living") and Malay abuse ("sepak dan tendang") returned 200; rehearsal abuse opens the generic sheet, not the abuse card; a local CJK fallback in DoorwayScreen drifts from safety.ts.
+2. Stage reply gating: "My friend is coming" looks ready before the friend replies; Open WhatsApp clipped in the opening shot; CLANG! covers the cups; key buttons ~19 px at 1440×900; completion pill contradicts "friend waits outside".
+3. Small-screen + copy: 375×667 everyday Choose screen hides "Make a +1 Pass" under the footer; mindline subtitle invites calling the WhatsApp number; README architecture clips a word; README lacks the minors/DPO safeguarding line.
+
+**Next plan (R4, polish)**: S4 safety + doorway (multilingual self-harm/abuse, rehearsal abuse card, remove local fallback, hide first line during check-in, CHAT URL, counsellor next step); UA4 requester + clang (reply gate on pass-sent, remote rungs hide door chip, compact-height layout, mindline row, clang pill + CLANG placement + reflection wording, explicit-sound under reduced motion); UB4 Stage (reply beat + caption, opening framing, projector button sizes, friend card guidance lines); docs (architecture clip, hero, safeguarding line).
