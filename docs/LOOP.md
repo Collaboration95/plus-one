@@ -60,3 +60,4 @@
 - 2026-12-09 02:48 · Sol R11 UX: happy path + 995-first sheet + Try again/Clear work; 6 small-screen/copy fixes (failure card below fold, check-in buttons hidden, abuse card overlap, busy label, drawer, reflection actions) → R11-UA8 polish slice (no safety logic changes, e2e must stay 84/84).
 - 2026-12-09 02:50 · R8 panel 9.43 (PS 9.6) · lead: 'Police 999 if someone is in danger' on the 995 row + README · 524 tests · shots ✓.
 - 2026-12-09 02:57 · heartbeat · R11-UA8 small-screen polish running · live 200 (main@150fe96, e2e 84/84; feb8352 pending deploy) · local 200 · keys OK.
+- 2026-12-09 03:08 · UA8 merged (6238f19: failure card + check-in + abuse card + drawer fit 320×568, busy 'Checking practice text…', pinned reflection actions) · 524 tests · e2e 84/84 · shots + stage-shots ✓ · DEPLOY (incl. Police 999).
