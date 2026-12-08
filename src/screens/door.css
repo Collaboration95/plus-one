@@ -1,0 +1,600 @@
+/* Round 2 styles for DoorwayScreen & ClangScreen (UI-C)
+ * Follows R2-PLAN: ink #2B2350 on terracotta, >=44px hit areas, 20px gutter,
+ * 16px group gaps, ~12px art-to-card spacing, flat fills, 3px ink outlines, no shake/zoom.
+ */
+
+.door-screen,
+.clang-screen {
+  padding: 14px 20px 14px;
+  gap: 12px;
+  justify-content: flex-start;
+}
+
+.door-screen .screen-head,
+.clang-screen .screen-head {
+  gap: 8px;
+}
+
+.door-screen .screen-center,
+.clang-screen .screen-center {
+  gap: 12px;
+  margin: 0;
+  flex: 1 0 auto;
+}
+
+.door-screen > .btn[data-testid='walked-in'],
+.clang-screen > .clang-actions {
+  margin-top: auto;
+  flex: none;
+}
+
+/* Contrast fix on terracotta primary buttons, active chips, active toggles, active ratings */
+.door-screen .btn-primary,
+.clang-screen .btn-primary {
+  background: var(--terracotta);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.door-screen .btn-primary:hover,
+.clang-screen .btn-primary:hover {
+  background: var(--terracotta-hover);
+  color: var(--ink);
+}
+
+.door-screen .btn,
+.clang-screen .btn {
+  min-height: 48px;
+}
+
+.door-screen .btn-sm,
+.clang-screen .btn-sm {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 15px;
+}
+
+/* Together / On my own toggle — >=44px targets, ink text on terracotta */
+.door-screen .mode-toggle {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  padding: 3px;
+  gap: 4px;
+}
+
+.door-screen .mode-btn {
+  min-height: 44px;
+  min-width: 112px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.door-screen .mode-btn[aria-pressed='true'] {
+  background: var(--terracotta);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.door-art-slot {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* Trim unused top viewBox air on armoured/wingman sprites so art sits ~12px below heading */
+.door-art-slot.is-pango-trim {
+  margin-top: -24px;
+  margin-bottom: -6px;
+}
+
+.door-content-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.door-screen .card {
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.door-line-teacher {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.door-line-wrap {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Counsellor demo booking preview card (explicitly non-link) */
+.booking-preview {
+  background: var(--cream);
+  border: 2.5px dashed var(--ink);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.booking-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.booking-preview-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.booking-preview-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.booking-preview-slots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.booking-slot-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 4px 9px;
+}
+
+/* Rehearsal drawer */
+.door-screen .drawer-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.door-screen .drawer-trigger {
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: 15px;
+}
+
+.door-screen .drawer-content {
+  margin-top: 0;
+  padding: 12px 14px 14px;
+  gap: 10px;
+}
+
+.door-screen .text-input,
+.door-screen .text-area {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.38;
+  width: 100%;
+}
+
+.door-screen .text-area {
+  resize: vertical;
+  min-height: 76px;
+}
+
+/* Parent safety choices & chips */
+.door-screen .parent-choice-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.door-screen .parent-choice-btn {
+  min-height: 44px;
+  padding: 8px 6px;
+  font-size: 14.5px;
+  gap: 4px;
+}
+
+.parent-alt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 2px solid var(--cream-well);
+}
+
+.parent-alt-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.parent-yes-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 2px solid var(--cream-well);
+}
+
+.sample-chips-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sample-chip {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.32;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sample-chip[aria-pressed='true'] {
+  background: var(--terracotta);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.door-screen .lang-chip-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.door-screen .lang-chip {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.door-screen .lang-chip[aria-pressed='true'] {
+  background: var(--terracotta);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.door-screen .back-translation {
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.door-screen .back-translation strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 3px;
+}
+
+/* Home abuse calm safety card inside Parent branch */
+.abuse-card {
+  width: 100%;
+  background: var(--safety-bg);
+  border: 3px solid var(--safety-border);
+  border-radius: 22px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.abuse-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.abuse-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+.abuse-body {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.abuse-support-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.abuse-support-row {
+  width: 100%;
+  background: var(--white);
+  border: 2.5px solid var(--safety-border);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.abuse-support-row.is-urgent {
+  border-color: var(--ink);
+  background: var(--cream);
+}
+
+.abuse-support-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 68px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.abuse-support-row.is-urgent .abuse-support-link {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.check-glyph {
+  flex: none;
+  font-weight: 700;
+}
+
+/* ==========================================
+ * Clang Screen — Wow moment + reflection
+ * ========================================== */
+
+/* Explicitly disable legacy zoom/pop from styles.css — NO screen shake, NO zoom */
+.clang-screen .clang-stage,
+.clang-screen .clang-stage.is-dropping {
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 2px 0;
+  animation: none;
+  transform: none;
+}
+
+/* Chunky >=44px ink "CLANG!" at impact */
+.clang-word-overlay {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  -webkit-text-stroke: 8px var(--cream);
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 var(--cream);
+  animation: clangWordPop 700ms ease-out forwards;
+  z-index: 4;
+}
+
+@keyframes clangWordPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.76);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -56%) scale(0.96);
+  }
+}
+
+/* Reflection card fades in after the 700ms cracked-plate + Milo hold */
+.reflection-card {
+  transition: opacity 280ms ease;
+}
+
+.reflection-card.is-waiting {
+  opacity: 0;
+}
+
+.reflection-card.is-visible {
+  opacity: 1;
+}
+
+.reflection-guess {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.reflection-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reflection-question {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.skip-btn {
+  min-height: 44px;
+  min-width: 48px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.skip-btn:hover {
+  color: var(--ink);
+}
+
+.clang-screen .rating-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.clang-screen .rating-btn {
+  min-height: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease, background-color 0.12s ease;
+}
+
+.clang-screen .rating-btn[aria-pressed='true'] {
+  background: var(--terracotta);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.result-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 2px solid var(--cream-well);
+  text-align: center;
+}
+
+.fictional-plain {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.2;
+}
+
+.big-result-num {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clang-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 10px;
+}
+
+.clang-actions .btn {
+  padding: 10px 10px;
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clang-word-overlay {
+    display: none;
+  }
+
+  .reflection-card,
+  .reflection-card.is-waiting {
+    opacity: 1;
+    transition: none;
+  }
+}
