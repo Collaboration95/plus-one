@@ -65,3 +65,4 @@
 - 2026-12-09 03:15 · slides thread: FINAL deck media/deck.pdf (b3a8ede, 21 pp, from frozen 7c6b434; script 632 words ~4:49) · lead check: no retired number or old IP in deck source (6389 hits are base64 only) · shot-plan agent steered to final deck.
 - 2026-12-09 03:17 · heartbeat · code frozen (main@7c6b434 live) · media shot plan running · live 200 · local 200 · ElevenLabs key 200.
 - 2026-12-09 03:35 · media/SHOTLIST.md LOCKED (demo ~37.5 s, walkthrough ~64 s / 17 callouts, presentation ~4:27 with demo spliced after slide 4; lead fix: VO says 'I spoke to my teacher', not 'Walked in') · production starting.
+- 2026-12-09 03:37 · heartbeat · code frozen (main@7c6b434 live) · media production (a)(b)(d) running in shared checkout · live 200 · local 200.
