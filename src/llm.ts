@@ -55,25 +55,46 @@ const SCRIPTED_PARENT: Record<ParentLang, { line: string; back: string }> = {
 const TIMEOUT_MS = 6000;
 const CHECK_TIMEOUT_MS = 4000;
 let noKeyDetected = false;
-const serverVerifiedTexts = new Set<string>();
 
-function recordServerVerdict(text: string): void {
+const RISK_SEVERITY: Record<GateRisk, number> = {
+  none: 0,
+  ambiguous: 1,
+  abuse: 2,
+  clear: 3,
+};
+
+export function worstRisk(a: GateRisk, b: GateRisk): GateRisk {
+  return RISK_SEVERITY[a] >= RISK_SEVERITY[b] ? a : b;
+}
+
+const serverVerdicts = new Map<string, GateRisk>();
+
+function recordServerVerdict(text: string, risk: GateRisk = 'none'): GateRisk {
   const trimmed = text.trim();
-  if (!trimmed) return;
-  if (serverVerifiedTexts.size >= 200) {
-    serverVerifiedTexts.clear();
+  if (!trimmed) return 'none';
+  if (serverVerdicts.size >= 200 && !serverVerdicts.has(trimmed)) {
+    serverVerdicts.clear();
   }
-  serverVerifiedTexts.add(trimmed);
+  const prev = serverVerdicts.get(trimmed);
+  const next = prev ? worstRisk(prev, risk) : risk;
+  serverVerdicts.set(trimmed, next);
+  return next;
+}
+
+export function getServerVerdict(text: string): GateRisk | undefined {
+  const trimmed = text.trim();
+  if (!trimmed) return 'none';
+  return serverVerdicts.get(trimmed);
 }
 
 export function hasServerVerdict(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return true;
-  return serverVerifiedTexts.has(trimmed);
+  return serverVerdicts.get(trimmed) === 'none';
 }
 
 export function clearServerVerdicts(): void {
-  serverVerifiedTexts.clear();
+  serverVerdicts.clear();
 }
 
 export function isDemo(): boolean {
@@ -210,18 +231,50 @@ export async function checkTextRisk(
     const record = parsed as Record<string, unknown>;
     if (!res.ok) {
       if (res.status === 409 && isGateRisk(record.risk) && record.risk !== 'none') {
-        return { risk: record.risk, failed: false };
+        const worst = recordServerVerdict(trimmed, record.risk);
+        return { risk: worst, failed: false };
+      }
+      const prev = serverVerdicts.get(trimmed);
+      if (prev === 'clear' || prev === 'abuse') {
+        return { risk: prev, failed: false };
       }
       return { risk: 'ambiguous', failed: true };
     }
     if (isGateRisk(record.risk)) {
-      if (record.risk === 'none' || (record.risk === 'ambiguous' && opts?.allowAmbiguous)) {
-        recordServerVerdict(trimmed);
+      const prev = serverVerdicts.get(trimmed);
+      if (prev === 'clear' || prev === 'abuse') {
+        return { risk: prev, failed: false };
       }
-      return { risk: record.risk, failed: false };
+      if (record.risk === 'clear' || record.risk === 'abuse') {
+        const worst = recordServerVerdict(trimmed, record.risk);
+        return { risk: worst, failed: false };
+      }
+      if (record.risk === 'none') {
+        if (prev === 'ambiguous' && !opts?.allowAmbiguous) {
+          return { risk: 'ambiguous', failed: false };
+        }
+        if (prev === 'ambiguous' && opts?.allowAmbiguous) {
+          serverVerdicts.set(trimmed, 'none');
+          return { risk: 'none', failed: false };
+        }
+        recordServerVerdict(trimmed, 'none');
+        return { risk: 'none', failed: false };
+      }
+      if (opts?.allowAmbiguous) {
+        serverVerdicts.set(trimmed, 'none');
+        return { risk: 'ambiguous', failed: false };
+      }
+      recordServerVerdict(trimmed, 'ambiguous');
+      return { risk: 'ambiguous', failed: false };
     }
     return { risk: 'ambiguous', failed: true };
   } catch {
+    if (!opts?.signal?.aborted) {
+      const prev = serverVerdicts.get(trimmed);
+      if (prev === 'clear' || prev === 'abuse') {
+        return { risk: prev, failed: false };
+      }
+    }
     return { risk: 'ambiguous', failed: true };
   } finally {
     opts?.signal?.removeEventListener('abort', onExternalAbort);
@@ -253,23 +306,42 @@ export async function rehearseReply(
   if (opts?.allowAmbiguous) payload.allowAmbiguous = true;
   const res = await postLlm(payload);
   if (res.kind === 'risk') {
+    if (res.risk === 'clear' || res.risk === 'abuse') {
+      const worst = recordServerVerdict(trimmed, res.risk);
+      return { reply: '', risk: worst };
+    }
     if (res.risk === 'ambiguous' && opts?.allowAmbiguous) {
+      const prev = serverVerdicts.get(trimmed);
+      if (prev === 'clear' || prev === 'abuse') {
+        return { reply: '', risk: prev };
+      }
       return { reply: scriptedReply(step, turn), risk: 'none' };
     }
-    return { reply: '', risk: res.risk };
+    const worst = recordServerVerdict(trimmed, res.risk);
+    return { reply: '', risk: worst };
   }
   if (res.kind === 'ok') {
     const rawReply = typeof res.data.reply === 'string' ? res.data.reply : '';
     const outputRisk = gateOutput([rawReply]);
     if (outputRisk === 'clear' || outputRisk === 'abuse') {
-      return { reply: '', risk: outputRisk };
+      const worst = recordServerVerdict(trimmed, outputRisk);
+      return { reply: '', risk: worst };
     }
     if (outputRisk === 'ambiguous' && !opts?.allowAmbiguous) {
-      return { reply: '', risk: 'ambiguous' };
+      const worst = recordServerVerdict(trimmed, 'ambiguous');
+      return { reply: '', risk: worst };
+    }
+    const prev = serverVerdicts.get(trimmed);
+    if (prev === 'clear' || prev === 'abuse') {
+      return { reply: '', risk: prev };
     }
     const reply = cleanLine(res.data.reply, 240);
     if (reply && reply.split(' ').length <= 35) {
-      recordServerVerdict(trimmed);
+      if (prev === 'ambiguous' && opts?.allowAmbiguous) {
+        serverVerdicts.set(trimmed, 'none');
+      } else {
+        recordServerVerdict(trimmed, 'none');
+      }
       return { reply, risk: 'none' };
     }
   }
@@ -295,25 +367,44 @@ export async function parentLine(
   if (opts?.allowAmbiguous) payload.allowAmbiguous = true;
   const res = await postLlm(payload);
   if (res.kind === 'risk') {
+    if (res.risk === 'clear' || res.risk === 'abuse') {
+      const worst = recordServerVerdict(trimmed, res.risk);
+      return { line: '', back: '', risk: worst };
+    }
     if (res.risk === 'ambiguous' && opts?.allowAmbiguous) {
+      const prev = serverVerdicts.get(trimmed);
+      if (prev === 'clear' || prev === 'abuse') {
+        return { line: '', back: '', risk: prev };
+      }
       return { ...scriptedParent(lang), risk: 'none' };
     }
-    return { line: '', back: '', risk: res.risk };
+    const worst = recordServerVerdict(trimmed, res.risk);
+    return { line: '', back: '', risk: worst };
   }
   if (res.kind === 'ok') {
     const rawLine = typeof res.data.line === 'string' ? res.data.line : '';
     const rawBack = typeof res.data.back === 'string' ? res.data.back : '';
     const outputRisk = gateOutput([rawLine, rawBack]);
     if (outputRisk === 'clear' || outputRisk === 'abuse') {
-      return { line: '', back: '', risk: outputRisk };
+      const worst = recordServerVerdict(trimmed, outputRisk);
+      return { line: '', back: '', risk: worst };
     }
     if (outputRisk === 'ambiguous' && !opts?.allowAmbiguous) {
-      return { line: '', back: '', risk: 'ambiguous' };
+      const worst = recordServerVerdict(trimmed, 'ambiguous');
+      return { line: '', back: '', risk: worst };
+    }
+    const prev = serverVerdicts.get(trimmed);
+    if (prev === 'clear' || prev === 'abuse') {
+      return { line: '', back: '', risk: prev };
     }
     const translated = cleanLine(res.data.line, 400);
     const back = cleanLine(res.data.back, 400);
     if (translated && back && back.split(' ').length <= 45) {
-      recordServerVerdict(trimmed);
+      if (prev === 'ambiguous' && opts?.allowAmbiguous) {
+        serverVerdicts.set(trimmed, 'none');
+      } else {
+        recordServerVerdict(trimmed, 'none');
+      }
       return { line: translated, back, risk: 'none' };
     }
   }

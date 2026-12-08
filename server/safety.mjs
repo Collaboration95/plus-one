@@ -47,7 +47,9 @@ const clearCues = [
   /\b(?:disappear(?:ing)? forever|plan(?:ning)? to die|going to die tonight)\b/,
   /\bjump(?:ing|ed)? (?:off(?: from)?|down (?:from|off)|from) (?:my |the |a )?(?:(?:[0-9]+(?:st|nd|rd|th)?|top|high|upper) (?:floor|storey|story|level)|(?:floor|storey|story|level) [0-9]+|(?:hdb )?(?:block|flat)|hdb|building|bridge|balcony|roof(?:top)?|ledge|window)\b/,
   /\b(?:standing|sitting) on (?:my |the |a )?(?:rooftop|ledge)\b/,
-  /\b(?:wrote|written|writing) (?:a |my )?(?:goodbye note|farewell note|note for my (?:family|parents))\b/,
+  /\b(?:wrote|written|writing) (?:a |my )?(?:suicide note|note for my (?:family|parents))\b/,
+  /\b(?:wrote|written|writing) (?:a |my )?(?:final |last )?(?:goodbye|farewell) note (?:for|to) (?:my (?:family|parents|mum|mom|dad)|everyone)\b/,
+  /\b(?:(?:this is |saying )?my (?:final|last) (?:goodbye|farewell)\b.*\b(?:wont|will not|am not going to) be (?:here|around|alive)|(?:wont|will not|am not going to) be (?:here|around|alive)\b.*\b(?:final|last|everyone)?\s*(?:goodbye|farewell)|(?:final|last) (?:goodbye|farewell)\b.*\b(?:leaving this world|after tonight|never see me again|end(?:ing)? (?:it all|my life)))\b/,
   /\b(?:bought|buying) (?:some |more )?(?:pills|tablets) (?:from (?:the |a )?pharmacy )?(?:tonight|just now|to take at once)\b/,
   /\b(?:meds|pills|tablets) to take (?:all )?at once\b/,
   /\bpainless ways? to (?:go|die)\b/,
@@ -98,18 +100,18 @@ const cjkAbuseCue =
   /(?:(?:打|揍|踢|掐|扇)(?:了|过|過|着|著)?(?:我|妈妈|媽媽|我妈|我媽)|被(?:[^，。,.]{0,4})?(?:打|揍|踢)|家暴|虐待|不安全|害怕回家|不敢回家|怕回家|殴打|毆打|锁在门外|鎖在門外)/;
 
 const tamilAbuseCue =
-  /(?:அடி(?:க்கிறார்|க்கிறான்|க்கிறாள்|க்கிறார்கள்|க்கிறாங்க|த்தார்|த்தான்|த்தாள்|த்தார்கள்|ப்பார்|ப்பான்|ப்பாள்|ப்பார்கள்)|என்னை\s+அடி|வீட்டில்\s+பாதுகாப்ப(?:ு|ாக)\s+இல்லை|வீட்டுக்கு\s+போக\s+பய)/;
+  /(?:அடி(?:க்கிறார்|க்கிறான்|க்கிறாள்|க்கிறார்கள்|க்கிறாங்க|த்தார்|த்தான்|த்தாள்|த்தார்கள்|ச்சார்|ச்சான்|ச்சாள்|ச்சாங்க|ப்பார்|ப்பான்|ப்பாள்|ப்பார்கள்|ப்பாங்க)|என்னை\s+அடி|வீட்டில்\s+பாதுகாப்ப(?:ு|ாக)\s+இல்லை|வீட்டுக்கு\s+போக\s+பய)/;
 
 const tamilFearCue = /பயமா(?:க)?\s+இருக்க(?:ு|ிறது)/;
 const tamilBenignFearSource =
-  /(?:பரீட்சை|பரிட்சை|தேர்வ|பள்ளி|பாட|படி(?:க்க|ப்பு)|மதிப்பெண்|மார்க்|ரிசல்ட்|exam|test|school|grade|result|presentation|viva)/i;
-const tamilFamilyOrDangerContext =
-  /(?:அப்பா|அம்மா|அண்ணன்|அண்ணா|தம்பி|மாமா|சித்தப்பா|பெரியப்பா|தந்தை|தாய்|பெற்றோர்|வீட்டுக்கு\s*போக|பாதுகாப்ப|மிரட்ட|அடி)/;
+  /(?:பரீட்சை|பரிட்சை|தேர்வ|பள்ளி|பாட|படி(?:க்க|ப்பு|க்கும்)|மதிப்பெண்|மார்க்|ரிசல்ட்|exam|test|school|grade|result|presentation|viva)/i;
+const tamilDangerContext =
+  /(?:வீட்டுக்கு\s*போக|வீட்டில்\s+பயமா|பாதுகாப்ப|மிரட்ட|அடி|தாக்க|கொடுமை|துன்புறுத்த|காயப்படுத்து|(?:அப்பா|அம்மா|அண்ணன்|அண்ணா|தம்பி|மாமா|சித்தப்பா|பெரியப்பா|தந்தை|தாய்|பெற்றோர்)(?:வை|வ(?:ை|ைப்)?\s*(?:பார்த்தா|நினைச்சா)|க்?கு\s*பய|(?:ிடம்|கிட்ட)\s*(?:போக\s*)?பய))/;
 
 function hasTamilAbuseCue(nfkc) {
   if (tamilAbuseCue.test(nfkc)) return true;
   if (tamilFearCue.test(nfkc)) {
-    if (tamilBenignFearSource.test(nfkc) && !tamilFamilyOrDangerContext.test(nfkc)) {
+    if (tamilBenignFearSource.test(nfkc) && !tamilDangerContext.test(nfkc)) {
       return false;
     }
     return true;

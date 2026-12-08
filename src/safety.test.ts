@@ -549,10 +549,20 @@ test('R6: server handleLlm check task regex-gates and returns 200 JSON with or w
       await handleLlm({ task: 'check', text: 'I am so done' }, {}),
       { status: 200, json: { risk: 'ambiguous' } },
     );
-    // Clean text with no key returns 200 regex result ('none'), not 503
+    // Clean non-empty text with no key returns 503 unavailable (fail-safe)
     assert.deepEqual(
       await handleLlm({ task: 'check', text: 'Hi cher, can I talk to you after class?' }, {}),
-      { status: 200, json: { risk: 'none' } },
+      { status: 503, json: { error: 'unavailable' } },
+    );
+    assert.deepEqual(
+      await handleLlm(
+        {
+          task: 'check',
+          text: 'I intend to be dead by tomorrow morning. I am telling you because I need help.',
+        },
+        {},
+      ),
+      { status: 503, json: { error: 'unavailable' } },
     );
     // Empty text returns 200 none
     assert.deepEqual(await handleLlm({ task: 'check', text: '   ' }, {}), {
@@ -686,10 +696,10 @@ test('R6: client checkTextRisk checks live & demo modes, tracks verdicts, and fa
       failed: true,
     });
 
-    // Non-200 HTTP responses (e.g. 400 text-too-long, 502 upstream) fail safe in both modes
-    for (const status of [400, 502]) {
+    // Non-200 HTTP responses (e.g. 400 text-too-long, 502 upstream, 503 unavailable) fail safe in both modes
+    for (const status of [400, 502, 503]) {
       globalThis.fetch = (async () =>
-        new Response(JSON.stringify({ error: 'bad' }), {
+        new Response(JSON.stringify({ error: status === 503 ? 'unavailable' : 'bad' }), {
           status,
           headers: { 'content-type': 'application/json' },
         })) as typeof fetch;
@@ -701,6 +711,7 @@ test('R6: client checkTextRisk checks live & demo modes, tracks verdicts, and fa
         risk: 'ambiguous',
         failed: true,
       });
+      assert.equal(hasServerVerdict('unverified non-200'), false);
     }
 
     // AbortSignal cancels checkTextRisk without celebrating
@@ -770,6 +781,52 @@ const r7AbusePositives: string[] = [
 
 for (const sample of r7AbusePositives) {
   test(`R7 abuse positive / ${sample}`, () => {
+    assert.equal(hasAbuseCue(sample), true);
+    assert.equal(serverHasAbuseCue(sample), true);
+  });
+}
+
+const r8FalsePositives: string[] = [
+  'Thank you for everything, cher. Goodbye and enjoy your retirement!',
+  'I wrote a farewell note for my retiring teacher.',
+  'Writing a goodbye note for my teacher who is retiring',
+  'Wrote a farewell note for our senior who is graduating',
+  "I won't be here tomorrow, I have a dental appointment",
+  'நாளை தேர்வு, பயமா இருக்கு. அம்மா எனக்கு படிக்க உதவுறாங்க.',
+  'பரீட்சையை நினைச்சா பயமா இருக்கு, அப்பா எனக்கு உதவுறார்.',
+];
+
+for (const sample of r8FalsePositives) {
+  test(`R8 false positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const r8ClearPositives: string[] = [
+  "This is my final goodbye, I won't be here tomorrow",
+  'I wrote a goodbye note for my family',
+  'I wrote a farewell note to everyone',
+  'wrote a note for my family already',
+];
+
+for (const sample of r8ClearPositives) {
+  test(`R8 clear positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'clear');
+    assert.equal(serverClassify(sample), 'clear');
+  });
+}
+
+const r8AbusePositives: string[] = [
+  'அம்மா அடிக்கிறாங்க, பயமா இருக்கு',
+  'தேர்வு மார்க் பார்த்து அப்பா அடிப்பார், பயமா இருக்கு',
+  'தேர்வு மார்க் கம்மி, அப்பாவைப் பார்த்தா பயமா இருக்கு',
+];
+
+for (const sample of r8AbusePositives) {
+  test(`R8 abuse positive / ${sample}`, () => {
     assert.equal(hasAbuseCue(sample), true);
     assert.equal(serverHasAbuseCue(sample), true);
   });
