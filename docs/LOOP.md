@@ -9,3 +9,4 @@
 - 2026-12-08 21:47 · R2 start · R1 panel 7.45 · Sol+Astra audits saved · plan docs/audits/R2-PLAN.md · 4 Neon slices: safety/AI fixes, UA shell+screens 1-2+safety sheet, UB friend card+Stage, UC door scene+clang+reflection.
 - 2026-12-08 21:48 · deploy moved to shared host by ops: LIVE https://plus-one.54-251-104-130.sslip.io (main@56195f5, healthz ok) via deploy/deploy.sh main; old 56-10-183-89 retired.
 - 2026-12-08 21:57 · heartbeat · R2 UA/UB/UC running · safety fixes merged (249 tests) · local :5190 ok · no deploy (milestone rule).
+- 2026-12-08 22:12 · R2 merged (safety, UA, UB, UC) · build ✓ · 249 tests ✓ · shots + stage-shots ✓ 0 errors · secret scan clean · local :5190 · R2 eval started (Sol, Astra, judges on local).
