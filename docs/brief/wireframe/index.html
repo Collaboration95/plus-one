@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plus-One — Wireframe</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23A8441B'/><text x='16' y='21' text-anchor='middle' font-size='14' font-weight='700' fill='white' font-family='sans-serif'>+1</text></svg>">
+<style>
+  :root {
+    --page: #F4EFE6; --phone: #FCFBF8; --ink: #1F1B18; --muted: #574F47;
+    --soft: #EFEAE0; --border: #CFC7B9; --accent-btn: #A8441B;
+    --accent-soft: #FBECE4; --accent-ink: #7A2D0E;
+    --font: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100dvh; background: var(--page); color: var(--ink); font-family: var(--font); display: grid; place-items: center; padding: 14px; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2.5px solid var(--accent-btn); outline-offset: 2px; }
+
+  .phone { width: min(390px, 100%); height: min(780px, calc(100dvh - 28px)); background: var(--phone); border: 1.5px solid var(--border); border-radius: 32px; display: flex; flex-direction: column; overflow: hidden; }
+  .stage { flex: 1; position: relative; overflow: hidden; }
+  .screen { position: absolute; inset: 0; padding: 18px 20px 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(12px); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
+  .screen.active { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0); transition: opacity .2s ease, transform .2s ease, visibility 0s; }
+  .screen.is-friend { background: #F7F4EE; }
+
+  .head { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .urgent-link { font-size: 12.5px; font-weight: 700; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; padding: 3px 8px; border-radius: 8px; }
+  .urgent-link:hover { background: var(--accent-soft); }
+  .kicker-pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 99px; background: var(--ink); color: #FCFBF8; font-size: 12px; font-weight: 700; }
+  .title { font-size: 20px; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; text-align: center; }
+
+  .btn-primary { width: 100%; padding: 13px 16px; border-radius: 14px; background: var(--accent-btn); color: #fff; font-size: 15.5px; font-weight: 650; text-align: center; transition: background .15s ease, transform .12s ease; }
+  .btn-primary:hover { background: #8F3714; }
+  .btn-primary:active { transform: scale(.985); }
+  .btn-secondary { width: 100%; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1.5px solid var(--border); color: var(--ink); font-size: 14.5px; font-weight: 650; text-align: center; transition: border-color .15s, background .15s; }
+  .btn-secondary:hover { border-color: var(--accent-btn); background: var(--accent-soft); color: var(--accent-ink); }
+  .btn-equal-alt { width: 100%; padding: 13px 14px; border-radius: 14px; background: #fff; border: 1.5px solid var(--ink); color: var(--ink); font-size: 15.5px; font-weight: 650; text-align: center; transition: background .15s ease, transform .12s ease; }
+  .btn-equal-alt:hover { background: var(--soft); }
+  .btn-equal-alt:active { transform: scale(.985); }
+  .btn-ghost { padding: 7px 12px; border-radius: 10px; color: var(--muted); font-size: 13.5px; font-weight: 650; }
+  .btn-ghost:hover { color: var(--ink); background: var(--soft); }
+  .pango-wrap { display: grid; place-items: center; flex: none; }
+  .pango-svg { display: block; overflow: visible; }
+
+  /* Pango animations (end state is always default CSS for static safety) */
+  .screen.active .pango-slump { animation: slump 2.8s ease-in-out infinite; transform-origin: 90px 104px; }
+  .screen.active .pango-stride { animation: stride 1.9s ease-in-out infinite; transform-origin: 100px 108px; }
+  .screen.active .pango-cheer { animation: cheer .75s cubic-bezier(.22,1,.36,1) both; transform-origin: 96px 118px; }
+  .screen.active .clang-plate { animation: clangDrop .68s cubic-bezier(.22,1,.36,1) both; transform-origin: 148px 118px; }
+  .screen.active .clang-sparks { animation: sparkPop .68s ease-out both; transform-origin: 146px 118px; }
+  .screen.active .proof-actual.anim { animation: barCollapse .8s .2s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes slump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
+  @keyframes stride { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes cheer { 0% { transform: translateY(6px) scale(.97); } 55% { transform: translateY(-5px) scale(1.02); } 100% { transform: translateY(0) scale(1); } }
+  @keyframes clangDrop { 0% { transform: translate(-52px, -62px) rotate(16deg); opacity: .9; } 60% { transform: translate(2px, 3px) rotate(-14deg); } 80% { transform: translate(-2px, -5px) rotate(-7deg); } 100% { transform: translate(0, 0) rotate(0deg); opacity: 1; } }
+  @keyframes sparkPop { 0%, 52% { opacity: 0; transform: scale(.5); } 74% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes barCollapse { 0% { width: var(--guess-pct, 80%); } 100% { width: var(--actual-pct, 30%); } }
+
+  /* Screen 1: Help-seeking ladder + Paiseh meter */
+  .ladder { width: 100%; display: flex; flex-direction: column; gap: 5px; }
+  .rung { width: 100%; padding: 8px 11px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; display: flex; align-items: center; gap: 10px; text-align: left; transition: border-color .15s, background .15s; }
+  .rung:hover, .rung[aria-pressed="true"] { border-color: var(--accent-btn); background: var(--accent-soft); }
+  .rung-num { width: 21px; height: 21px; flex: none; border-radius: 99px; background: var(--soft); color: var(--muted); font-size: 11.5px; font-weight: 800; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+  .rung[aria-pressed="true"] .rung-num { background: var(--accent-btn); color: #fff; }
+  .rung-name { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .rung[aria-pressed="true"] .rung-name { color: var(--accent-ink); }
+  .meter-card { width: 100%; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 11px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .meter-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .meter-label { font-size: 13.5px; font-weight: 650; color: var(--ink); }
+  .meter-val { font-size: 17px; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  .paiseh-range { width: 100%; accent-color: var(--accent-btn); height: 22px; cursor: pointer; }
+  .meter-ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: -3px; }
+
+  /* Screen 2: Build +1 Pass */
+  .chip-grid { width: 100%; display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+  .chip { padding: 8px 12px; border-radius: 99px; border: 1.5px solid var(--border); background: #fff; font-size: 13px; font-weight: 650; color: var(--ink); transition: border-color .15s, background .15s, color .15s; }
+  .chip[aria-pressed="true"] { border-color: var(--accent-btn); background: var(--accent-soft); color: var(--accent-ink); }
+  .preview-wrap { width: 100%; display: flex; flex-direction: column; gap: 5px; }
+  .preview-lbl { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .pass-ticket { width: 100%; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .ticket-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px dashed var(--border); padding-bottom: 8px; }
+  .ticket-badge { font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--accent-ink); background: var(--accent-soft); padding: 3px 9px; border-radius: 99px; }
+  .ticket-lock { font-size: 11.5px; font-weight: 650; color: var(--muted); }
+  .ticket-msg { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.32; }
+  .place-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .place-pill { padding: 4px 9px; border-radius: 99px; border: 1.5px solid var(--border); background: var(--phone); font-size: 12px; font-weight: 650; color: var(--ink); }
+  .place-pill[aria-pressed="true"] { border-color: var(--accent-btn); background: var(--accent-soft); color: var(--accent-ink); }
+  .ticket-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mini-tag { font-size: 11.5px; font-weight: 650; color: var(--muted); background: var(--soft); padding: 3px 8px; border-radius: 7px; }
+  .stack-actions { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+  /* Screen 3: Friend's Wingman card */
+  .wing-card { width: 100%; background: #fff; border: 1.5px solid var(--border); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .wing-meta { display: flex; flex-direction: column; gap: 6px; padding-bottom: 9px; border-bottom: 1px solid var(--soft); }
+  .wing-when { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .move-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .move-item { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 650; line-height: 1.25; }
+  .move-num { width: 23px; height: 23px; flex: none; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-size: 12.5px; font-weight: 800; display: grid; place-items: center; }
+  .wing-guard { padding: 9px 11px; border-radius: 11px; background: var(--soft); font-size: 12.5px; font-weight: 700; color: var(--ink); text-align: center; }
+  .status-note { font-size: 12px; font-weight: 650; color: var(--muted); min-height: 16px; text-align: center; }
+  .status-note.is-live { color: var(--accent-ink); }
+  .status-note:empty { display: none; }
+  .equal-row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+  /* Screen 4: Doorway */
+  .door-col { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+  .door-card { width: 100%; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+  .door-dest { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--accent-ink); }
+  .door-line { font-size: 14.5px; line-height: 1.4; color: var(--ink); font-weight: 550; }
+  .drawer { width: 100%; background: var(--soft); border: 1.5px solid var(--border); border-radius: 13px; padding: 9px 12px; }
+  .drawer summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .drawer summary::-webkit-details-marker { display: none; }
+  .drawer-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .safe-chip { padding: 3px 8px; border-radius: 99px; background: #fff; border: 1px solid var(--accent-btn); color: var(--accent-ink); font-size: 11.5px; font-weight: 700; }
+  .drawer-chev { font-size: 12px; color: var(--muted); transition: transform .15s; flex: none; }
+  .drawer[open] .drawer-chev { transform: rotate(180deg); }
+  .drawer-body { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+  .rehearse-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rehearse-draft { color: var(--muted); line-height: 1.35; }
+  .use-line { flex: none; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1.5px solid var(--border); font-size: 12px; font-weight: 700; color: var(--accent-ink); }
+  .use-line:hover { border-color: var(--accent-btn); background: var(--accent-soft); }
+  .safe-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Screen 5: Clang + reflection (Wow screen — static end state: plate on floor) */
+  .act-pill { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 99px; background: var(--accent-soft); border: 1px solid #E5B9A4; color: var(--accent-ink); font-size: 12.5px; font-weight: 700; }
+  .proof-card { width: 100%; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .proof-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .proof-q { font-size: 15px; font-weight: 750; color: var(--ink); letter-spacing: -.01em; }
+  .demo-tag { flex: none; padding: 3px 9px; border-radius: 99px; background: var(--soft); border: 1px solid var(--border); font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .demo-tag.is-user { background: var(--accent-soft); border-color: #E5B9A4; color: var(--accent-ink); }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-lbl { width: 58px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .bar-track { flex: 1; height: 13px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; }
+  .bar-guess { background: #C2BAB0; }
+  .proof-actual { width: var(--actual-pct, 30%); background: var(--accent-btn); }
+  .bar-num { width: 34px; text-align: right; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .actual-entry { display: flex; align-items: center; gap: 10px; padding-top: 6px; border-top: 1px solid var(--soft); }
+  .actual-lbl { flex: none; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .win-foot { width: 100%; display: flex; gap: 8px; }
+
+  /* Safety still screen */
+  .screen-safety { background: var(--phone); padding: 26px 20px 18px; transform: none; transition: opacity .15s ease, visibility 0s linear .15s; }
+  .screen-safety.active { transition: opacity .15s ease, visibility 0s; }
+  .crisis-list { width: 100%; display: flex; flex-direction: column; gap: 10px; margin: auto 0; }
+  .crisis-btn { width: 100%; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1.5px solid #BFC6C9; display: flex; justify-content: space-between; align-items: center; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+  .crisis-btn.is-first { border-color: #6B7379; background: #F5F6F7; }
+  .crisis-btn:hover { background: var(--soft); }
+  .crisis-meta { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .crisis-note { min-height: 18px; font-size: 13px; color: var(--muted); text-align: center; font-weight: 600; }
+
+  /* Footer pager + persistent safety link */
+  .footer { flex: none; padding: 9px 20px 14px; display: flex; align-items: center; justify-content: space-between; background: var(--phone); border-top: 1px solid var(--soft); }
+  .dots { display: flex; gap: 4px; align-items: center; }
+  .dot { width: 18px; height: 24px; display: grid; place-items: center; border-radius: 8px; }
+  .dot::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: #BFB7AA; transition: width .18s, background .18s; }
+  .dot[aria-current="step"] { width: 28px; }
+  .dot[aria-current="step"]::before { width: 20px; background: var(--accent-btn); }
+  .help-link { font-size: 12.5px; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
+  .help-link:hover { color: var(--ink); }
+
+  body.is-static *, body.is-static *::before, body.is-static *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="phone" aria-label="Plus-One wireframe">
+  <div class="stage" id="stage">
+    <!-- 1. Help-seeking ladder + paiseh meter -->
+    <section class="screen active" data-screen="0" aria-label="Help-seeking ladder and paiseh meter">
+      <div class="head">
+        <h1 class="title">Want company for the first step?</h1>
+      </div>
+      <div class="pango-wrap" data-pango="armoured-s1"></div>
+      <div class="ladder" role="group" aria-label="Help-seeking ladder">
+        <button class="rung" data-step="friend" aria-pressed="false" type="button"><span class="rung-num">1</span><span class="rung-name">Ask a friend for a proper talk</span></button>
+        <button class="rung" data-step="tutor" aria-pressed="false" type="button"><span class="rung-num">2</span><span class="rung-name">Tell my tutor / form teacher</span></button>
+        <button class="rung" data-step="counsellor" aria-pressed="true" type="button"><span class="rung-num">3</span><span class="rung-name">School counsellor</span></button>
+        <button class="rung" data-step="mindline" aria-pressed="false" type="button"><span class="rung-num">4</span><span class="rung-name">mindline 1771</span></button>
+        <button class="rung" data-step="chat" aria-pressed="false" type="button"><span class="rung-num">5</span><span class="rung-name">CHAT</span></button>
+        <button class="rung" data-step="parent" aria-pressed="false" type="button"><span class="rung-num">6</span><span class="rung-name">Tell a parent</span></button>
+      </div>
+      <div class="meter-card">
+        <div class="meter-top">
+          <label class="meter-label" for="paisehRange">Paiseh to ask a friend?</label>
+          <span class="meter-val" id="paisehVal">8/10</span>
+        </div>
+        <input class="paiseh-range" id="paisehRange" type="range" min="1" max="10" value="8">
+        <div class="meter-ends"><span>1 chill</span><span>10 awkward</span></div>
+      </div>
+      <button class="btn-primary" data-next type="button">Build +1 Pass</button>
+    </section>
+
+    <!-- 2. Build +1 Pass -->
+    <section class="screen" data-screen="1" aria-label="Build +1 Pass">
+      <div class="head">
+        <button class="urgent-link" data-safety type="button">Need urgent help now?</button>
+        <h2 class="title">Build your +1 Pass</h2>
+      </div>
+      <div class="pango-wrap" data-pango="armoured-sm"></div>
+      <div class="chip-grid" role="group" aria-label="Boundary chips">
+        <button class="chip" data-chip="Zero questions" aria-pressed="true" type="button">Zero questions</button>
+        <button class="chip" data-chip="Don't read my screen" aria-pressed="true" type="button">Don't read my screen</button>
+        <button class="chip" data-chip="Kopi after" aria-pressed="true" type="button">Kopi after</button>
+        <button class="chip" data-chip="Just walk me to the door" aria-pressed="false" type="button">Just walk me to the door</button>
+      </div>
+      <div class="preview-wrap">
+        <div class="preview-lbl"><span>What your friend will see</span></div>
+        <div class="pass-ticket" aria-live="polite">
+          <div class="ticket-top">
+            <span class="ticket-badge">+1 PASS</span>
+            <span class="ticket-lock">No reason shared</span>
+          </div>
+          <p class="ticket-msg" id="ticketMsg">"Can you come with me somewhere on Wed? Zero questions."</p>
+          <div class="place-row"><span>Time &amp; place: in your chat</span></div>
+          <div class="ticket-tags" id="ticketTags"></div>
+        </div>
+      </div>
+      <div class="stack-actions">
+        <button class="btn-primary" id="sendPassBtn" type="button">Send +1 Pass to 1 friend</button>
+        <button class="btn-ghost" id="soloBtn" type="button">Continue on my own</button>
+      </div>
+    </section>
+
+    <!-- 3. Friend's Wingman card (friend's phone) -->
+    <section class="screen is-friend" data-screen="2" aria-label="Friend's Wingman card">
+      <div class="head">
+        <button class="urgent-link" data-safety type="button">Need urgent help now?</button>
+        <span class="kicker-pill">Friend's phone · +1 Pass</span>
+        <h2 class="title">Your 3 wingman moves</h2>
+      </div>
+      <div class="pango-wrap" data-pango="walk"></div>
+      <div class="wing-card">
+        <div class="wing-meta">
+          <div class="wing-when" id="wingWhen">Time &amp; place: in your chat</div>
+          <div class="ticket-tags" id="wingTags"></div>
+        </div>
+        <ol class="move-list">
+          <li class="move-item"><span class="move-num">1</span><span>Sit beside / walk to the door</span></li>
+          <li class="move-item"><span class="move-num">2</span><span>Don't peek or quiz</span></li>
+          <li class="move-item"><span class="move-num">3</span><span>Mark the win, then kopi</span></li>
+        </ol>
+        <p class="wing-guard">You're a friend, not their counsellor.</p>
+      </div>
+      <div class="stack-actions">
+        <div class="equal-row">
+          <button class="btn-primary" id="canComeBtn" type="button">I can come</button>
+          <button class="btn-equal-alt" id="cantBtn" type="button">I can't today</button>
+        </div>
+        <div class="status-note" id="friendNote" aria-live="polite">No explanation needed.</div>
+      </div>
+    </section>
+
+    <!-- 4. Doorway (together) -->
+    <section class="screen" data-screen="3" aria-label="Doorway together">
+      <div class="head">
+        <h2 class="title">At the door, together</h2>
+      </div>
+      <div class="pango-wrap" data-pango="walk-sm"></div>
+      <div class="door-col">
+        <div class="door-card">
+          <div class="door-dest"><span id="doorDest">School counsellor booking</span><span>Local only</span></div>
+          <p class="door-line" id="doorLine">"Hi, struggling since FYP started. Can I book a slot this week?"</p>
+          <button class="btn-secondary" id="copyOpenBtn" type="button">Copy line &amp; open booking</button>
+          <div class="status-note is-live" id="copyNote" aria-live="polite"></div>
+        </div>
+        <details class="drawer" id="rehearseDrawer">
+          <summary><span>Practise first line (optional)</span><span class="drawer-chev" aria-hidden="true">▾</span></summary>
+          <div class="drawer-body">
+            <p class="rehearse-draft" id="rehearseBefore">1st try: "um idk if this counts, haven't been sleeping well"</p>
+            <div class="rehearse-row">
+              <strong id="rehearseMirror">"Hi, I haven't been okay lately. Can we book a slot?"</strong>
+              <button class="use-line" id="useLineBtn" type="button">Use line</button>
+            </div>
+          </div>
+        </details>
+        <details class="drawer" id="parentDrawer">
+          <summary>
+            <span class="drawer-left"><span>Parent rung</span><span class="safe-chip">Is it safe to tell them?</span></span>
+            <span class="drawer-chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="safe-opts">
+              <button class="use-line" id="safeNoCounsellor" type="button">No / not sure → Counsellor</button>
+              <button class="use-line" id="safeNoMindline" type="button">mindline 1771</button>
+            </div>
+            <p class="rehearse-draft">中文: "妈，我想找学校辅导员谈谈，让我状态更稳。" (Mum, I want to talk to the school counsellor to stay steady.)</p>
+          </div>
+        </details>
+      </div>
+      <button class="btn-primary" data-next type="button">Sent / walked in</button>
+    </section>
+
+    <!-- 5. Clang + reflection (Wow screen — static end state: plate on floor) -->
+    <section class="screen" data-screen="4" aria-label="Clang and awkwardness reflection">
+      <div class="head">
+        <span class="act-pill" id="actPill">Walked in with your +1</span>
+        <h2 class="title">Drop the plate</h2>
+      </div>
+      <div class="pango-wrap" id="winPango" data-pango="win"></div>
+      <div class="proof-card">
+        <div class="proof-top">
+          <label class="proof-q" for="actualRange">How awkward was it, really?</label>
+          <span class="demo-tag" id="demoTag">Demo bars</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">Guessed</span>
+          <div class="bar-track"><div class="bar-fill bar-guess" id="barGuess" style="width:80%"></div></div>
+          <span class="bar-num" id="numGuess">8/10</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-lbl">Actual</span>
+          <div class="bar-track"><div class="bar-fill proof-actual anim" id="barActual"></div></div>
+          <span class="bar-num" id="numActual">3/10</span>
+        </div>
+        <div class="actual-entry">
+          <span class="actual-lbl">Your score</span>
+          <input class="paiseh-range" id="actualRange" type="range" min="1" max="10" value="3">
+        </div>
+      </div>
+      <div class="win-foot">
+        <button class="btn-secondary" id="replayClang" type="button">Replay clang</button>
+        <button class="btn-primary" id="restartBtn" type="button">Grab kopi</button>
+      </div>
+    </section>
+
+    <!-- Safety still screen (reachable from every screen) -->
+    <section class="screen screen-safety" data-screen="safety" aria-label="Talk to a person now">
+      <div class="pango-wrap" data-pango="still"></div>
+      <h2 class="title">Talk to a person now</h2>
+      <div class="crisis-list">
+        <button class="crisis-btn is-first" data-crisis="Call 995 · immediate emergency" type="button"><span>995</span><span class="crisis-meta">Emergency · call first</span></button>
+        <button class="crisis-btn" data-crisis="Call 1767 · SOS 24h helpline" type="button"><span>SOS 1767</span><span class="crisis-meta">24h call</span></button>
+        <button class="crisis-btn" data-crisis="WhatsApp 9151 1767 · SOS CareText" type="button"><span>CareText</span><span class="crisis-meta">WhatsApp 9151 1767</span></button>
+        <button class="crisis-btn" data-crisis="Call 1771 or WhatsApp 6669 1771 · 24h" type="button"><span>mindline 1771</span><span class="crisis-meta">24h call &amp; WA</span></button>
+      </div>
+      <div class="crisis-note" id="crisisNote" aria-live="polite"></div>
+      <button class="btn-ghost" id="safetyBack" type="button">← Back</button>
+    </section>
+  </div>
+
+  <footer class="footer" id="footer">
+    <nav class="dots" id="dots" aria-label="Flow screens"></nav>
+    <button class="help-link" id="helpLink" type="button">talk to a person now</button>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const STEPS = {
+    friend: {
+      dest: "Proper talk with a friend",
+      line: '"Hey, got 15 mins after CCA? Need a proper talk, no fixing needed."',
+      cta: "Copy line & open chat",
+      opened: "Copied locally · chat ready",
+      act: "Had that talk with your +1",
+      before: '1st try: "haha nvm la just tired lately"',
+      mirror: '"Hey, haven\'t been great since prelims. Can we talk properly?"'
+    },
+    tutor: {
+      dest: "Message tutor / form teacher",
+      line: '"Hi Cher, struggling since FYP started. Could we talk for 10 mins?"',
+      cta: "Copy line & open email",
+      opened: "Copied locally · email draft ready",
+      act: "Messaged tutor with your +1",
+      before: '1st try: "sorry to disturb, my work is super behind"',
+      mirror: '"Hi Cher, I\'m overwhelmed this term. Could we check in?"'
+    },
+    counsellor: {
+      dest: "School counsellor booking",
+      line: '"Hi, struggling since FYP started. Can I book a slot this week?"',
+      cta: "Copy line & open booking",
+      opened: "Copied locally · booking page ready",
+      act: "Walked in with your +1",
+      before: '1st try: "um idk if this counts, haven\'t been sleeping well"',
+      mirror: '"Hi, I haven\'t been okay lately. Can we book a slot?"'
+    },
+    mindline: {
+      dest: "mindline 1771 · WhatsApp",
+      line: '"Hi, haven\'t been okay since H2 Chem prelims. Can we chat?"',
+      cta: "Copy line & open mindline 1771",
+      opened: "Copied locally · WhatsApp +65 6669 1771 ready",
+      act: "Sent 1771 beside your +1",
+      before: '1st try: "hi sorry to bother, just really stressed about exams"',
+      mirror: '"Hi, I\'m overwhelmed with H2 Chem and need to talk."'
+    },
+    chat: {
+      dest: "CHAT youth check-in",
+      line: '"Hi, I\'d like to book a free youth check-in."',
+      cta: "Copy line & open CHAT",
+      opened: "Copied locally · CHAT booking ready",
+      act: "Booked CHAT with your +1",
+      before: '1st try: "not sure if mine is serious enough for chat"',
+      mirror: '"Hi, I\'d like a free check-in to talk things through."'
+    },
+    parent: {
+      dest: "Message Mum / Dad",
+      line: '"Mum, I want to talk to the school counsellor so I can cope better."',
+      cta: "Copy line & open WhatsApp",
+      opened: "Copied locally · WhatsApp ready",
+      act: "Texted parent with your +1",
+      before: '1st try: "pls don\'t scold me, I think I need help"',
+      mirror: '"Mum, seeing the counsellor will help me stay steady for school."'
+    }
+  };
+
+  function pangoSVG(mode) {
+    const heights = { "armoured-s1": 106, "armoured-sm": 94, walk: 122, "walk-sm": 110, win: 156, still: 132 };
+    const pose = mode.startsWith("armoured") ? "armoured" : mode.startsWith("walk") ? "walk" : mode;
+    const h = heights[mode] || 110;
+    const baseW = pose === "win" ? 230 : pose === "walk" ? 216 : 186;
+    const baseH = pose === "win" ? 156 : 138;
+    const w = Math.round(baseW * (h / baseH));
+    const vb = `0 0 ${baseW} ${baseH}`;
+
+    if (pose === "armoured") {
+      return `<svg class="pango-svg" width="${w}" height="${h}" viewBox="${vb}" role="img" aria-label="Pango the Sunda pangolin slumped under an iron CAN TAHAN plate">
+        <ellipse cx="94" cy="126" rx="58" ry="8" fill="#E3DACD"/>
+        <g class="pango-slump">
+          <path d="M126 100c20 4 36 12 42 20-12 4-28 2-46-6Z" fill="#A65A30" stroke="#4D2915" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M138 106l6 7M149 110l5 7" stroke="#6E391B" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="92" cy="96" rx="44" ry="28" fill="#C47442" stroke="#4D2915" stroke-width="2.2"/>
+          <ellipse cx="86" cy="108" rx="28" ry="14" fill="#F0D7BF"/>
+          <path d="M62 92q6 6 12 0m4 2q6 6 12 0m4-1q6 6 12 0" stroke="#7D411F" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M56 84c-12-2-26 6-34 16 7 6 20 8 34 3 8-3 12-10 10-16-1-2-5-3-10-3Z" fill="#D48653" stroke="#4D2915" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="24" cy="99" r="2.8" fill="#3B2314"/>
+          <ellipse cx="56" cy="79" rx="5" ry="3.6" fill="#C47442" stroke="#4D2915" stroke-width="1.8"/>
+          <circle cx="46" cy="90" r="4.2" fill="#1F1B18"/><circle cx="47.4" cy="88.6" r="1.4" fill="#fff"/>
+          <path d="M40 83l10 2.5" stroke="#4D2915" stroke-width="2" stroke-linecap="round"/>
+          <path d="M35 76c0 4-3 6-3 8.5a3 3 0 0 0 6 0c0-2.5-3-4.5-3-8.5Z" fill="#7EA6B8"/>
+          <path d="M62 119h14M104 119h14" stroke="#4D2915" stroke-width="4" stroke-linecap="round"/>
+          <g transform="rotate(-5 95 62)">
+            <path d="M52 52h88a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8V60a8 8 0 0 1 8-8Z" fill="#4B535B" stroke="#2B3137" stroke-width="2.5"/>
+            <path d="M49 57h94" stroke="#6E7882" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="52" cy="60" r="2.3" fill="#9AA3AC"/><circle cx="140" cy="60" r="2.3" fill="#9AA3AC"/>
+            <circle cx="52" cy="86" r="2.3" fill="#9AA3AC"/><circle cx="140" cy="86" r="2.3" fill="#9AA3AC"/>
+            <text x="96" y="78" text-anchor="middle" fill="#F2F4F6" font-size="14" font-weight="800" letter-spacing="1.2" font-family="ui-sans-serif, system-ui, sans-serif">CAN TAHAN</text>
+          </g>
+        </g>
+      </svg>`;
+    }
+
+    if (pose === "walk") {
+      return `<svg class="pango-svg" width="${w}" height="${h}" viewBox="${vb}" role="img" aria-label="Pango standing tall walking beside a +1 friend">
+        <ellipse cx="108" cy="126" rx="76" ry="8" fill="#E3DACD"/>
+        <g class="pango-stride">
+          <path d="M160 100c14 2 26 9 31 17-10 3-22 1-34-5Z" fill="#7D766E" stroke="#3D3833" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="144" cy="84" rx="25" ry="30" fill="#8F8880" stroke="#3D3833" stroke-width="2.2"/>
+          <ellipse cx="141" cy="92" rx="15" ry="18" fill="#DED8CE"/>
+          <path d="M134 59c-9-2-19 2-24 9 5 4 14 5 22 2" fill="#9E968D" stroke="#3D3833" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="131" cy="67" r="3.4" fill="#1F1B18"/><circle cx="132.1" cy="65.8" r="1.1" fill="#fff"/>
+          <path d="M134 114v8M150 114v8" stroke="#3D3833" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M52 100c-16 3-28 10-33 17 11 3 23 1 36-5Z" fill="#A65A30" stroke="#4D2915" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="74" cy="82" rx="27" ry="32" fill="#C47442" stroke="#4D2915" stroke-width="2.2"/>
+          <ellipse cx="78" cy="91" rx="16" ry="19" fill="#F2DBC4"/>
+          <path d="M55 72q5 5 10 0m-11 10q5 5 10 0m-8 10q5 5 10 0" stroke="#7D411F" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M84 56c10-2 20 2 25 9-5 4-15 5-23 2" fill="#D48653" stroke="#4D2915" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="107" cy="64" r="2.4" fill="#3B2314"/>
+          <ellipse cx="74" cy="52" rx="4.5" ry="3.4" fill="#C47442" stroke="#4D2915" stroke-width="1.8"/>
+          <circle cx="86" cy="65" r="3.6" fill="#1F1B18"/><circle cx="87.2" cy="63.8" r="1.2" fill="#fff"/>
+          <circle cx="81" cy="72" r="3" fill="#E89D82" opacity=".7"/>
+          <path d="M64 114v8M82 114v8" stroke="#4D2915" stroke-width="3.6" stroke-linecap="round"/>
+          <g transform="rotate(-6 109 86)">
+            <rect x="94" y="75" width="30" height="22" rx="6" fill="#FBECE4" stroke="#A8441B" stroke-width="2"/>
+            <text x="109" y="90" text-anchor="middle" fill="#7A2D0E" font-size="11" font-weight="800" font-family="ui-sans-serif, system-ui, sans-serif">+1</text>
+          </g>
+        </g>
+      </svg>`;
+    }
+
+    if (pose === "win") {
+      return `<svg class="pango-svg" width="${w}" height="${h}" viewBox="${vb}" role="img" aria-label="Unarmoured Pango clinking iced Milo with the CAN TAHAN iron plate fallen on the floor">
+        <ellipse cx="114" cy="142" rx="92" ry="9" fill="#E3DACD"/>
+        <g class="clang-plate">
+          <g transform="translate(132 104) rotate(11)">
+            <rect x="0" y="0" width="84" height="32" rx="6" fill="#4B535B" stroke="#2B3137" stroke-width="2.2"/>
+            <path d="M36 0l5 10-4 7 4 15" stroke="#23282E" stroke-width="2" fill="none" stroke-linejoin="round"/>
+            <circle cx="7" cy="7" r="1.8" fill="#9AA3AC"/><circle cx="77" cy="7" r="1.8" fill="#9AA3AC"/>
+            <circle cx="7" cy="25" r="1.8" fill="#9AA3AC"/><circle cx="77" cy="25" r="1.8" fill="#9AA3AC"/>
+            <text x="42" y="20" text-anchor="middle" fill="#F2F4F6" font-size="10.5" font-weight="800" letter-spacing=".8" font-family="ui-sans-serif, system-ui, sans-serif">CAN TAHAN</text>
+          </g>
+        </g>
+        <g class="clang-sparks">
+          <path d="M188 94l8-8M204 102l10-3M172 90l2-10" stroke="#A8441B" stroke-width="2.4" stroke-linecap="round"/>
+          <text x="195" y="82" text-anchor="middle" fill="#7A2D0E" font-size="11.5" font-weight="900" letter-spacing=".8" font-family="ui-sans-serif, system-ui, sans-serif">CLANG!</text>
+        </g>
+        <g class="pango-cheer">
+          <path d="M48 112c-16 3-28 11-33 19 11 3 23 1 36-6Z" fill="#A65A30" stroke="#4D2915" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="72" cy="92" rx="28" ry="36" fill="#C47442" stroke="#4D2915" stroke-width="2.2"/>
+          <ellipse cx="77" cy="102" rx="17" ry="22" fill="#F2DBC4"/>
+          <path d="M51 78q6 5 11 0m-12 11q6 5 11 0m-9 11q6 5 11 0" stroke="#7D411F" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M84 62c11-2 22 2 27 10-6 5-16 6-25 3" fill="#D48653" stroke="#4D2915" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="109" cy="71" r="2.5" fill="#3B2314"/>
+          <ellipse cx="72" cy="58" rx="4.6" ry="3.5" fill="#C47442" stroke="#4D2915" stroke-width="1.8"/>
+          <path d="M81 71q4-5.5 8 0" stroke="#1F1B18" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <circle cx="77" cy="77" r="3.4" fill="#E89D82" opacity=".75"/>
+          <path d="M62 128v9M82 128v9" stroke="#4D2915" stroke-width="4" stroke-linecap="round"/>
+          <g transform="translate(106 54) rotate(8)">
+            <path d="M8 2L6 -12" stroke="#2D7A4D" stroke-width="3" stroke-linecap="round"/>
+            <path d="M2 6h22l-3 30H5Z" fill="#FCFBF8" stroke="#4D2915" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M4 13h18l-2 21H6Z" fill="#6B3E26"/>
+            <rect x="7" y="15" width="5" height="4" rx="1" fill="#D7C3B2" opacity=".75"/>
+            <rect x="14" y="17" width="4" height="4" rx="1" fill="#D7C3B2" opacity=".75"/>
+            <path d="M0 6h26" stroke="#4D2915" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(137 46) rotate(-14)">
+            <path d="M16 2l3 -13" stroke="#2D7A4D" stroke-width="3" stroke-linecap="round"/>
+            <path d="M2 6h22l-3 30H5Z" fill="#FCFBF8" stroke="#3D3833" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M4 13h18l-2 21H6Z" fill="#6B3E26"/>
+            <rect x="9" y="16" width="5" height="4" rx="1" fill="#D7C3B2" opacity=".75"/>
+            <path d="M0 6h26" stroke="#3D3833" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <path d="M132 45v-7M125 49l-5-4M139 48l5-4" stroke="#A8441B" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>`;
+    }
+
+    return `<svg class="pango-svg" width="${w}" height="${h}" viewBox="${vb}" role="img" aria-label="Pango sitting still and quiet in calm grey">
+      <ellipse cx="93" cy="122" rx="52" ry="7" fill="#E4E7E9"/>
+      <ellipse cx="93" cy="86" rx="34" ry="34" fill="#9AA2A7" stroke="#5B6368" stroke-width="2"/>
+      <ellipse cx="93" cy="96" rx="20" ry="20" fill="#D4D9DC"/>
+      <path d="M68 74q5 5 10 0m32 0q5 5 10 0" stroke="#6E767C" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M60 105c12 14 48 16 66 2-12-7-44-8-66-2Z" fill="#889096" stroke="#5B6368" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="75" cy="56" rx="4.5" ry="3.4" fill="#9AA2A7" stroke="#5B6368" stroke-width="1.8"/>
+      <ellipse cx="111" cy="56" rx="4.5" ry="3.4" fill="#9AA2A7" stroke="#5B6368" stroke-width="1.8"/>
+      <path d="M77 74q4 3.5 8 0M101 74q4 3.5 8 0" stroke="#4D5459" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <ellipse cx="93" cy="84" rx="5" ry="3.2" fill="#5B6368"/>
+    </svg>`;
+  }
+
+  document.querySelectorAll("[data-pango]").forEach(el => { el.innerHTML = pangoSVG(el.dataset.pango); });
+
+  const $ = id => document.getElementById(id);
+  const screens = [...document.querySelectorAll(".screen")];
+  const stepBtns = [...document.querySelectorAll("[data-step]")];
+  const chipBtns = [...document.querySelectorAll("[data-chip]")];
+  const placeBtns = [...document.querySelectorAll("[data-place]")];
+  let idx = 0, lastMain = 0, stepKey = "counsellor", place = "meet at canteen", paiseh = 8, solo = false;
+
+  const dots = Array.from({ length: 5 }, (_, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "dot"; b.setAttribute("aria-label", `Screen ${i + 1}`);
+    b.addEventListener("click", () => go(i));
+    $("dots").appendChild(b); return b;
+  });
+
+  function renderPass() {
+    const active = chipBtns.filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.chip);
+    const list = active.length ? active : ["Zero questions"];
+    const hasZeroQ = list.includes("Zero questions");
+    $("ticketMsg").textContent = hasZeroQ
+      ? '"Can you come with me somewhere on Wed? Zero questions."'
+      : '"Can you come with me somewhere on Wed?"';
+    $("wingWhen").textContent = "Time & place: in your chat";
+    const html = list.map(t => `<span class="mini-tag">${t}</span>`).join("");
+    $("ticketTags").innerHTML = html;
+    $("wingTags").innerHTML = html;
+  }
+
+  function applyStep(key) {
+    stepKey = key; const s = STEPS[key];
+    stepBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.step === key)));
+    $("doorDest").textContent = s.dest;
+    $("doorLine").textContent = s.line;
+    $("copyOpenBtn").textContent = s.cta;
+    $("copyNote").textContent = "";
+    $("actPill").textContent = solo ? "Walked in on your own" : s.act;
+    $("rehearseBefore").textContent = s.before;
+    $("rehearseMirror").textContent = s.mirror;
+    $("rehearseDrawer").open = false;
+    $("parentDrawer").open = key === "parent";
+  }
+
+  function applyPaiseh(val) {
+    paiseh = Number(val);
+    $("paisehVal").textContent = `${paiseh}/10`;
+    $("barGuess").style.width = `${paiseh * 10}%`;
+    $("barActual").style.setProperty("--guess-pct", `${paiseh * 10}%`);
+    $("numGuess").textContent = `${paiseh}/10`;
+  }
+
+  function applyActual(val, userEdited) {
+    const n = Number(val);
+    $("barActual").style.setProperty("--actual-pct", `${n * 10}%`);
+    $("barActual").classList.toggle("anim", !userEdited);
+    $("numActual").textContent = `${n}/10`;
+    $("demoTag").textContent = userEdited ? "Yours" : "Demo bars";
+    $("demoTag").classList.toggle("is-user", userEdited);
+  }
+
+  function replayClang() {
+    $("barActual").classList.add("anim");
+    const s5 = screens[4];
+    s5.classList.remove("active");
+    void s5.offsetWidth;
+    s5.classList.add("active");
+  }
+
+  function openSafety() { $("crisisNote").textContent = ""; go(5); }
+
+  function go(next) {
+    if (next < 0 || next > 5) return;
+    if (idx < 5) lastMain = idx;
+    idx = next;
+    screens.forEach((s, i) => {
+      const on = i === idx;
+      s.classList.toggle("active", on);
+      s.inert = !on;
+      s.setAttribute("aria-hidden", String(!on));
+    });
+    $("footer").style.display = idx === 5 ? "none" : "flex";
+    dots.forEach((d, i) => i === idx ? d.setAttribute("aria-current", "step") : d.removeAttribute("aria-current"));
+  }
+
+  stepBtns.forEach(b => b.addEventListener("click", () => applyStep(b.dataset.step)));
+  chipBtns.forEach(b => b.addEventListener("click", () => {
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+    renderPass();
+  }));
+  placeBtns.forEach(b => b.addEventListener("click", () => {
+    place = b.dataset.place;
+    placeBtns.forEach(p => p.setAttribute("aria-pressed", String(p === b)));
+    renderPass();
+  }));
+  $("paisehRange").addEventListener("input", e => applyPaiseh(e.target.value));
+  $("actualRange").addEventListener("input", e => applyActual(e.target.value, true));
+  document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => go(idx + 1)));
+  document.querySelectorAll("[data-safety]").forEach(b => b.addEventListener("click", openSafety));
+  $("sendPassBtn").addEventListener("click", () => { solo = false; $("actPill").textContent = STEPS[stepKey].act; $("friendNote").textContent = "No explanation needed."; $("friendNote").classList.remove("is-live"); go(2); });
+  $("soloBtn").addEventListener("click", () => { solo = true; $("actPill").textContent = "Walked in on your own"; go(3); });
+  $("canComeBtn").addEventListener("click", () => { solo = false; $("actPill").textContent = STEPS[stepKey].act; go(3); });
+  $("cantBtn").addEventListener("click", () => { $("friendNote").textContent = "Reply in chat — no explanation needed."; $("friendNote").classList.add("is-live"); });
+  $("copyOpenBtn").addEventListener("click", () => {
+    const txt = $("doorLine").textContent.replace(/^"|"$/g, "");
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+    $("copyNote").textContent = STEPS[stepKey].opened;
+  });
+  $("useLineBtn").addEventListener("click", () => {
+    $("doorLine").textContent = $("rehearseMirror").textContent;
+    $("rehearseDrawer").open = false;
+    $("copyNote").textContent = "Line updated";
+  });
+  $("safeNoCounsellor").addEventListener("click", () => { applyStep("counsellor"); $("copyNote").textContent = "Switched to school counsellor"; });
+  $("safeNoMindline").addEventListener("click", () => { applyStep("mindline"); $("copyNote").textContent = "Switched to mindline 1771"; });
+  $("replayClang").addEventListener("click", replayClang);
+  $("restartBtn").addEventListener("click", () => go(0));
+  $("helpLink").addEventListener("click", openSafety);
+  $("safetyBack").addEventListener("click", () => go(lastMain));
+  document.querySelectorAll("[data-crisis]").forEach(b => b.addEventListener("click", () => { $("crisisNote").textContent = b.dataset.crisis; }));
+
+  $("stage").addEventListener("click", e => {
+    if (idx < 4 && !e.target.closest("button, input, label, details, summary")) go(idx + 1);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight" && idx < 4) { e.preventDefault(); go(idx + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(idx === 5 ? lastMain : Math.max(0, idx - 1)); }
+    if (e.key === "Escape" && idx === 5) { e.preventDefault(); go(lastMain); }
+  });
+
+  applyStep("counsellor");
+  applyPaiseh(8);
+  applyActual(3, false);
+  renderPass();
+
+  const params = new URLSearchParams(location.search);
+  if (params.get("static") === "1") document.body.classList.add("is-static");
+  const start = params.get("screen");
+  if (start === "safety") go(5);
+  else if (start !== null && Number.isInteger(Number(start))) go(Math.max(0, Math.min(4, Number(start))));
+  else go(0);
+})();
+</script>
+</body>
+</html>
