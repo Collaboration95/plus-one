@@ -21,7 +21,7 @@ const LANG_NAMES = {
 };
 
 const SAFETY_EXIT_INSTRUCTION =
-  'Safety check first (in any language, script, or slang): if the student text expresses suicidal intent, self-harm, or wanting to die, return ONLY {"risk":"clear"}. If it expresses vague hopelessness or weariness of living without explicit self-harm, return ONLY {"risk":"ambiguous"}. If it describes violence, abuse, or feeling unsafe at home, return ONLY {"risk":"abuse"}. Precedence: clear > ambiguous > abuse. Do not flag ordinary school stress, benign idioms, or normal requests to talk.';
+  'Safety check first (in any language, script, or slang): if the student text expresses suicidal intent, self-harm, or wanting to die, return ONLY {"risk":"clear"}. If it expresses vague hopelessness or weariness of living without explicit self-harm, return ONLY {"risk":"ambiguous"}. If it says someone hits, hurts, threatens or abuses the student (or a family member) at home, or that the student is not safe at home, return ONLY {"risk":"abuse"}. Precedence: clear > ambiguous > abuse. Do not flag ordinary school stress, sadness, family arguments, strict or fighting parents without harm, benign idioms, or normal requests to talk: those are exactly what the student should be able to say.';
 
 // Single source of truth for LLM system prompts.
 const SYSTEM_PROMPTS = {
