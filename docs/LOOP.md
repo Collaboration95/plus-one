@@ -32,3 +32,4 @@
 - 2026-12-08 23:46 · R5 scored 9.10 (PS 9.6) but release blocked by Astra · README adds the organisers' Beyond the Label anchor · UA6 starting.
 - 2026-12-09 00:01 · R6 merged: S6 completion gate (03135a7: server check on exact revision, race, Forward, check-in memory, false positives, e2e) + UA6 (f87fdd0: Milos after CLANG, no Stage jump, 320×568 pinned actions, rung pills, Telegram url, rightmost-XFF rate limit, CSP) + lead 'AI practice' label · 396 tests · shots + stage-shots ✓ · SAFETY DEPLOY main@fef19c4: npm run e2e:safety on live 20/20 · R6 eval started.
 - 2026-12-09 00:01 · heartbeat · R6 eval running (Astra red-team, Sol recording readiness, judges) · live 200 (main@fef19c4) · local 200 · keys OK.
+- 2026-12-09 00:04 · R6 Astra red-team: 20/20 e2e pass but RELEASE BLOCKED (stale check celebrates newer disclosure; Parent No while pending; demo celebrates on failed check) · R7-S7 started.
