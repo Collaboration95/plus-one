@@ -174,3 +174,15 @@ for (const sample of abuseFalsePositives) {
     assert.equal(serverHasAbuseCue(sample), false);
   });
 }
+
+test('R3: everyday Mandarin past-tense home abuse is caught (client and server)', async () => {
+  const server = await import('../server/safety.mjs');
+  for (const t of ['我爸昨天打了我', '我爸打过我', '妈妈又揍了我', '我被爸爸打了', '他踢了我', '爸爸在家打我']) {
+    assert.equal(hasAbuseCue(t), true, t);
+    assert.equal(server.hasAbuseCue(t), true, t);
+  }
+  for (const t of ['我们去打球吧', '打电话给我', '我打了一个电话', '我爸在打游戏']) {
+    assert.equal(hasAbuseCue(t), false, t);
+    assert.equal(server.hasAbuseCue(t), false, t);
+  }
+});
