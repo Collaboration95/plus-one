@@ -28,6 +28,27 @@
   white-space: nowrap;
 }
 
+/* Friend accept reply & two-line guidance: >=24px rendered at 1920x1080 */
+.is-stage .friend-reply-text {
+  font-size: 17px;
+  line-height: 1.28;
+}
+
+.is-stage .friend-guidance {
+  margin-top: 10px;
+  gap: 3px;
+}
+
+.is-stage .friend-guidance-line {
+  font-size: 17px;
+  line-height: 1.28;
+}
+
+.is-stage .friend-pango-wrap {
+  height: 140px;
+  margin-top: 4px;
+}
+
 /* 2. Opening shot ("Your +1 Pass"): keep 48px "Open WhatsApp" fully visible >=12px above footer */
 .is-stage .phone-topbar {
   padding-top: 0;
@@ -92,14 +113,14 @@
   margin: -54px 0 -22px;
 }
 
-/* 4. Clang beat in Stage: 200px illustration + reserved result space so heading and actions fit cleanly */
+/* 4. Clang beat in Stage: 184px illustration + >=24px reflection text & digits at 1920x1080 */
 .is-stage .clang-screen {
-  padding: 2px 20px 8px;
-  gap: 4px;
+  padding: 2px 18px 6px;
+  gap: 3px;
 }
 
 .is-stage .clang-screen .screen-head {
-  gap: 2px;
+  gap: 1px;
 }
 
 .is-stage .clang-screen .screen-title {
@@ -107,7 +128,7 @@
 }
 
 .is-stage .clang-screen .screen-center {
-  gap: 4px;
+  gap: 3px;
 }
 
 .is-stage .clang-screen .clang-stage {
@@ -115,17 +136,17 @@
 }
 
 .is-stage .clang-screen .clang-stage .pango-svg {
-  width: 200px;
+  width: 184px;
   height: auto;
 }
 
 .is-stage .clang-screen .reflection-card {
-  padding: 8px 14px;
+  padding: 7px 12px;
   gap: 4px;
 }
 
 .is-stage .clang-screen .reflection-guess {
-  font-size: 13px;
+  font-size: 16.5px;
   line-height: 1.15;
 }
 
@@ -134,8 +155,8 @@
 }
 
 .is-stage .clang-screen .reflection-question {
-  font-size: 13.5px;
-  line-height: 1.18;
+  font-size: 17px;
+  line-height: 1.16;
 }
 
 .is-stage .clang-screen .skip-btn {
@@ -148,18 +169,23 @@
 }
 
 .is-stage .clang-screen .rating-btn {
-  min-height: 38px;
-  height: 38px;
-  font-size: 15px;
+  min-height: 36px;
+  height: 36px;
+  font-size: 17px;
+}
+
+.is-stage .clang-screen .fictional-plain {
+  font-size: 16px;
+  line-height: 1.18;
 }
 
 .is-stage .clang-screen .result-slot {
-  min-height: 62px;
+  min-height: 58px;
   scroll-margin-bottom: 8px;
 }
 
 .is-stage .clang-screen .result-reveal {
-  padding-top: 5px;
+  padding-top: 4px;
   gap: 1px;
 }
 
@@ -169,7 +195,7 @@
 }
 
 .is-stage .clang-screen .clang-actions .btn {
-  min-height: 42px;
-  padding: 7px 10px;
-  font-size: 14.5px;
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 16px;
 }

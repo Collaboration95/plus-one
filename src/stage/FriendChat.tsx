@@ -40,6 +40,15 @@ interface FriendChatProps {
   onOpenCard: () => void;
 }
 
+const CHAT_TRIM_MS = 380;
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function FriendChat({
   incomingPass,
   passMessage,
@@ -130,13 +139,49 @@ export function FriendChat({
   const showWaitMoment = showReply && waitingOutside && replyChoice !== false;
   const showClangMoment = showReply && (walkedInProp ?? clangLanded) && replyChoice !== false;
 
-  // Trim older chat in the doorway and clang beats so nothing is clipped at the top edge:
-  // - Doorway beat: green acceptance + 4B door illustration + "I'll wait here."
-  // - Clang beat (after impact + 700ms): "I'll wait here." + thank-you + Two iced Milos
-  const showDateAndInvite = !showWaitMoment && !showClangMoment;
-  const showAcceptance = showReply && !showClangMoment;
-  const showWaitScene = showWaitMoment && !showClangMoment;
+  const shouldCollapseInvite = showWaitMoment || showClangMoment;
+  const shouldCollapseDoorway = showClangMoment;
+
+  const [inviteTrimmed, setInviteTrimmed] = useState<boolean>(() => shouldCollapseInvite);
+  const [doorwayTrimmed, setDoorwayTrimmed] = useState<boolean>(() => shouldCollapseDoorway);
+
+  useEffect(() => {
+    if (!shouldCollapseInvite) {
+      setInviteTrimmed(false);
+      return;
+    }
+    if (inviteTrimmed) return;
+    if (prefersReducedMotion()) {
+      setInviteTrimmed(true);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setInviteTrimmed(true);
+    }, CHAT_TRIM_MS);
+    return () => window.clearTimeout(timer);
+  }, [shouldCollapseInvite, inviteTrimmed]);
+
+  useEffect(() => {
+    if (!shouldCollapseDoorway) {
+      setDoorwayTrimmed(false);
+      return;
+    }
+    if (doorwayTrimmed) return;
+    if (prefersReducedMotion()) {
+      setDoorwayTrimmed(true);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setDoorwayTrimmed(true);
+    }, CHAT_TRIM_MS);
+    return () => window.clearTimeout(timer);
+  }, [shouldCollapseDoorway, doorwayTrimmed]);
+
+  const renderInviteSlot = !inviteTrimmed;
+  const renderDoorwaySlot = showReply && !doorwayTrimmed;
   const showWaitBubble = showWaitMoment || showClangMoment;
+  const isTransitioning =
+    (shouldCollapseInvite && !inviteTrimmed) || (shouldCollapseDoorway && !doorwayTrimmed);
 
   useEffect(() => {
     const el = threadRef.current;
@@ -146,7 +191,7 @@ export function FriendChat({
     } else {
       el.scrollTop = el.scrollHeight;
     }
-  }, [incomingPass, replyChoice, showWaitMoment, showClangMoment]);
+  }, [incomingPass, replyChoice, showWaitMoment, showClangMoment, inviteTrimmed, doorwayTrimmed]);
 
   return (
     <div className="friend-chat" data-testid="friend-chat">
@@ -157,94 +202,116 @@ export function FriendChat({
         <span className="friend-chat-name">Mei</span>
       </header>
 
-      <div className="friend-chat-thread" ref={threadRef} aria-live="polite">
-        {showDateAndInvite && <span className="friend-chat-date">Today</span>}
-
-        {showDateAndInvite && incomingPass && (
+      <div
+        className={`friend-chat-thread${isTransitioning ? ' is-transitioning' : ''}`}
+        ref={threadRef}
+        aria-live="polite"
+      >
+        {renderInviteSlot && (
           <div
-            className="friend-chat-bubble is-incoming"
-            data-testid="friend-incoming-pass"
+            className={`friend-chat-trim-slot${shouldCollapseInvite ? ' is-collapsing' : ''}`}
           >
-            <p className="friend-chat-text">{passMessage}</p>
-            <button
-              type="button"
-              className="friend-chat-tile"
-              data-testid="open-pass-tile"
-              onClick={onOpenCard}
-            >
-              <span className="link-preview-mark" aria-hidden="true">
-                +1
-              </span>
-              <span className="friend-chat-tile-copy">
-                <span className="link-preview-title">+1 Pass</span>
-                <span className="link-preview-sub">An invitation for you</span>
-              </span>
-              <svg
-                className="friend-chat-tile-arrow"
-                width="18"
-                height="18"
-                viewBox="0 0 20 20"
-                aria-hidden="true"
+            <div className="friend-chat-trim-inner">
+              <span className="friend-chat-date">Today</span>
+
+              {incomingPass && (
+                <div
+                  className="friend-chat-bubble is-incoming"
+                  data-testid="friend-incoming-pass"
+                >
+                  <p className="friend-chat-text">{passMessage}</p>
+                  <button
+                    type="button"
+                    className="friend-chat-tile"
+                    data-testid="open-pass-tile"
+                    onClick={onOpenCard}
+                  >
+                    <span className="link-preview-mark" aria-hidden="true">
+                      +1
+                    </span>
+                    <span className="friend-chat-tile-copy">
+                      <span className="link-preview-title">+1 Pass</span>
+                      <span className="link-preview-sub">An invitation for you</span>
+                    </span>
+                    <svg
+                      className="friend-chat-tile-arrow"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 20 20"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M7.5 4.5L13 10l-5.5 5.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {renderDoorwaySlot && (
+          <div
+            className={`friend-chat-trim-slot${shouldCollapseDoorway ? ' is-collapsing' : ''}`}
+          >
+            <div className="friend-chat-trim-inner">
+              <div
+                className={`friend-chat-bubble is-outgoing${replyChoice ? ' is-yes' : ''}`}
+                data-testid="friend-outgoing-reply"
               >
-                <path
-                  d="M7.5 4.5L13 10l-5.5 5.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          </div>
-        )}
+                <p className="friend-chat-text">
+                  {replyChoice ? CHAT_REPLIES.yes : CHAT_REPLIES.no}
+                </p>
+              </div>
 
-        {showAcceptance && (
-          <div
-            className={`friend-chat-bubble is-outgoing${replyChoice ? ' is-yes' : ''}`}
-            data-testid="friend-outgoing-reply"
-          >
-            <p className="friend-chat-text">
-              {replyChoice ? CHAT_REPLIES.yes : CHAT_REPLIES.no}
-            </p>
-          </div>
-        )}
-
-        {showWaitScene && (
-          <div
-            className="friend-wait-card friend-chat-pop"
-            data-testid="friend-wait-scene"
-          >
-            <FriendWaitScene />
-          </div>
-        )}
-
-        {showWaitBubble && (
-          <div
-            className="friend-chat-bubble is-outgoing is-yes friend-chat-pop"
-            data-testid="friend-wait-bubble"
-          >
-            <p className="friend-chat-text">I&apos;ll wait here.</p>
-          </div>
-        )}
-
-        {showClangMoment && (
-          <>
-            <div
-              className="friend-chat-bubble is-incoming friend-chat-pop"
-              data-testid="friend-done-bubble"
-            >
-              <p className="friend-chat-text">Done. Thanks for coming.</p>
+              {showWaitMoment && (
+                <div
+                  className="friend-wait-card friend-chat-pop"
+                  data-testid="friend-wait-scene"
+                >
+                  <FriendWaitScene />
+                </div>
+              )}
             </div>
+          </div>
+        )}
 
-            <div
-              className="friend-milo-card friend-chat-pop"
-              data-testid="friend-milo-moment"
-            >
-              <MiloMoment />
-              <span className="friend-milo-label">Two iced Milos</span>
-            </div>
-          </>
+        {(showWaitBubble || showClangMoment) && (
+          <div className="friend-chat-tail">
+            {showWaitBubble && (
+              <div
+                className="friend-chat-bubble is-outgoing is-yes friend-chat-pop"
+                data-testid="friend-wait-bubble"
+              >
+                <p className="friend-chat-text">I&apos;ll wait here.</p>
+              </div>
+            )}
+
+            {showClangMoment && (
+              <>
+                <div
+                  className="friend-chat-bubble is-incoming friend-chat-pop"
+                  data-testid="friend-done-bubble"
+                >
+                  <p className="friend-chat-text">Done. Thanks for coming.</p>
+                </div>
+
+                <div
+                  className="friend-milo-card friend-chat-pop"
+                  data-testid="friend-milo-moment"
+                >
+                  <MiloMoment />
+                  <span className="friend-milo-label">Two iced Milos</span>
+                </div>
+              </>
+            )}
+          </div>
         )}
       </div>
 

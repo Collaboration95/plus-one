@@ -2,7 +2,7 @@
 
 Demo videos, posters, and the deck PDF land here before submission (Wed 9 Dec, 12:00 SGT).
 
-All recordings are 1920×1080, full-screen with **no zoom or crop**, simple fades only, a visible `"Dramatised demo"` label on demo footage, and no audio except the synthesized clang (plus an optional voiceover mixed later).
+All recordings are 1920×1080, full-screen with **no zoom or crop**, simple fades only, a visible `"Dramatised demo"` label (≥24 px) on demo footage, and no audio except the synthesized clang (plus an optional voiceover mixed later). Target composed runtimes: 35–40 s for `plus-one-demo.mp4` (30–60 s window) and 55–65 s for `plus-one-walkthrough.mp4` (45–90 s window).
 
 ## Prerequisites
 

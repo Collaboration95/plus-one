@@ -18,12 +18,15 @@ import { generateClangWav } from './make-clang.mjs';
 const OUT_WEBM = path.join(RAW_DIR, 'stage.webm');
 const OUT_JSON = path.join(RAW_DIR, 'stage.json');
 
-async function isClangWordVisibleInRequester(page) {
+async function isClangImpactInRequester(page) {
   try {
     return await page.evaluate(() => {
       const iframe = document.querySelector('iframe[title="Requester phone"]');
       const doc = iframe?.contentDocument;
       if (!doc || doc.readyState !== 'complete') return false;
+      if (doc.querySelector('[data-testid="clang-stage"][data-clang-phase="landed"]')) {
+        return true;
+      }
       const word = doc.querySelector('[data-testid="clang-word"]');
       if (!word) return false;
       const rect = word.getBoundingClientRect();
@@ -78,12 +81,12 @@ async function main() {
     await settleFonts(page);
     const openingReadyMs = performance.now();
 
-    // Poll requester iframe for [data-testid="clang-word"] visible while waiting for beat 6 done
+    // Poll requester iframe for CLANG impact while waiting for beat 6 done
     let clangMs = null;
     let polling = true;
     const pollPromise = (async () => {
       while (polling && clangMs === null) {
-        if (await isClangWordVisibleInRequester(page)) {
+        if (await isClangImpactInRequester(page)) {
           clangMs = performance.now();
           break;
         }
@@ -93,11 +96,11 @@ async function main() {
 
     await page
       .locator('[data-stage-root][data-beat-done="6"]')
-      .waitFor({ state: 'attached', timeout: 40000 });
+      .waitFor({ state: 'attached', timeout: 60000 });
     const beat6DoneMs = performance.now();
 
-    // Hold 2.4 s after beat 6 done (Stage finishes at ~20s, ensuring a clean >=2 s final hold)
-    await page.waitForTimeout(2400);
+    // Hold 4.7 s after beat 6 done (Stage finishes at ~34.5 s; composed demo ~37.5 s)
+    await page.waitForTimeout(4700);
     polling = false;
     await pollPromise;
 
