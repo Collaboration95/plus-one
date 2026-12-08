@@ -12,11 +12,34 @@ A student might be ready to tell a tutor they're struggling, or to open a counse
 
 ## How it works
 
-1. **Pick a step.** Choose a rung on the help-seeking ladder—asking a friend for a proper talk, telling a tutor or form teacher, school counsellor, mindline 1771, CHAT or telling a parent—and rate how awkward asking feels (1–10).
-2. **Build the +1 Pass.** Tap boundary chips (`Zero questions`, `Don't read my screen`, `Kopi after`, `Just walk me to the door`), preview the plain text and optional neutral card link, and send it yourself via WhatsApp or Telegram, or continue on your own.
-3. **Open the Wingman card.** Your friend sees three concrete moves, the reminder "You're a friend, not their counsellor", and two equal choices—**I can come** or **I can't today**—replying through the existing chat with no explanation needed.
-4. **Reach the door.** Walk in together or solo with your first line, booking link or WhatsApp shortcut, plus optional drawers for a two-turn rehearsal or a Mandarin, Malay or Tamil parent line after an "Is it safe to tell them?" check.
-5. **Drop the plate.** Tap **I spoke to my teacher** (or your step) and Pango's iron "CAN TAHAN" plate clangs off, then optionally record how awkward asking really felt (lower, same, higher or skip).
+1. **Choose your first step.** Pick a rung on the ladder—Talk to a friend, Tell my form teacher, School counsellor, mindline 1771, CHAT (youth check-in) or Tell a parent—rate how awkward asking will feel (1–10), and tap **Make a +1 Pass** (or **Continue on my own**).
+2. **Make a +1 Pass.** Tap boundary chips (`Zero questions`, `Don't read my screen`, `Kopi after`, `Just walk me to the door`), preview the message and optional neutral card link, send it yourself via **Open WhatsApp** or **Open Telegram**, and confirm **I sent it**.
+3. **Friend's card.** Your friend sees three concrete moves, "You're a friend, not their counsellor", and two equal choices—**I can come** or **I can't today**—replying in the existing chat with no explanation needed.
+4. **The door.** Walk up together or on your own—for example, `"Cher, got a minute?"` while your friend waits outside—with optional drawers to practise a first line (two turns) or, after an "Is it safe to tell them?" check, draft a Mandarin, Malay or Tamil line for a parent.
+5. **Drop the plate.** Tap **I spoke to my teacher** (or your step's button) and Pango's iron "CAN TAHAN" plate clangs off, then optionally answer **How awkward did asking feel?** (1–10 or skip).
+
+## Why it matters
+
+- **Informal support (stated willingness).** In [NPHS 2025 (tables 8.4–8.5)](https://isomer-user-content.by.gov.sg/3/6d240639-e156-403e-bb26-1bdddfe0af6f/NPHS%202025%20Survey%20Report_Final.pdf#page=57), 86.9% of Singapore residents aged 18–29 said they would seek informal support (friends, family and others) if unable to cope with stress; among residents aged 18–74, willingness to seek help from healthcare professionals was 53.6%, down from 64.0% in 2024. Both figures measure stated willingness.
+- **Professional support.** [MOH reported in 2026](https://www.moh.gov.sg/newsroom/public-consultation-on-proposed-guidelines-to-support-young-persons--access-to-mental-health-services/) that 70% of young persons with mental health symptoms did not seek professional support, citing the 2024 National Youth Mental Health Study.
+- **Anticipated peer stigma.** In a 2016 survey of 940 Singapore students aged 14–18, 35.1% anticipated that most friends would see them as weak if they thought they had a mental illness ([Pang et al., 2017](https://doi.org/10.1136/bmjopen-2017-016432)).
+- **Barriers and encouragement.** A review of 22 studies identified stigma, difficulty recognising symptoms, and self-reliance among youth help-seeking barriers, with encouragement as a facilitator ([Gulliver et al., 2010](https://doi.org/10.1186/1471-244X-10-113)); [NCSS](https://www.ncss.gov.sg/programmes/user-centric-services/insights-to-impact/) reports that social-circle encouragement can influence young adults' help-seeking.
+
+## How it differs
+
+| Existing support | What it already does | What Plus-One adds |
+| --- | --- | --- |
+| [NYP counselling FAQ (Q3)](https://mynypportal.nyp.edu.sg/en/se-counselling-prelogin/scg-appointment-booking.html) | Suggests offering to accompany a friend to a first counselling session if having someone familiar would help. | The person seeking help initiates the ask, sets boundaries (such as "Zero questions"), and keeps the destination and reason out of the pass. |
+| [MindSG: Caring for my friend](https://www.healthhub.sg/programmes/mindsg/caring-for-others/my-friend) | In its addiction guidance, suggests offering to accompany a friend to their first consult. | Covers everyday steps (form teacher, parent, friend) as well as first visits, with a neutral card giving the friend three moves and an equal decline choice. |
+| [NUS Peer Student Supporters](https://osa.nus.edu.sg/wellness/wellness-initiatives/dyoc-peer-supporting-peer/) | Trained peers listen to fellow students and help them find campus resources. | Lets a student invite one friend they already trust, with no training needed and the explicit boundary "You're a friend, not their counsellor." |
+| [mindline 1771](https://www.moh.gov.sg/newsroom/national-mindline-1771-to-provide--round-the-clock-support-for-mental-health/) and [CHAT](https://www.nhghealth.com.sg/imh/chat/get-help) | 24/7 first-stop support (call 1771, WhatsApp, webchat) and appointment-based youth assessments (ages 16–30). | Not a clinical or hotline service; Plus-One links directly to them on the requester's phone while helping them ask a friend for company. |
+
+## Pilot and cost
+
+- **Proposed two-arm feasibility pilot (adults 18+).** Week 1 seeks copy and safety co-review with counsellors and a target of 5–8 young people with lived experience; weeks 2–4 compare the +1 Pass against an ordinary private invitation with the same accompaniment advice and booking link on the requester's own screen (both groups can continue solo).
+- **Separate day-7 outcomes.** Ask all enrolled requesters separately about formal contact, visit attendance, company and having the conversation they wanted (reporting solo contacts and missing follow-ups), and ask both roles privately about unwanted pressure, unwanted disclosure and respected boundaries.
+- **Proposed outreach (unconfirmed).** Invite [CCSS's CareCounselling & Training and CareYouth teams](https://www.ccsscares.sg/about-us/), one polytechnic or ITE wellness office to consider a booking-page entry point, and [PAYM Sengkang East Youth Network](https://www.onepa.gov.sg/events/sengkang-east-youth-network-tides-ties-2027-14112922) to try printable pocket cards.
+- **Cost placeholders (to verify).** The core pass and friend card use no model calls; budget up to S$400/year for core static hosting and domain costs in a 10,000-session scenario and S$0.15 per printed pocket card (hosting and printer quotes to verify), with optional model use and pilot staff time budgeted separately.
 
 ## Safety and privacy
 
