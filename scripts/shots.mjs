@@ -445,7 +445,7 @@ async function main() {
     const pillChecks = [
       { rung: 'rung-friend', expected: 'You reached out.', parentYes: false },
       { rung: 'rung-parent', expected: 'Your friend had your back.', parentYes: true },
-      { rung: 'rung-counsellor', expected: 'Your friend walked you to the door.', parentYes: false },
+      { rung: 'rung-counsellor', expected: 'Your friend had your back.', parentYes: false },
       { rung: 'rung-mindline', expected: 'You messaged mindline', parentYes: false },
     ];
     await page.goto(`${BASE_URL}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });

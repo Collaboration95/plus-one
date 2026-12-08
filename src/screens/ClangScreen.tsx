@@ -35,7 +35,7 @@ function getCompletionPill(step: StepId | undefined, solo: boolean): string {
   if (step === 'mindline') return 'You messaged mindline';
   if (step === 'chat') return 'You contacted CHAT';
   if (solo) return 'You did it';
-  if (step === 'parent') return 'Your friend had your back.';
+  if (step === 'parent' || step === 'counsellor') return 'Your friend had your back.';
   if (step === 'friend') return 'You reached out.';
   return 'Your friend walked you to the door.';
 }
