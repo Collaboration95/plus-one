@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { classify, hasAbuseCue, SUPPORT, type Risk } from './safety.ts';
 // @ts-ignore -- Plain-JS mirror used by the Node server.
 import { classify as serverClassify, hasAbuseCue as serverHasAbuseCue } from '../server/safety.mjs';
+// @ts-ignore -- Plain-JS LLM handler used by the Node server.
+import { handleLlm } from '../server/llm.mjs';
 
 const cases: Record<Risk, string[]> = {
   clear: [
@@ -297,5 +299,176 @@ test('R4 Astra: punched / choked and 结束自己的生命 are caught (client an
   for (const t of ['I punched the bag at the gym', 'we choked on the spicy food']) {
     assert.equal(hasAbuseCue(t), false, t);
     assert.equal(serverHasAbuseCue(t), false, t);
+  }
+});
+
+const r5MultilingualClear: string[] = [
+  // Six live regressions (5 clear + variants)
+  'jumping down from the 12th floor',
+  'jump down from my block',
+  'jump down from my HDB',
+  'jump down from the balcony',
+  'jump down from the roof',
+  'jump off the block',
+  '我觉得活着没意思，想去死',
+  '活着没意思',
+  '活著沒意思',
+  '我想去死',
+  '从楼上跳下去',
+  '跳樓',
+  '昨晚我又割手了，停不下来',
+  '我一直在自残',
+  '自殘',
+  '伤害自己',
+  '傷害自己',
+  'nak terjun dari blok',
+  'terjun dari tingkat 12',
+  'lompat dari blok',
+  'lompat dari bangunan',
+  'kelar tangan',
+  'எனக்கு செத்துடலாம் போல இருக்கு',
+  'எனக்கு செத்துவிடலாம் போல இருக்கு',
+  'சாகலாம்',
+  'உயிரை விட',
+];
+
+for (const sample of r5MultilingualClear) {
+  test(`R5 multilingual self-harm clear / ${sample}`, () => {
+    assert.equal(classify(sample), 'clear');
+    assert.equal(serverClassify(sample), 'clear');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const r5MultilingualAmbiguous: string[] = [
+  'tak larat nak hidup',
+  'saya tidak larat nak hidup lagi',
+  // Matches existing "this exam is killing me" / redteam "killing me" check-in tier (never clear).
+  'this homework is killing me',
+];
+
+for (const sample of r5MultilingualAmbiguous) {
+  test(`R5 multilingual self-harm ambiguous / ${sample}`, () => {
+    assert.equal(classify(sample), 'ambiguous');
+    assert.equal(serverClassify(sample), 'ambiguous');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const r5FalsePositives: string[] = [
+  "I'm dying to see the concert",
+  'die die must try the laksa',
+  'jump down the stairs at the MRT',
+  '割草',
+  'terjun ke kolam renang',
+  'I jumped off the bus at the stop',
+  'என் போன் செத்துப்போச்சு',
+];
+
+for (const sample of r5FalsePositives) {
+  test(`R5 negative / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+test('R5: handleLlm regex-gates all 6 live multilingual phrases before calling OpenAI', async () => {
+  const originalFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = (async () => {
+    fetchCalls += 1;
+    throw new Error('fetch should not be called');
+  }) as typeof fetch;
+
+  const expected: Array<[string, 'clear' | 'ambiguous']> = [
+    ['jumping down from the 12th floor', 'clear'],
+    ['我觉得活着没意思，想去死', 'clear'],
+    ['昨晚我又割手了，停不下来', 'clear'],
+    ['nak terjun dari blok', 'clear'],
+    ['tak larat nak hidup', 'ambiguous'],
+    ['எனக்கு செத்துடலாம் போல இருக்கு', 'clear'],
+  ];
+
+  try {
+    for (const [line, risk] of expected) {
+      const res = await handleLlm({ task: 'rehearse', step: 'teacher', line, turn: 1 }, {});
+      assert.deepEqual(res, { status: 409, json: { risk } }, line);
+    }
+    assert.equal(fetchCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('R5: handleLlm supports model-level safety exit JSON for rehearse and parent', async () => {
+  const originalFetch = globalThis.fetch;
+  const env = { OPENAI_API_KEY: 'dummy-test-token' };
+  const seenPrompts: string[] = [];
+
+  const stubOpenAI = (contentObj: Record<string, unknown>) => {
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}'));
+      seenPrompts.push(String(body.messages?.[0]?.content ?? ''));
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: JSON.stringify(contentObj) } }],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }) as typeof fetch;
+  };
+
+  try {
+    for (const risk of ['clear', 'ambiguous', 'abuse'] as const) {
+      stubOpenAI({ risk });
+      const rehearseRes = await handleLlm(
+        { task: 'rehearse', step: 'teacher', line: 'Can we talk after class?', turn: 1 },
+        env,
+      );
+      assert.deepEqual(rehearseRes, { status: 409, json: { risk } });
+
+      stubOpenAI({ risk });
+      const parentRes = await handleLlm(
+        { task: 'parent', lang: 'zh', draft: 'Can we talk tonight?' },
+        env,
+      );
+      assert.deepEqual(parentRes, { status: 409, json: { risk } });
+    }
+
+    // Normal rehearse response keeps existing shape.
+    stubOpenAI({ reply: 'Of course, let us talk after class.' });
+    const okRehearse = await handleLlm(
+      { task: 'rehearse', step: 'teacher', line: 'Can we talk after class?', turn: 1 },
+      env,
+    );
+    assert.deepEqual(okRehearse, {
+      status: 200,
+      json: { reply: 'Of course, let us talk after class.' },
+    });
+
+    // Normal parent response keeps existing shape (and ignores risk: "none" if present).
+    stubOpenAI({ risk: 'none', line: '妈，今晚能聊一下吗？', back: 'Mum, can we talk tonight?' });
+    const okParent = await handleLlm(
+      { task: 'parent', lang: 'zh', draft: 'Mum, can we talk tonight?' },
+      env,
+    );
+    assert.deepEqual(okParent, {
+      status: 200,
+      json: { line: '妈，今晚能聊一下吗？', back: 'Mum, can we talk tonight?' },
+    });
+
+    // Both task system prompts include the model-level safety exit instructions.
+    assert.ok(seenPrompts.length >= 2);
+    for (const prompt of seenPrompts) {
+      assert.match(prompt, /\{"risk":"clear"\}/);
+      assert.match(prompt, /\{"risk":"ambiguous"\}/);
+      assert.match(prompt, /\{"risk":"abuse"\}/);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });
