@@ -987,6 +987,13 @@ summary:focus-visible,
   color: var(--ink);
 }
 
+.drawer-note {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
 .drawer-content {
   margin-top: 6px;
   padding: 10px 0 8px;

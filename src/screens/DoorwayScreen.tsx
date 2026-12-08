@@ -1066,6 +1066,7 @@ export function DoorwayScreen({
 
                 {drawerOpen && (
                   <div className="drawer-content">
+                    <p className="drawer-note">AI practice · not a real person</p>
                     {turns.length > 0 && (
                       <div className="chat-log" aria-live="polite">
                         {turns.map((t, i) => (
