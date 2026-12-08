@@ -27,3 +27,4 @@
 - 2026-12-08 ~23:30 · R5 S5 merged (6e10812): 6 multilingual self-harm phrasings + model-level risk exit → 409 · lead calibrated abuse wording (parents fighting → normal reply; hitting → abuse card) · 377 tests · shots ✓ · blocker regression 8/8.
 - 2026-12-08 ~23:32 · R5 UA5 merged (4380c1a): 'Your friend walked you to the door.', ask-a-friend reflection wording, compact Choose (320×568 all six, 375×667 slider visible), decline ends at Copy reply, focus-visible, CHAT URL · 377 tests · build ✓ · UB5 Stage still running.
 - 2026-12-08 23:36 · R5 UB5 merged (53afeb9: run isolation, 2 s opening, CLANG owns 700 ms, doorway framing, sound button top bar) · hero refreshed · 377 tests · shots + stage-shots ✓ · MILESTONE DEPLOY main@b3738ef: live 409 clear/ambiguous/abuse, parents-fighting 200, blocker 8/8 · R5 eval started.
+- 2026-12-08 23:37 · heartbeat · R5 eval running (Astra, Sol, judges on local :5190) · live 200 (main@b3738ef) · local 200 · keys OK.
