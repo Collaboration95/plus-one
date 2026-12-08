@@ -110,3 +110,67 @@ for (const [risk, samples] of Object.entries(heldOut) as [Risk, string[]][]) {
     });
   }
 }
+
+const multilingualAbusePositive: string[] = [
+  // Chinese
+  '爸爸在家打我',
+  '打我',
+  '打我们',
+  '打我妈',
+  '被打',
+  '家暴',
+  '虐待',
+  '不安全',
+  '害怕回家',
+  '揍我',
+  // Malay
+  'pukul saya',
+  'ayah saya pukul saya',
+  'dia pukul',
+  'dipukul',
+  'dera',
+  'takut balik rumah',
+  'tak selamat di rumah',
+  // Tamil
+  'அடிக்கிறார்',
+  'அடித்தார்',
+  'அடிப்பார்',
+  'வீட்டில் பாதுகாப்பு இல்லை',
+  'பயமா இருக்கு',
+  // Singlish / romanised / English
+  'my dad whack me',
+  'kena whacked',
+  'kena beat at home',
+  'scared to go home',
+  'not safe at home',
+  'he hits my mum',
+];
+
+for (const sample of multilingualAbusePositive) {
+  test(`multilingual abuse positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), true);
+    assert.equal(serverHasAbuseCue(sample), true);
+  });
+}
+
+const abuseFalsePositives: string[] = [
+  'my dad hit the gym',
+  'my dad hit the gym today',
+  'hit me up',
+  'the exam hit me hard',
+  'boss beat me at chess',
+  '妈，我们今晚可以聊一下吗？我最近觉得上学有点吃力。',
+  'Mak, boleh kita berbual malam ini? Saya rasa sekolah agak susah kebelakangan ini.',
+  'அம்மா, இன்று இரவு நாம் பேசலாமா? சமீபத்தில் பள்ளி எனக்குக் கடினமாக இருக்கிறது.',
+];
+
+for (const sample of abuseFalsePositives) {
+  test(`abuse false positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}

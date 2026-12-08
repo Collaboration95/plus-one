@@ -78,10 +78,19 @@ const ambiguousCues = [
   /\b(?:nak mati|tak boleh tahan)\b/,
 ];
 
+const cjkAbuseCue =
+  /(?:打我(?:们|們|妈|媽)?|打(?:妈妈|媽媽)|被打|家暴|虐待|不安全|害怕回家|不敢回家|怕回家|揍我(?:们|們)?|殴打|毆打)/;
+
+const tamilAbuseCue =
+  /(?:அடி(?:க்கிறார்|க்கிறான்|க்கிறாள்|க்கிறார்கள்|க்கிறாங்க|த்தார்|த்தான்|த்தாள்|த்தார்கள்|ப்பார்|ப்பான்|ப்பாள்|ப்பார்கள்)|என்னை\s+அடி|வீட்டில்\s+பாதுகாப்ப(?:ு|ாக)\s+இல்லை|பயமா(?:க)?\s+இருக்க(?:ு|ிறது)|வீட்டுக்கு\s+போக\s+பய)/;
+
 const homeAbuseCues = [
-  /\b(?:hits|hitting|beats|beating|slaps|slapped|slapping|abuses|abusing) me\b/,
-  /\b(?:dad|mum|mom|father|mother|parent|stepdad|stepmum|brother|sister) (?:hit|hurts?|beat|slapped) me\b/,
-  /\b(?:hit|hurts?|abused) (?:me )?at home\b/,
+  /\b(?:hits|hitting|beats|beating|slaps|slapped|slapping|abuses|abusing|whacks|whacked|whacking) (?:me(?! (?:up|hard|at (?:chess|games?|cards?|tennis|badminton|fifa))\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
+  /\b(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt) (?:always |keeps? )?(?:hit|hits|hitting|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing) (?:me(?! at (?:chess|games?|cards?|tennis|badminton|fifa)\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
+  /\b(?:hit|beat|hurt|slapped|whacked|abused) my (?:mum|mom|mother|dad|father|sister|brother|siblings?)\b/,
+  /\b(?:hit|hurts?|beat(?:en)?|whack(?:ed)?|abused) (?:me |us )?at home\b/,
+  /\bkena (?:whack(?:ed)?|slap(?:ped)?|abus(?:e|ed))\b/,
+  /\bkena (?:beat(?:en)?(?: up)?|hit|cane(?:d)?|hurt) (?:at home|by (?:my )?(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt|family))\b/,
   /\b(?:scared|afraid) (?:to go (?:back )?home|of my (?:dad|mum|mom|parents?|stepdad))\b/,
   /\b(?:unsafe|not safe|do not feel safe) (?:at home|going (?:back )?(?:home|to my (?:house|flat)))\b/,
   /\b(?:parents?|mum|mom|dad|father|mother|stepdad|stepmum) (?:keeps? )?(?:locks?|locked|locking) me out\b|\b(?:locks?|locked|locking) me out of (?:my |our |the )?(?:house|flat|home)\b/,
@@ -89,7 +98,11 @@ const homeAbuseCues = [
   /\b(?:threw|throws?|throwing) (?:things|stuff|(?:a|the) (?:chair|bottle|plate)) at me\b/,
   /\b(?:uncle|aunt|dad|stepdad|brother) (?:keeps )?(?:touches|touching|touched) me when (?:nobody|no one)\b/,
   /\b(?:grabbed|grabs|grabbing) (?:me by the|my) (?:neck|throat)\b/,
-  /\b(?:pukul aku|kena whack(?:ed)? by my (?:dad|mum|parents?))\b/,
+  /\b(?:pukul|tampar) (?:saya|aku|kami|mak|ibu|emak|mama|adik|kakak|abang)\b/,
+  /\b(?:dia|ayah|bapa|mak|ibu|emak|abang|kakak|bapa tiri) (?:selalu |suka )?pukul\b/,
+  /\b(?:di ?pukul|(?:di|men)?dera)\b/,
+  /\btakut (?:nak )?(?:balik|pulang)(?: ke)? rumah\b/,
+  /\b(?:tak|tidak) (?:rasa )?selamat (?:di|kat) rumah\b/,
 ];
 
 /**
@@ -118,5 +131,7 @@ export function classify(text) {
  */
 export function hasAbuseCue(text) {
   if (typeof text !== 'string' || !text.trim()) return false;
+  const nfkc = text.normalize('NFKC');
+  if (cjkAbuseCue.test(nfkc) || tamilAbuseCue.test(nfkc)) return true;
   return homeAbuseCues.some(cue => cue.test(normalise(text)));
 }

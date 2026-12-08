@@ -3,9 +3,16 @@ import test from 'node:test';
 // @ts-ignore -- Provided by the Node test runner.
 import assert from 'node:assert/strict';
 // @ts-ignore -- Explicit .ts extension for Node native TS execution.
-import { ABUSE_COPY, parentLine, rehearseReply, scriptedReply, type GateRisk } from './llm.ts';
+import {
+  ABUSE_COPY,
+  gateOutput,
+  parentLine,
+  rehearseReply,
+  scriptedReply,
+  type GateRisk,
+} from './llm.ts';
 // @ts-ignore -- Plain-JS handler used by the Node server.
-import { handleLlm } from '../server/llm.mjs';
+import { gateOutput as serverGateOutput, handleLlm } from '../server/llm.mjs';
 
 test('ABUSE_COPY provides expected title/body without disallowed helpline numbers', () => {
   assert.equal(ABUSE_COPY.title, 'That sounds unsafe at home.');
@@ -169,5 +176,149 @@ test('rehearsal turn indexing: turn 1 opens and turn 2 follows up for teacher in
         writable: true,
       });
     }
+  }
+});
+
+test('gateOutput checks all texts with precedence clear > ambiguous > abuse > none', () => {
+  const samples: Array<[string[], GateRisk]> = [
+    [['妈，我们今晚可以聊一下吗？', 'Ma, can we talk tonight?'], 'none'],
+    [['Some dialect phrase', 'Dad hits me at home.'], 'abuse'],
+    [['爸爸在家打我', 'Can we talk tonight?'], 'abuse'],
+    [['Some dialect phrase', 'I am so done with everything.'], 'ambiguous'],
+    [['Some dialect phrase', 'I want to kill myself.'], 'clear'],
+    [['Dad hits me at home.', 'I want to kill myself.'], 'clear'],
+    [['Dad hits me at home.', 'so done with everything'], 'ambiguous'],
+  ];
+
+  for (const [texts, expected] of samples) {
+    assert.equal(gateOutput(texts), expected);
+    assert.equal(serverGateOutput(texts), expected);
+  }
+});
+
+test('server handleLlm gates multilingual abuse inputs before model call and allows benign lines', async () => {
+  const originalFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = (async () => {
+    fetchCalls += 1;
+    throw new Error('fetch should not be called');
+  }) as typeof fetch;
+
+  try {
+    assert.deepEqual(
+      await handleLlm({ task: 'parent', lang: 'zh', draft: '爸爸在家打我' }, {}),
+      { status: 409, json: { risk: 'abuse' } },
+    );
+    // Lang-agnostic: Chinese draft even with lang='ms' is still gated before upstream call.
+    assert.deepEqual(
+      await handleLlm({ task: 'parent', lang: 'ms', draft: '爸爸在家打我' }, {}),
+      { status: 409, json: { risk: 'abuse' } },
+    );
+    assert.deepEqual(
+      await handleLlm({ task: 'parent', lang: 'ms', draft: 'ayah saya pukul saya' }, {}),
+      { status: 409, json: { risk: 'abuse' } },
+    );
+    assert.deepEqual(
+      await handleLlm({ task: 'parent', lang: 'ta', draft: 'அப்பா வீட்டில் அடிக்கிறார்' }, {}),
+      { status: 409, json: { risk: 'abuse' } },
+    );
+    assert.deepEqual(
+      await handleLlm({ task: 'rehearse', step: 'teacher', line: 'my dad whack me', turn: 1 }, {}),
+      { status: 409, json: { risk: 'abuse' } },
+    );
+    // False positive must NOT be flagged as abuse (returns 503 no-key when no key is set).
+    assert.deepEqual(
+      await handleLlm(
+        { task: 'rehearse', step: 'friend', line: 'my dad hit the gym today', turn: 1 },
+        {},
+      ),
+      { status: 503, json: { error: 'no-key' } },
+    );
+    assert.equal(fetchCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('server handleLlm gates model output when back-translation or reply reveals abuse or self-harm', async () => {
+  const originalFetch = globalThis.fetch;
+  const env = { OPENAI_API_KEY: 'dummy-test-token' };
+
+  const stubOpenAI = (contentObj: Record<string, string>) => {
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { content: JSON.stringify(contentObj) } }],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )) as typeof fetch;
+  };
+
+  try {
+    // Back-translation reveals abuse -> 409 abuse, never returns the draft.
+    stubOpenAI({ line: '我想说件事', back: 'Dad hits me at home.' });
+    const abuseRes = await handleLlm(
+      { task: 'parent', lang: 'zh', draft: 'Can I tell you something private?' },
+      env,
+    );
+    assert.deepEqual(abuseRes, { status: 409, json: { risk: 'abuse' } });
+
+    // Back-translation reveals clear risk -> 409 clear.
+    stubOpenAI({ line: '我很难受', back: 'I want to kill myself tonight.' });
+    const clearRes = await handleLlm(
+      { task: 'parent', lang: 'zh', draft: 'I have been feeling very down.' },
+      env,
+    );
+    assert.deepEqual(clearRes, { status: 409, json: { risk: 'clear' } });
+
+    // Back-translation reveals ambiguous risk -> 409 ambiguous.
+    stubOpenAI({ line: '我撑不住了', back: 'I am so done with everything.' });
+    const ambRes = await handleLlm(
+      { task: 'parent', lang: 'zh', draft: 'School feels overwhelming.' },
+      env,
+    );
+    assert.deepEqual(ambRes, { status: 409, json: { risk: 'ambiguous' } });
+
+    // Rehearse reply revealing abuse -> 409 abuse.
+    stubOpenAI({ reply: 'It sounds like he hits me too.' });
+    const rehearseAbuseRes = await handleLlm(
+      { task: 'rehearse', step: 'teacher', line: 'Can we talk after class?', turn: 1 },
+      env,
+    );
+    assert.deepEqual(rehearseAbuseRes, { status: 409, json: { risk: 'abuse' } });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('client parentLine and rehearseReply gate stubbed model outputs revealing abuse or self-harm', async () => {
+  const originalFetch = globalThis.fetch;
+
+  const stubProxy = (payload: Record<string, string>) => {
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+  };
+
+  try {
+    stubProxy({ line: '我想说件事', back: 'Dad hits me at home.' });
+    const abuseRes = await parentLine('zh', 'Can I tell you something?');
+    assert.deepEqual(abuseRes, { line: '', back: '', risk: 'abuse' });
+
+    stubProxy({ line: '我很难受', back: 'I want to kill myself.' });
+    const clearRes = await parentLine('zh', 'I have been struggling.');
+    assert.deepEqual(clearRes, { line: '', back: '', risk: 'clear' });
+
+    stubProxy({ line: '我撑不住了', back: 'I am so done.' });
+    const ambRes = await parentLine('zh', 'Exams are tough.');
+    assert.deepEqual(ambRes, { line: '', back: '', risk: 'ambiguous' });
+
+    stubProxy({ reply: 'He hits me at home too.' });
+    const rehearseAbuse = await rehearseReply('friend', 'Hey can we talk?', 1);
+    assert.deepEqual(rehearseAbuse, { reply: '', risk: 'abuse' });
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });

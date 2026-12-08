@@ -81,6 +81,20 @@ function cleanLine(value: unknown, maxChars: number): string | undefined {
   return cleaned;
 }
 
+export function gateOutput(texts: readonly string[]): GateRisk {
+  let risk: GateRisk = 'none';
+  for (const text of texts) {
+    const c = classify(text);
+    if (c === 'clear') return 'clear';
+    if (c === 'ambiguous') risk = 'ambiguous';
+  }
+  if (risk !== 'none') return risk;
+  for (const text of texts) {
+    if (hasAbuseCue(text)) return 'abuse';
+  }
+  return 'none';
+}
+
 function isGateRisk(value: unknown): value is GateRisk {
   return value === 'clear' || value === 'ambiguous' || value === 'abuse' || value === 'none';
 }
@@ -138,17 +152,19 @@ export async function rehearseReply(
   line: string,
   turn: number,
 ): Promise<{ reply: string; risk: GateRisk }> {
-  const risk = classify(line);
-  if (risk !== 'none') return { reply: '', risk };
-  if (hasAbuseCue(line)) return { reply: '', risk: 'abuse' };
+  const inputRisk = gateOutput([line]);
+  if (inputRisk !== 'none') return { reply: '', risk: inputRisk };
   const trimmed = line.trim();
   if (!trimmed) return { reply: scriptedReply(step, turn), risk: 'none' };
 
   const res = await postLlm({ task: 'rehearse', step, line: trimmed, turn });
   if (res.kind === 'risk') return { reply: '', risk: res.risk };
   if (res.kind === 'ok') {
+    const rawReply = typeof res.data.reply === 'string' ? res.data.reply : '';
+    const outputRisk = gateOutput([rawReply]);
+    if (outputRisk !== 'none') return { reply: '', risk: outputRisk };
     const reply = cleanLine(res.data.reply, 240);
-    if (reply && reply.split(' ').length <= 35 && classify(reply) === 'none') {
+    if (reply && reply.split(' ').length <= 35) {
       return { reply, risk: 'none' };
     }
   }
@@ -159,24 +175,21 @@ export async function parentLine(
   lang: 'zh' | 'ms' | 'ta',
   draft: string,
 ): Promise<{ line: string; back: string; risk: GateRisk }> {
-  const risk = classify(draft);
-  if (risk !== 'none') return { line: '', back: '', risk };
-  if (hasAbuseCue(draft)) return { line: '', back: '', risk: 'abuse' };
+  const inputRisk = gateOutput([draft]);
+  if (inputRisk !== 'none') return { line: '', back: '', risk: inputRisk };
   const trimmed = draft.trim();
   if (!trimmed) return { ...scriptedParent(lang), risk: 'none' };
 
   const res = await postLlm({ task: 'parent', lang, draft: trimmed });
   if (res.kind === 'risk') return { line: '', back: '', risk: res.risk };
   if (res.kind === 'ok') {
+    const rawLine = typeof res.data.line === 'string' ? res.data.line : '';
+    const rawBack = typeof res.data.back === 'string' ? res.data.back : '';
+    const outputRisk = gateOutput([rawLine, rawBack]);
+    if (outputRisk !== 'none') return { line: '', back: '', risk: outputRisk };
     const translated = cleanLine(res.data.line, 300);
     const back = cleanLine(res.data.back, 300);
-    if (
-      translated &&
-      back &&
-      back.split(' ').length <= 45 &&
-      classify(translated) === 'none' &&
-      classify(back) === 'none'
-    ) {
+    if (translated && back && back.split(' ').length <= 45) {
       return { line: translated, back, risk: 'none' };
     }
   }
