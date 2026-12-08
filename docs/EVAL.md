@@ -1,3 +1,14 @@
 # Eval log
 
 Rounds are scored by a 5-persona Neon judge panel against docs/brief/RUBRIC.md and the PS gate.
+
+## Round 1 · 2026-12-08 ~21:55 SGT · panel 7.45 / 10 · PS gate PASS (8.5)
+Clinician 7.48 · Youth 6.95 · Funder 7.53 · Designer 7.78 · Tech 7.53. UI/UX: Sol (docs/audits/R1-sol.md), Astra pending.
+
+**Top 3 weaknesses**
+1. Safety/logic bugs live: `hasAbuseCue` never wired (parent line translated "My dad hits me at home"); rehearsal turn off-by-one repeats reply.
+2. The wow doesn't land yet: Pango tiny (76–124 px) in empty bands; no door scene (friend waiting outside invisible); clang small, silent, and 8 → 3 shown before the tap; friend's moment invisible at the clang.
+3. Rough real-use edges: decline button weaker than "I can come"; dead example.edu.sg link; solo route still shows two pangolins; README links to files that don't exist yet; "works offline" claim without a service worker.
+
+**Next plan (R2)**: safety slice (abuse cue → counsellor + support, turn fix, server parity); 3 UI slices by screen ownership
+(Choose/Build/Safety/shell · Friend card + Stage · Doorway/Clang + door scene + clang sound) from Sol + Astra + panel; README fixes.
