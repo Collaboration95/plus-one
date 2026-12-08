@@ -1,6 +1,6 @@
 # Decisions
 
-## D1 · Delivery platform: phone PWA + a split-screen Stage view (2026-12-08 21:40 SGT)
+## D1 · Delivery platform: phone PWA + a split-screen Stage view (2026-12-08 21:20 SGT)
 
 **Pick:** a mobile web app (installable PWA) for everyday use, plus a `/stage` desktop view that shows the
 requester's phone and the friend's phone side by side for the projector and the video.
