@@ -167,6 +167,33 @@ ${GOOGLE_FONTS_LINK}
 </html>`;
 }
 
+function buildDoorSceneHtml(svgMarkup, width, height) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+${GOOGLE_FONTS_LINK}
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: ${width}px;
+    height: ${height}px;
+    background: #FFF8EC;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  svg {
+    width: ${width}px;
+    height: ${height}px;
+    display: block;
+  }
+</style>
+</head>
+<body>${svgMarkup}</body>
+</html>`;
+}
+
 async function main() {
   const { chromium } = await loadPlaywright();
   await fs.mkdir(OUT_DIR, { recursive: true });
@@ -176,6 +203,8 @@ async function main() {
     const svgPath = path.join(ART_DIR, `pango-${id}.svg`);
     svgs[id] = await fs.readFile(svgPath, 'utf8');
   }
+  const doorSvgPath = path.join(ART_DIR, 'door-scene.svg');
+  const doorSvg = await fs.readFile(doorSvgPath, 'utf8');
 
   const browser = await chromium.launch({
     executablePath: CHROME_PATH,
@@ -214,6 +243,16 @@ async function main() {
       omitBackground: false,
     });
     console.log(`Rendered ${path.relative(ROOT, sheetPath)} (2048x600)`);
+
+    // 4. Render 1020x630 classroom door scene PNG
+    const doorPath = path.join(OUT_DIR, 'door-scene.png');
+    await renderHtmlToPng(browser, buildDoorSceneHtml(doorSvg, 1020, 630), {
+      width: 1020,
+      height: 630,
+      outPath: doorPath,
+      omitBackground: false,
+    });
+    console.log(`Rendered ${path.relative(ROOT, doorPath)} (1020x630)`);
   } finally {
     await browser.close();
   }

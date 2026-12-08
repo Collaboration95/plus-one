@@ -1,47 +1,127 @@
-import { useState } from 'react';
-import { Pango } from '../pango/Pango';
+import { useEffect, useRef, useState } from 'react';
+import { Pango, type ClangPhase } from '../pango/Pango';
+import { playClang, unlockAudio } from '../sound';
+import './door.css';
 
-interface ClangScreenProps {
+export interface ClangScreenProps {
   solo: boolean;
-  guessed: number;
+  guessed: number | null;
   actual: number | null;
   demo: boolean;
   stageMode?: boolean;
+  invitedFriend?: boolean;
   onSelectActual: (value: number) => void;
   onDone: () => void;
 }
 
 const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
+const HOLD_MS = 180;
+const DROP_MS = 300;
+const POST_IMPACT_HOLD_MS = 700;
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function ClangScreen({
   solo,
   guessed,
   actual,
   demo,
-  stageMode = false,
+  invitedFriend,
   onSelectActual,
   onDone,
 }: ClangScreenProps) {
+  const reduced = prefersReducedMotion();
+
   const [dropRun, setDropRun] = useState(1);
+  const [phase, setPhase] = useState<ClangPhase>(() => (reduced ? 'landed' : 'hold'));
+  const [showClangWord, setShowClangWord] = useState(false);
+  const [cardVisible, setCardVisible] = useState<boolean>(() => reduced);
   const [skipped, setSkipped] = useState(false);
 
+  const isFirstRunRef = useRef(true);
+
+  useEffect(() => {
+    const isReduced = prefersReducedMotion();
+    const isReplay = !isFirstRunRef.current;
+    isFirstRunRef.current = false;
+
+    if (isReduced) {
+      setPhase('landed');
+      setShowClangWord(false);
+      setCardVisible(true);
+      if (isReplay) {
+        playClang();
+      }
+      return;
+    }
+
+    setPhase('hold');
+    setShowClangWord(false);
+    if (actual === null) {
+      setCardVisible(false);
+    }
+
+    const dropTimer = window.setTimeout(() => {
+      setPhase('drop');
+    }, HOLD_MS);
+
+    const impactTimer = window.setTimeout(() => {
+      setPhase('landed');
+      setShowClangWord(true);
+      playClang();
+    }, HOLD_MS + DROP_MS);
+
+    const revealTimer = window.setTimeout(() => {
+      setShowClangWord(false);
+      setCardVisible(true);
+    }, HOLD_MS + DROP_MS + POST_IMPACT_HOLD_MS);
+
+    return () => {
+      window.clearTimeout(dropTimer);
+      window.clearTimeout(impactTimer);
+      window.clearTimeout(revealTimer);
+    };
+  }, [dropRun]);
+
+  // If a rating is picked (e.g., via automated test or quick tap), ensure card is visible immediately
+  useEffect(() => {
+    if (actual !== null) {
+      setCardVisible(true);
+    }
+  }, [actual]);
+
   const handleReplay = () => {
+    unlockAudio();
     setDropRun((c) => c + 1);
   };
 
   const handlePick = (n: number) => {
     setSkipped(false);
+    setCardVisible(true);
     onSelectActual(n);
   };
 
-  const showBars = stageMode ? actual !== null : demo || actual !== null;
-  const barActualValue = actual ?? (demo ? 3 : null);
+  const handleSkip = () => {
+    setSkipped(true);
+    setCardVisible(true);
+  };
+
+  const hasGuess = typeof guessed === 'number' && guessed >= 1 && guessed <= 10;
+  const didInvite = invitedFriend ?? !solo;
+  const questionText =
+    solo && !didInvite ? 'How hard was the step?' : 'How awkward did asking feel?';
 
   return (
-    <section className="screen-body is-spaced" aria-label="Drop the plate">
+    <section className="screen-body is-spaced clang-screen" aria-label="Drop the plate">
       <div className="screen-head">
         <span className="status-pill">
-          {solo ? 'You did it solo' : 'Walked in with your +1'}
+          {solo ? 'You did it' : 'Walked in with your +1'}
         </span>
         <h1 className="screen-title">Drop the plate</h1>
       </div>
@@ -49,83 +129,88 @@ export function ClangScreen({
       <div className="screen-center">
         <div
           key={dropRun}
-          className="clang-stage is-dropping"
-          data-testid="clang"
+          className="clang-stage"
+          data-testid="clang-stage"
+          data-clang-phase={phase}
         >
-          <Pango pose="win" size={120} dropping={true} />
+          <Pango
+            pose="win"
+            size={280}
+            dropping={phase !== 'landed' || showClangWord}
+            solo={solo}
+            clangPhase={phase}
+          />
+          {showClangWord && (
+            <span className="clang-word-overlay" data-testid="clang-word" aria-hidden="true">
+              CLANG!
+            </span>
+          )}
         </div>
 
-        <div className="card">
-        <div className="meter-head">
-          <span className="meter-label">How awkward was asking, really?</span>
-          <button
-            type="button"
-            className="text-link"
-            style={{ padding: '2px 4px', fontSize: '13px' }}
-            onClick={() => setSkipped(true)}
-          >
-            Skip
-          </button>
-        </div>
+        <div
+          className={`card reflection-card ${cardVisible ? 'is-visible' : 'is-waiting'}`}
+          data-testid="reflection-card"
+        >
+          {hasGuess && (
+            <span className="reflection-guess">Your guess: {guessed}/10</span>
+          )}
 
-        <div className="rating-grid" role="group" aria-label="Actual awkwardness rating">
-          {RATINGS.map((n) => (
+          <div className="reflection-head">
+            <span className="reflection-question">{questionText}</span>
             <button
-              key={n}
               type="button"
-              className="rating-btn"
-              data-testid={`rating-${n}`}
-              aria-pressed={actual === n}
-              onClick={() => handlePick(n)}
+              className="skip-btn"
+              onClick={handleSkip}
             >
-              {n}
+              Skip
             </button>
-          ))}
-        </div>
-
-        {skipped && actual === null && (
-          <p className="equal-note">Skipped. You still took the step.</p>
-        )}
-
-        {showBars && !skipped && (
-          <div className="bars-box" data-testid="fictional-bars">
-            {demo && (
-              <div className="meter-head">
-                <span className="fictional-tag">
-                  Fictional example: {guessed} &rarr; {actual ?? 3}
-                </span>
-              </div>
-            )}
-            <div className="bar-row">
-              <span className="bar-lbl">Guessed</span>
-              <div className="bar-track">
-                <div className="bar-fill-guess" style={{ width: `${guessed * 10}%` }} />
-              </div>
-              <span className="bar-num">{guessed}/10</span>
-            </div>
-            <div className="bar-row">
-              <span className="bar-lbl">Actual</span>
-              <div className="bar-track">
-                <div
-                  className="bar-fill-actual"
-                  style={{ width: barActualValue ? `${barActualValue * 10}%` : '0%' }}
-                />
-              </div>
-              <span className="bar-num">
-                {barActualValue ? `${barActualValue}/10` : '—'}
-              </span>
-            </div>
           </div>
-        )}
+
+          <div className="rating-grid" role="group" aria-label={questionText}>
+            {RATINGS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="rating-btn"
+                data-testid={`rating-${n}`}
+                aria-pressed={actual === n}
+                onClick={() => handlePick(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+
+          {skipped && actual === null && (
+            <p className="equal-note">Skipped. You still took the step.</p>
+          )}
+
+          {actual !== null && !skipped && (
+            <div className="result-reveal" data-testid="fictional-bars">
+              {demo && <span className="fictional-plain">Fictional example</span>}
+              <div className="big-result-num" data-testid="big-result">
+                {hasGuess ? `${guessed} \u2192 ${actual}` : `${actual}/10`}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="btn-row">
-        <button type="button" className="btn btn-secondary" onClick={handleReplay}>
+      <div className="clang-actions">
+        <button
+          type="button"
+          className="btn btn-secondary"
+          data-testid="clang"
+          onClick={handleReplay}
+        >
           Replay clang
         </button>
-        <button type="button" className="btn btn-mint" onClick={onDone}>
-          Done
+        <button
+          type="button"
+          className="btn btn-mint"
+          onClick={onDone}
+        >
+          Choose another step
         </button>
       </div>
     </section>

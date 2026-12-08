@@ -127,8 +127,8 @@ async function main() {
     await page.getByTestId('rating-3').click();
     await shot('07-clang.png');
 
-    // 8. Counsellor doorway (click Done to return to screen 1)
-    await page.getByRole('button', { name: 'Done' }).click();
+    // 8. Counsellor doorway (click Choose another step to return to screen 1)
+    await page.getByRole('button', { name: /^(Choose another step|Done)$/ }).click();
     await page.getByTestId('rung-counsellor').waitFor({ state: 'visible' });
     await page.getByTestId('rung-counsellor').click();
     await page.getByRole('button', { name: 'Continue on my own' }).click();

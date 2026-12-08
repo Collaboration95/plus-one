@@ -2,11 +2,14 @@ import type { JSX } from 'react';
 import './pango.css';
 
 export type PangoPose = 'armoured' | 'wingman' | 'win' | 'still';
+export type ClangPhase = 'hold' | 'drop' | 'landed';
 
 export interface PangoProps {
   pose: PangoPose;
   size?: number;
   dropping?: boolean;
+  solo?: boolean;
+  clangPhase?: ClangPhase;
   className?: string;
 }
 
@@ -23,22 +26,33 @@ export function Pango({
   pose,
   size = 220,
   dropping = false,
+  solo = false,
+  clangPhase,
   className,
 }: PangoProps): JSX.Element {
   const svgClass = className ? `pango-svg ${className}` : 'pango-svg';
+  const isWin = pose === 'win';
+  const width = size;
+  const height = isWin ? Math.round(size * (202 / 280)) : size;
+  const viewBox = isWin ? '0 66 280 202' : '0 0 280 280';
+
+  const ariaLabel =
+    isWin && solo
+      ? 'Unarmoured Pango happily holding an iced Milo cup with the cracked CAN TAHAN iron plate on the floor'
+      : ARIA_LABELS[pose];
 
   return (
     <svg
       className={svgClass}
-      width={size}
-      height={size}
-      viewBox="0 0 280 280"
+      width={width}
+      height={height}
+      viewBox={viewBox}
       role="img"
-      aria-label={ARIA_LABELS[pose]}
+      aria-label={ariaLabel}
     >
       {pose === 'armoured' && <ArmouredPose />}
       {pose === 'wingman' && <WingmanPose />}
-      {pose === 'win' && <WinPose dropping={dropping} />}
+      {pose === 'win' && <WinPose dropping={dropping} solo={solo} clangPhase={clangPhase} />}
       {pose === 'still' && <StillPose />}
     </svg>
   );
@@ -418,13 +432,38 @@ function WingmanPose() {
   );
 }
 
-function WinPose({ dropping }: { dropping: boolean }) {
+function WinPose({
+  dropping,
+  solo,
+  clangPhase,
+}: {
+  dropping: boolean;
+  solo: boolean;
+  clangPhase?: ClangPhase;
+}) {
+  const phase: ClangPhase = clangPhase ?? (dropping ? 'drop' : 'landed');
+  const plateClass =
+    phase === 'hold'
+      ? 'pango-plate-hold'
+      : phase === 'drop'
+        ? 'pango-plate-drop-active'
+        : 'pango-plate-landed';
+  const isLanded = phase === 'landed';
+  const soloShift = solo ? 'translate(52 0)' : undefined;
+
   return (
     <>
-      <ellipse cx="142" cy="242" rx="116" ry="14" fill="#2B2350" opacity="0.12" />
+      <ellipse
+        cx={solo ? 140 : 142}
+        cy="242"
+        rx={solo ? 86 : 116}
+        ry="14"
+        fill="#2B2350"
+        opacity="0.12"
+      />
 
-      {/* Pango (left, unarmoured, joyful) */}
-      <g>
+      {/* Pango (left, or centered when solo, unarmoured & joyful) */}
+      <g transform={soloShift}>
         <path
           d="M 52 184 C 33 186, 19 190, 15 180 C 11 175, 6 181, 9 194 C 13 212, 30 226, 49 222 C 58 220, 64 214, 68 208 Z"
           fill="#E0703A"
@@ -497,140 +536,159 @@ function WinPose({ dropping }: { dropping: boolean }) {
         <ellipse cx="113" cy="142" rx="4" ry="2.6" fill="#F28482" />
       </g>
 
-      {/* Lavender friend (right, joyful) */}
-      <g>
-        <path
-          d="M 232 186 C 249 188, 262 192, 266 183 C 270 178, 274 184, 271 196 C 267 212, 250 224, 234 220 C 226 218, 220 213, 216 208 Z"
-          fill="#A6A8E8"
-          stroke="#2B2350"
-          strokeWidth="4.6"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M 268 200 C 262 212, 248 220, 234 217 C 228 216, 223 212, 220 208 L 222 203 C 233 208, 251 211, 268 200 Z"
-          fill="#7C7FC4"
-        />
-        <path d="M 262 191 C 263 198, 259 206, 254 209" fill="none" stroke="#7C7FC4" strokeWidth="3" strokeLinecap="round" />
-        <path d="M 250 191 C 251 201, 247 210, 240 215" fill="none" stroke="#7C7FC4" strokeWidth="3.2" strokeLinecap="round" />
-        <path d="M 237 189 C 237 199, 234 209, 229 214" fill="none" stroke="#7C7FC4" strokeWidth="3.2" strokeLinecap="round" />
-        <path
-          d="M 232 186 C 249 188, 262 192, 266 183 C 270 178, 274 184, 271 196 C 267 212, 250 224, 234 220 C 226 218, 220 213, 216 208"
-          fill="none"
-          stroke="#2B2350"
-          strokeWidth="4.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        <rect x="180" y="208" width="21" height="24" rx="10" fill="#7C7FC4" stroke="#2B2350" strokeWidth="4.6" />
-        <rect x="204" y="209" width="23" height="24" rx="11" fill="#A6A8E8" stroke="#2B2350" strokeWidth="4.6" />
-
-        <path
-          d="M 238 180 C 244 146, 233 102, 202 96 C 182 92, 169 105, 166 122 C 160 127, 155 132, 154 138 C 153 144, 161 151, 170 153 C 164 176, 167 210, 193 218 C 219 226, 234 208, 238 180 Z"
-          fill="#F6E5D4"
-          stroke="#2B2350"
-          strokeWidth="4.6"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M 238 180 C 244 146, 233 102, 202 96 C 186 93, 174 101, 168 113 C 177 109, 188 110, 197 119 C 206 130, 204 152, 204 174 C 204 194, 211 210, 224 214 C 232 206, 236 194, 238 180 Z"
-          fill="#A6A8E8"
-          stroke="#2B2350"
-          strokeWidth="4.2"
-          strokeLinejoin="round"
-        />
-
-        <path d="M 234 186 C 228 197, 216 197, 210 185" fill="none" stroke="#7C7FC4" strokeWidth="3.4" strokeLinecap="round" />
-        <path d="M 238 164 C 231 176, 219 176, 213 164" fill="none" stroke="#7C7FC4" strokeWidth="3.4" strokeLinecap="round" />
-        <path d="M 217 169 C 213 177, 208 177, 204 168" fill="none" stroke="#7C7FC4" strokeWidth="3" strokeLinecap="round" />
-        <path d="M 237 142 C 229 154, 217 154, 211 141" fill="none" stroke="#7C7FC4" strokeWidth="3.4" strokeLinecap="round" />
-        <path d="M 231 121 C 223 132, 211 132, 205 120" fill="none" stroke="#7C7FC4" strokeWidth="3.4" strokeLinecap="round" />
-        <path d="M 216 105 C 207 115, 194 114, 188 103" fill="none" stroke="#7C7FC4" strokeWidth="3.2" strokeLinecap="round" />
-
-        <ellipse cx="203" cy="120" rx="4.6" ry="5.8" fill="#A6A8E8" stroke="#2B2350" strokeWidth="3.6" transform="rotate(15 203 120)" />
-        <path
-          d="M 238 180 C 244 146, 233 102, 202 96 C 182 92, 169 105, 166 122 C 160 127, 155 132, 154 138 C 153 144, 161 151, 170 153 C 164 176, 167 210, 193 218 C 219 226, 234 208, 238 180 Z"
-          fill="none"
-          stroke="#2B2350"
-          strokeWidth="4.6"
-          strokeLinejoin="round"
-        />
-
-        <ellipse cx="195" cy="147" rx="6.5" ry="3.8" fill="#F2A07B" opacity="0.72" />
-        <path d="M 183 135 C 187 127, 195 127, 199 135" fill="none" stroke="#2B2350" strokeWidth="4" strokeLinecap="round" />
-        <path d="M 164 132 C 167 125, 174 125, 177 132" fill="none" stroke="#2B2350" strokeWidth="3.8" strokeLinecap="round" />
-        <ellipse cx="156" cy="138" rx="4" ry="3" fill="#2B2350" />
-        <path
-          d="M 164 143 C 169 145, 176 145, 180 142 C 179 152, 167 154, 164 143 Z"
-          fill="#5D2748"
-          stroke="#2B2350"
-          strokeWidth="2.8"
-          strokeLinejoin="round"
-        />
-        <ellipse cx="172" cy="149" rx="3.3" ry="2.1" fill="#F28482" />
-      </g>
-
-      {/* Clinking iced Milo cups */}
-      <g>
-        <path d="M 144 136 L 144 124 M 134 140 L 128 133 M 154 140 L 160 133" stroke="#E0703A" strokeWidth="3.6" strokeLinecap="round" />
-
-        <g transform="translate(108 152) rotate(13 15 22)">
-          <path d="M 18 4 L 22 -14" stroke="#2B2350" strokeWidth="7.2" strokeLinecap="round" />
-          <path d="M 18 4 L 22 -14" stroke="#5CC28C" strokeWidth="3.2" strokeLinecap="round" />
+      {/* Lavender friend (right, joyful — omitted in solo mode) */}
+      {!solo && (
+        <g data-testid="win-friend">
           <path
-            d="M 2 5 L 28 5 L 24 41 C 23.5 43, 22 44, 20 44 L 10 44 C 8 44, 6.5 43, 6 41 Z"
-            fill="#F2FAFC"
+            d="M 232 186 C 249 188, 262 192, 266 183 C 270 178, 274 184, 271 196 C 267 212, 250 224, 234 220 C 226 218, 220 213, 216 208 Z"
+            fill="#A6A8E8"
             stroke="#2B2350"
-            strokeWidth="3.6"
+            strokeWidth="4.6"
             strokeLinejoin="round"
           />
-          <path d="M 4.5 15 L 25.5 15 L 22.5 40.5 L 7.5 40.5 Z" fill="#6E3F24" />
-          <path d="M 4.5 14 L 25.5 14 L 25 19.5 L 5 19.5 Z" fill="#A56D49" />
-          <rect x="6.5" y="16" width="7.5" height="7" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(-10 10 19.5)" />
-          <rect x="16" y="18" width="7" height="6.5" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(14 19.5 21)" />
-          <path d="M 7.5 10 L 9.5 36" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
-          <path d="M 0 5 L 30 5" stroke="#2B2350" strokeWidth="4" strokeLinecap="round" />
-        </g>
-        <path
-          d="M 88 172 C 99 170, 114 172, 116 182 C 117 190, 106 194, 90 191"
-          fill="#E0703A"
-          stroke="#2B2350"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        <g transform="translate(150 153) rotate(-13 15 22)">
-          <path d="M 12 4 L 8 -14" stroke="#2B2350" strokeWidth="7.2" strokeLinecap="round" />
-          <path d="M 12 4 L 8 -14" stroke="#5CC28C" strokeWidth="3.2" strokeLinecap="round" />
           <path
-            d="M 2 5 L 28 5 L 24 41 C 23.5 43, 22 44, 20 44 L 10 44 C 8 44, 6.5 43, 6 41 Z"
-            fill="#F2FAFC"
+            d="M 268 200 C 262 212, 248 220, 234 217 C 228 216, 223 212, 220 208 L 222 203 C 233 208, 251 211, 268 200 Z"
+            fill="#7C7FC4"
+          />
+          <path d="M 262 191 C 263 198, 259 206, 254 209" fill="none" stroke="#7C7FC4" strokeWidth="3" strokeLinecap="round" />
+          <path d="M 250 191 C 251 201, 247 210, 240 215" fill="none" stroke="#7C7FC4" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M 237 189 C 237 199, 234 209, 229 214" fill="none" stroke="#7C7FC4" strokeWidth="3.2" strokeLinecap="round" />
+          <path
+            d="M 232 186 C 249 188, 262 192, 266 183 C 270 178, 274 184, 271 196 C 267 212, 250 224, 234 220 C 226 218, 220 213, 216 208"
+            fill="none"
             stroke="#2B2350"
-            strokeWidth="3.6"
+            strokeWidth="4.6"
+            strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <path d="M 4.5 15 L 25.5 15 L 22.5 40.5 L 7.5 40.5 Z" fill="#6E3F24" />
-          <path d="M 4.5 14 L 25.5 14 L 25 19.5 L 5 19.5 Z" fill="#A56D49" />
-          <rect x="6.5" y="17.5" width="7" height="6.5" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(10 10 20.5)" />
-          <rect x="15.5" y="15.5" width="7.5" height="7" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(-12 19 19)" />
-          <path d="M 22.5 10 L 20.5 36" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
-          <path d="M 0 5 L 30 5" stroke="#2B2350" strokeWidth="4" strokeLinecap="round" />
+
+          <rect x="180" y="208" width="21" height="24" rx="10" fill="#7C7FC4" stroke="#2B2350" strokeWidth="4.6" />
+          <rect x="204" y="209" width="23" height="24" rx="11" fill="#A6A8E8" stroke="#2B2350" strokeWidth="4.6" />
+
+          <path
+            d="M 238 180 C 244 146, 233 102, 202 96 C 182 92, 169 105, 166 122 C 160 127, 155 132, 154 138 C 153 144, 161 151, 170 153 C 164 176, 167 210, 193 218 C 219 226, 234 208, 238 180 Z"
+            fill="#F6E5D4"
+            stroke="#2B2350"
+            strokeWidth="4.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 238 180 C 244 146, 233 102, 202 96 C 186 93, 174 101, 168 113 C 177 109, 188 110, 197 119 C 206 130, 204 152, 204 174 C 204 194, 211 210, 224 214 C 232 206, 236 194, 238 180 Z"
+            fill="#A6A8E8"
+            stroke="#2B2350"
+            strokeWidth="4.2"
+            strokeLinejoin="round"
+          />
+
+          <path d="M 234 186 C 228 197, 216 197, 210 185" fill="none" stroke="#7C7FC4" strokeWidth="3.4" strokeLinecap="round" />
+          <path d="M 238 164 C 231 176, 219 176, 213 164" fill="none" stroke="#7C7FC4" strokeWidth="3.4" strokeLinecap="round" />
+          <path d="M 217 169 C 213 177, 208 177, 204 168" fill="none" stroke="#7C7FC4" strokeWidth="3" strokeLinecap="round" />
+          <path d="M 237 142 C 229 154, 217 154, 211 141" fill="none" stroke="#7C7FC4" strokeWidth="3.4" strokeLinecap="round" />
+          <path d="M 231 121 C 223 132, 211 132, 205 120" fill="none" stroke="#7C7FC4" strokeWidth="3.4" strokeLinecap="round" />
+          <path d="M 216 105 C 207 115, 194 114, 188 103" fill="none" stroke="#7C7FC4" strokeWidth="3.2" strokeLinecap="round" />
+
+          <ellipse cx="203" cy="120" rx="4.6" ry="5.8" fill="#A6A8E8" stroke="#2B2350" strokeWidth="3.6" transform="rotate(15 203 120)" />
+          <path
+            d="M 238 180 C 244 146, 233 102, 202 96 C 182 92, 169 105, 166 122 C 160 127, 155 132, 154 138 C 153 144, 161 151, 170 153 C 164 176, 167 210, 193 218 C 219 226, 234 208, 238 180 Z"
+            fill="none"
+            stroke="#2B2350"
+            strokeWidth="4.6"
+            strokeLinejoin="round"
+          />
+
+          <ellipse cx="195" cy="147" rx="6.5" ry="3.8" fill="#F2A07B" opacity="0.72" />
+          <path d="M 183 135 C 187 127, 195 127, 199 135" fill="none" stroke="#2B2350" strokeWidth="4" strokeLinecap="round" />
+          <path d="M 164 132 C 167 125, 174 125, 177 132" fill="none" stroke="#2B2350" strokeWidth="3.8" strokeLinecap="round" />
+          <ellipse cx="156" cy="138" rx="4" ry="3" fill="#2B2350" />
+          <path
+            d="M 164 143 C 169 145, 176 145, 180 142 C 179 152, 167 154, 164 143 Z"
+            fill="#5D2748"
+            stroke="#2B2350"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          <ellipse cx="172" cy="149" rx="3.3" ry="2.1" fill="#F28482" />
         </g>
-        <path
-          d="M 200 174 C 190 172, 176 174, 174 183 C 173 190, 184 194, 198 191"
-          fill="#A6A8E8"
-          stroke="#2B2350"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+      )}
+
+      {/* Iced Milo cup(s) */}
+      <g className={isLanded ? 'pango-milo-ready' : 'pango-milo-prep'}>
+        {/* Sparkles above Milo(s) when landed */}
+        {isLanded && (
+          solo ? (
+            <path d="M 192 128 L 194 117 M 184 131 L 180 124 M 200 133 L 207 127" stroke="#E0703A" strokeWidth="3.6" strokeLinecap="round" />
+          ) : (
+            <path d="M 144 136 L 144 124 M 134 140 L 128 133 M 154 140 L 160 133" stroke="#E0703A" strokeWidth="3.6" strokeLinecap="round" />
+          )
+        )}
+
+        {/* Pango's Iced Milo cup */}
+        <g transform={soloShift}>
+          <g transform="translate(108 152) rotate(13 15 22)">
+            <path d="M 18 4 L 22 -14" stroke="#2B2350" strokeWidth="7.2" strokeLinecap="round" />
+            <path d="M 18 4 L 22 -14" stroke="#5CC28C" strokeWidth="3.2" strokeLinecap="round" />
+            <path
+              d="M 2 5 L 28 5 L 24 41 C 23.5 43, 22 44, 20 44 L 10 44 C 8 44, 6.5 43, 6 41 Z"
+              fill="#F2FAFC"
+              stroke="#2B2350"
+              strokeWidth="3.6"
+              strokeLinejoin="round"
+            />
+            <path d="M 4.5 15 L 25.5 15 L 22.5 40.5 L 7.5 40.5 Z" fill="#6E3F24" />
+            <path d="M 4.5 14 L 25.5 14 L 25 19.5 L 5 19.5 Z" fill="#A56D49" />
+            <rect x="6.5" y="16" width="7.5" height="7" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(-10 10 19.5)" />
+            <rect x="16" y="18" width="7" height="6.5" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(14 19.5 21)" />
+            <path d="M 7.5 10 L 9.5 36" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+            <path d="M 0 5 L 30 5" stroke="#2B2350" strokeWidth="4" strokeLinecap="round" />
+          </g>
+          <path
+            d="M 88 172 C 99 170, 114 172, 116 182 C 117 190, 106 194, 90 191"
+            fill="#E0703A"
+            stroke="#2B2350"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+
+        {/* Friend's Iced Milo cup (omitted in solo mode) */}
+        {!solo && (
+          <>
+            <g transform="translate(150 153) rotate(-13 15 22)">
+              <path d="M 12 4 L 8 -14" stroke="#2B2350" strokeWidth="7.2" strokeLinecap="round" />
+              <path d="M 12 4 L 8 -14" stroke="#5CC28C" strokeWidth="3.2" strokeLinecap="round" />
+              <path
+                d="M 2 5 L 28 5 L 24 41 C 23.5 43, 22 44, 20 44 L 10 44 C 8 44, 6.5 43, 6 41 Z"
+                fill="#F2FAFC"
+                stroke="#2B2350"
+                strokeWidth="3.6"
+                strokeLinejoin="round"
+              />
+              <path d="M 4.5 15 L 25.5 15 L 22.5 40.5 L 7.5 40.5 Z" fill="#6E3F24" />
+              <path d="M 4.5 14 L 25.5 14 L 25 19.5 L 5 19.5 Z" fill="#A56D49" />
+              <rect x="6.5" y="17.5" width="7" height="6.5" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(10 10 20.5)" />
+              <rect x="15.5" y="15.5" width="7.5" height="7" rx="1.5" fill="#E3F4FA" stroke="#2B2350" strokeWidth="2" transform="rotate(-12 19 19)" />
+              <path d="M 22.5 10 L 20.5 36" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+              <path d="M 0 5 L 30 5" stroke="#2B2350" strokeWidth="4" strokeLinecap="round" />
+            </g>
+            <path
+              d="M 200 174 C 190 172, 176 174, 174 183 C 173 190, 184 194, 198 191"
+              fill="#A6A8E8"
+              stroke="#2B2350"
+              strokeWidth="4.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </>
+        )}
       </g>
 
-      {/* Fallen, tilted, cracked CAN TAHAN iron plate on floor */}
-      <g className={dropping ? 'pango-plate-dropping' : undefined}>
-        <polygon points="56,243 65,240 67,247 59,249" fill="#4A4F63" stroke="#2B2350" strokeWidth="2.8" strokeLinejoin="round" />
-        <g transform="translate(83 215) rotate(9 60 21)">
+      {/* CAN TAHAN iron plate: held up 180ms -> drops ~100px in 300ms -> cracked on floor */}
+      <g className={plateClass}>
+        {isLanded && (
+          <polygon points="56,243 65,240 67,247 59,249" fill="#4A4F63" stroke="#2B2350" strokeWidth="2.8" strokeLinejoin="round" />
+        )}
+        <g transform="translate(83 215) rotate(8 60 21)">
           <rect x="0" y="5" width="120" height="42" rx="8" fill="#33374A" stroke="#2B2350" strokeWidth="4.2" />
           <rect x="0" y="0" width="120" height="40" rx="8" fill="#4A4F63" stroke="#2B2350" strokeWidth="4.2" />
           <path d="M 9 6 L 111 6" stroke="#757C96" strokeWidth="3.6" strokeLinecap="round" />
@@ -662,63 +720,39 @@ function WinPose({ dropping }: { dropping: boolean }) {
           >
             TAHAN
           </text>
-          <path
-            d="M 52 0 L 56 10 L 50 20 L 55 30 L 51 41"
-            fill="none"
-            stroke="#2B2350"
-            strokeWidth="3.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path d="M 56 10 L 61 13" fill="none" stroke="#2B2350" strokeWidth="2.2" strokeLinecap="round" />
-          <path
-            d="M 54.5 2 L 58 10 L 52.5 20 L 57 30 L 53.5 39"
-            fill="none"
-            stroke="#757C96"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          {isLanded && (
+            <>
+              <path
+                d="M 52 0 L 56 10 L 50 20 L 55 30 L 51 41"
+                fill="none"
+                stroke="#2B2350"
+                strokeWidth="3.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path d="M 56 10 L 61 13" fill="none" stroke="#2B2350" strokeWidth="2.2" strokeLinecap="round" />
+              <path
+                d="M 54.5 2 L 58 10 L 52.5 20 L 57 30 L 53.5 39"
+                fill="none"
+                stroke="#757C96"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </>
+          )}
         </g>
       </g>
 
-      {/* CLANG! impact burst (only during dropping animation) */}
-      {dropping && (
-        <g className="pango-clang-burst" aria-hidden="true">
+      {/* Impact accent lines right on floor when landed during clang */}
+      {isLanded && dropping && (
+        <g className="pango-impact-rays" aria-hidden="true">
           <path
-            d="M 86 212 L 72 202 M 94 200 L 86 186 M 194 212 L 208 202 M 186 200 L 194 186 M 142 190 L 142 176"
+            d="M 74 220 L 60 212 M 80 206 L 71 194 M 210 220 L 224 212 M 204 206 L 213 194"
             stroke="#2B2350"
             strokeWidth="4"
             strokeLinecap="round"
           />
-          <text
-            x="142"
-            y="206"
-            textAnchor="middle"
-            fill="#FFF8EC"
-            stroke="#2B2350"
-            strokeWidth="7"
-            paintOrder="stroke"
-            strokeLinejoin="round"
-            fontSize="24"
-            fontWeight="900"
-            letterSpacing="1"
-            fontFamily={FONT_DISPLAY}
-          >
-            CLANG!
-          </text>
-          <text
-            x="142"
-            y="206"
-            textAnchor="middle"
-            fill="#E0703A"
-            fontSize="24"
-            fontWeight="900"
-            letterSpacing="1"
-            fontFamily={FONT_DISPLAY}
-          >
-            CLANG!
-          </text>
         </g>
       )}
     </>
