@@ -4,7 +4,7 @@
 
 **Youth Impact Hack 2026 · Mental Health · Singapore**
 
-[**Live app ↗**](https://56-10-183-89.sslip.io) · [**Stage demo ↗**](https://56-10-183-89.sslip.io/#/stage) · [**Slides ↗**](media/deck.pdf) · [**Video ↗**](media/)
+[**Live app ↗**](https://56-10-183-89.sslip.io) · [**Stage demo ↗**](https://56-10-183-89.sslip.io/#/stage) · **Slides** and **Video**: coming with the submission (`media/`)
 
 ![Plus-One requester and friend phones side by side with Pango the pangolin](docs/images/hero.png)
 
@@ -29,9 +29,9 @@ A student might be ready to tell a tutor they're struggling, or to open a counse
 
 ![Plus-One architecture: requester and friend phones exchange the pass over chat, with a zero-dependency Node server, deterministic safety check, optional OpenAI proxy and scripted fallback](docs/images/architecture.png)
 
-**The phone app.** A 390 px Vite + React PWA (plus a desktop `/#/stage` split-screen demo view). The five-screen pass flow, Wingman card, safety sheet and scripted demo mode all work offline with no API key.
+**The phone app.** A 390 px Vite + React PWA (plus a desktop `/#/stage` split-screen demo view). The five-screen pass flow, Wingman card, safety sheet and scripted demo mode work with no API key and no server database.
 
-**The AI step.** Optional two-turn first-line rehearsal and Mandarin, Malay or Tamil parent drafts go through a server-side OpenAI proxy (`POST /api/llm`, `gpt-5.4-mini`) after the deterministic safety check. The API key never reaches the browser, and `?demo=1`, offline mode or any missing key falls back to scripted lines.
+**The AI step.** Optional two-turn first-line rehearsal and Mandarin, Malay or Tamil parent drafts go through a server-side OpenAI proxy (`POST /api/llm`, `gpt-5.4-mini`) after the deterministic safety check. The API key never reaches the browser, and `?demo=1`, a timeout or a missing key falls back to scripted lines.
 
 **Hosting.** One zero-dependency Node server (`server/index.mjs`) serves the built static app, `/healthz` and `/api/llm` behind Caddy on AWS Lightsail in the Singapore region (`ap-southeast-1`).
 
@@ -70,7 +70,7 @@ For AWS Lightsail setup and deployment, see [`deploy/README.md`](deploy/README.m
 | [`src/pango/`](src/pango/) | Pango the pangolin character poses (armoured, wingman, win, still) |
 | [`src/stage/`](src/stage/) | Split-screen Stage view (`/#/stage`) pairing requester and friend phones for projector demos |
 | [`src/safety.ts`](src/safety.ts) | Deterministic two-beat safety classifier (`none`, `ambiguous`, `clear`) and Singapore support contacts |
-| [`src/llm.ts`](src/llm.ts) | Browser client for `/api/llm` with local safety gate and scripted offline fallbacks |
+| [`src/llm.ts`](src/llm.ts) | Browser client for `/api/llm` with local safety gate and scripted fallbacks |
 | [`server/`](server/) | Zero-dependency production server (`index.mjs`), OpenAI proxy (`llm.mjs`), safety mirror (`safety.mjs`) and Vite dev plugin |
 | [`scripts/`](scripts/) | App screenshot capture (`shots.mjs`), architecture PNG renderer (`render-docs.mjs`) and secret check |
 | [`deploy/`](deploy/) | AWS Lightsail create, provision, env push, deploy and status scripts |
