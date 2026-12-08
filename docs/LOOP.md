@@ -25,3 +25,4 @@
 - 2026-12-08 23:17 · heartbeat · R4 Sol, judge panel, media tooling still running · live healthz 200 (main@197aefb) · local :5190 ok · EVAL R4 + R5 start when results land.
 - 2026-12-08 23:25 · R4 scored 8.86 (PS 9.5) · Sol R4 saved · media tooling merged (b7548a0) · R5 starting: S5 safety, UA5 requester, UB5 Stage.
 - 2026-12-08 23:50 · R5 S5 merged (6e10812): 6 multilingual self-harm phrasings + model-level risk exit → 409 · lead calibrated abuse wording (parents fighting → normal reply; hitting → abuse card) · 377 tests · shots ✓ · blocker regression 8/8.
+- 2026-12-08 23:58 · R5 UA5 merged (4380c1a): 'Your friend walked you to the door.', ask-a-friend reflection wording, compact Choose (320×568 all six, 375×667 slider visible), decline ends at Copy reply, focus-visible, CHAT URL · 377 tests · build ✓ · UB5 Stage still running.
