@@ -1,4 +1,5 @@
 import { Pango } from '../pango/Pango';
+import { CheckIcon } from '../components/CheckIcon';
 import {
   buildPassMessage,
   buildTelegramShareUrl,
@@ -8,38 +9,40 @@ import {
   type ChipId,
 } from '../script';
 
+export type PassStage = 'edit' | 'confirm' | 'sent';
+
 interface BuildPassScreenProps {
   chips: ChipId[];
   includeLink: boolean;
-  sent: boolean;
+  stage: PassStage;
   demo: boolean;
   friendReply: boolean | null;
   onToggleChip: (chip: ChipId) => void;
   onToggleIncludeLink: () => void;
-  onSend: () => void;
-  onEditPass: () => void;
-  onSeeCard: () => void;
-  onNextDoor: () => void;
+  onOpenShare: () => void;
+  onConfirmSent: () => void;
+  onBackToPass: () => void;
+  onFriendComing: () => void;
   onSolo: () => void;
+  onAskAnother: () => void;
   onCancel: () => void;
-  onOpenSafety: () => void;
 }
 
 export function BuildPassScreen({
   chips,
   includeLink,
-  sent,
+  stage,
   demo,
   friendReply,
   onToggleChip,
   onToggleIncludeLink,
-  onSend,
-  onEditPass,
-  onSeeCard,
-  onNextDoor,
+  onOpenShare,
+  onConfirmSent,
+  onBackToPass,
+  onFriendComing,
   onSolo,
+  onAskAnother,
   onCancel,
-  onOpenSafety,
 }: BuildPassScreenProps) {
   const message = buildPassMessage(chips);
   const waUrl = buildWhatsAppShareUrl(message, includeLink);
@@ -49,26 +52,64 @@ export function BuildPassScreen({
     if (!demo) {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
-    onSend();
+    onOpenShare();
   };
 
-  if (sent) {
+  if (stage === 'confirm') {
+    return (
+      <section className="screen-body is-spaced" aria-label="Did you send it?">
+        <div className="screen-head">
+          <h1 className="screen-title">Did you send it?</h1>
+        </div>
+
+        <div className="screen-center">
+          <div className="pango-slot is-confirm">
+            <Pango pose="wingman" size={210} />
+          </div>
+
+          <div className="card">
+            <p className="preview-quote">&ldquo;{message}&rdquo;</p>
+          </div>
+        </div>
+
+        <div className="actions-stack">
+          <button
+            type="button"
+            className="btn btn-primary"
+            data-testid="sent-confirm"
+            onClick={onConfirmSent}
+          >
+            I sent it
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            data-testid="sent-back"
+            onClick={onBackToPass}
+          >
+            Back to my pass
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (stage === 'sent') {
+    const declined = friendReply === false;
+
     return (
       <section className="screen-body is-spaced" aria-label="Pass sent">
         <div className="screen-head">
-          <button type="button" className="urgent-link" onClick={onOpenSafety}>
-            Need urgent help now?
-          </button>
           <h1 className="screen-title">Pass sent</h1>
         </div>
 
         <div className="screen-center">
-          <div className="pango-slot">
-            <Pango pose="wingman" size={124} />
+          <div className="pango-slot is-wingman">
+            <Pango pose="wingman" size={260} />
           </div>
 
           <div className="card">
-            <p className="preview-quote">Sent. Their reply comes in your chat.</p>
+            <p className="preview-quote">Their reply comes in your chat.</p>
             {friendReply !== null && (
               <div
                 className={`chat-bubble${friendReply ? '' : ' is-declined'}`}
@@ -85,46 +126,63 @@ export function BuildPassScreen({
         </div>
 
         <div className="actions-stack">
-          <button
-            type="button"
-            className="btn btn-lavender"
-            data-testid="see-card"
-            onClick={onSeeCard}
-          >
-            See their card
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            data-testid="next-door"
-            onClick={onNextDoor}
-          >
-            Next: the door
-          </button>
-          <div className="link-row">
-            <button type="button" className="text-link" onClick={onEditPass}>
-              Edit pass
-            </button>
-            <button type="button" className="text-link" onClick={onSolo}>
-              Continue on my own
-            </button>
-          </div>
+          {declined ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                data-testid="go-solo"
+                onClick={onSolo}
+              >
+                Continue on my own
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-testid="ask-another"
+                onClick={onAskAnother}
+              >
+                Ask another friend
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                data-testid="friend-coming"
+                onClick={onFriendComing}
+              >
+                My friend is coming
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-testid="go-solo"
+                onClick={onSolo}
+              >
+                Continue on my own
+              </button>
+            </>
+          )}
         </div>
       </section>
     );
   }
 
   return (
-    <section className="screen-body is-spaced" aria-label="Build your +1 Pass">
+    <section className="screen-body is-spaced" aria-label="Your +1 Pass">
       <div className="screen-head">
-        <button type="button" className="urgent-link" onClick={onOpenSafety}>
-          Need urgent help now?
-        </button>
-        <h1 className="screen-title">Build your +1 Pass</h1>
+        <h1 className="screen-title">Your +1 Pass</h1>
       </div>
 
-      <div className="pango-slot">
-        <Pango pose="armoured" size={76} />
+      <div className="pass-group">
+        <div className="section-caption">
+          <span>Message</span>
+        </div>
+        <div className="card" data-testid="pass-preview" aria-live="polite">
+          <p className="pass-message-quote">&ldquo;{message}&rdquo;</p>
+        </div>
       </div>
 
       <div className="chip-group" role="group" aria-label="Boundary chips">
@@ -139,47 +197,43 @@ export function BuildPassScreen({
               aria-pressed={active}
               onClick={() => onToggleChip(chip.id)}
             >
-              {chip.label}
+              {active && <CheckIcon size={15} />}
+              <span>{chip.label}</span>
             </button>
           );
         })}
       </div>
 
-      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-        <div className="section-caption">
-          <span>What your friend sees</span>
-        </div>
-        <div className="card" data-testid="pass-preview" aria-live="polite">
-          <p className="preview-quote">&ldquo;{message}&rdquo;</p>
-
-          {includeLink && (
-            <div className="link-preview-tile">
-              <span className="link-preview-mark" aria-hidden="true">
-                +1
-              </span>
-              <div>
-                <div className="link-preview-title">+1 Pass</div>
-                <div className="link-preview-sub">An invitation for you</div>
-              </div>
-            </div>
-          )}
-
-          <div className="toggle-row">
-            <span className="toggle-label" id="include-link-label">
-              Include card link
-            </span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={includeLink}
-              aria-labelledby="include-link-label"
-              className="switch-btn"
-              onClick={onToggleIncludeLink}
-            >
+      <div className="link-tile-card">
+        <div className="toggle-row">
+          <span className="toggle-label" id="include-link-label">
+            Add card link
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={includeLink}
+            aria-labelledby="include-link-label"
+            className="switch-btn"
+            onClick={onToggleIncludeLink}
+          >
+            <span className="switch-track">
               <span className="switch-knob" />
-            </button>
-          </div>
+            </span>
+          </button>
         </div>
+
+        {includeLink && (
+          <div className="link-preview-tile">
+            <span className="link-preview-mark" aria-hidden="true">
+              +1
+            </span>
+            <div>
+              <div className="link-preview-title">+1 Pass</div>
+              <div className="link-preview-sub">An invitation for you</div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="actions-stack">
@@ -189,14 +243,15 @@ export function BuildPassScreen({
           data-testid="send-whatsapp"
           onClick={() => handleShare(waUrl)}
         >
-          Send on WhatsApp
+          Open WhatsApp
         </button>
         <button
           type="button"
           className="btn btn-secondary"
+          data-testid="send-telegram"
           onClick={() => handleShare(tgUrl)}
         >
-          Send on Telegram
+          Open Telegram
         </button>
         <div className="link-row">
           <button type="button" className="text-link" onClick={onSolo}>

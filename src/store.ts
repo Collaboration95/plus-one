@@ -10,7 +10,7 @@ export type SyncEvent =
   | { type: 'walked-in' };
 
 export interface StoredRatings {
-  guessed: number;
+  guessed: number | null;
   actual: number | null;
   expiresAt: number;
 }
@@ -69,14 +69,14 @@ export function loadRatings(): StoredRatings | null {
       window.localStorage.removeItem(RATINGS_KEY);
       return null;
     }
-    if (typeof parsed.guessed !== 'number') return null;
+    if (typeof parsed.guessed !== 'number' && parsed.guessed !== null) return null;
     return parsed;
   } catch {
     return null;
   }
 }
 
-export function saveRatings(guessed: number, actual: number | null): void {
+export function saveRatings(guessed: number | null, actual: number | null): void {
   try {
     const payload: StoredRatings = {
       guessed,

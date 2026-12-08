@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isDemo, type StepId } from './llm';
 import {
   buildPassMessage,
@@ -20,13 +20,37 @@ import {
 } from './store';
 import { PhoneShell } from './components/PhoneShell';
 import { ChooseStepScreen } from './screens/ChooseStepScreen';
-import { BuildPassScreen } from './screens/BuildPassScreen';
+import { BuildPassScreen, type PassStage } from './screens/BuildPassScreen';
 import { WingmanCardScreen } from './screens/WingmanCardScreen';
 import { DoorwayScreen } from './screens/DoorwayScreen';
 import { ClangScreen } from './screens/ClangScreen';
 import { SafetySheet } from './screens/SafetySheet';
 import { Stage } from './stage/Stage';
 import { FriendChat } from './stage/FriendChat';
+
+type FlowView = 'choose' | 'pass-edit' | 'pass-confirm' | 'pass-sent' | 'door' | 'clang';
+
+interface FlowHistoryState {
+  plusOneFlow?: boolean;
+  view?: FlowView;
+  safety?: boolean;
+}
+
+function viewToStepIndex(view: FlowView): number {
+  switch (view) {
+    case 'choose':
+      return 0;
+    case 'pass-edit':
+    case 'pass-confirm':
+      return 1;
+    case 'pass-sent':
+      return 2;
+    case 'door':
+      return 3;
+    case 'clang':
+      return 4;
+  }
+}
 
 export function App() {
   const [route, setRoute] = useState<AppRoute>(() => parseHashRoute());
@@ -46,20 +70,18 @@ export function App() {
   return <PhoneApp route={route} />;
 }
 
-// Requester screen indices: 0=Choose, 1=Pass, 2=Wingman preview, 3=Doorway, 4=Clang
 function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   const demo = isDemo();
   const clean = isCleanMode();
   const stage = isStageMode();
 
-  const [screenIndex, setScreenIndex] = useState(0);
-  const [inAppFriendPreview, setInAppFriendPreview] = useState(false);
+  const [flowView, setFlowView] = useState<FlowView>('choose');
 
   const [step, setStep] = useState<StepId>(DEMO_DEFAULT_STEP);
-  const [awkward, setAwkward] = useState<number>(() => {
+  const [awkward, setAwkward] = useState<number | null>(() => {
     if (demo) return DEMO_DEFAULT_AWKWARD;
     const saved = loadRatings();
-    return saved?.guessed ?? DEMO_DEFAULT_AWKWARD;
+    return saved?.guessed ?? null;
   });
   const [actualAwkward, setActualAwkward] = useState<number | null>(null);
 
@@ -76,11 +98,55 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   const [friendCardOpen, setFriendCardOpen] = useState(false);
   const [friendReply, setFriendReply] = useState<boolean | null>(null);
 
+  const flowViewRef = useRef<FlowView>(flowView);
+  const safetyOpenRef = useRef<boolean>(safetyOpen);
+  const skipPopCountRef = useRef(0);
+  const pushedDepthRef = useRef(0);
+
+  flowViewRef.current = flowView;
+  safetyOpenRef.current = safetyOpen;
+
+  // Seed initial history state so browser Back stays inside the flow
   useEffect(() => {
-    if (route === 'requester') {
-      setInAppFriendPreview(false);
+    if (stage || typeof window === 'undefined') return;
+    const current = (window.history.state ?? {}) as FlowHistoryState;
+    if (!current.plusOneFlow) {
+      window.history.replaceState(
+        { ...current, plusOneFlow: true, view: flowViewRef.current, safety: false },
+        '',
+      );
     }
-  }, [route]);
+  }, [stage]);
+
+  useEffect(() => {
+    if (stage || typeof window === 'undefined') return;
+
+    const onPopState = (e: PopStateEvent) => {
+      if (skipPopCountRef.current > 0) {
+        skipPopCountRef.current -= 1;
+        return;
+      }
+
+      const st = (e.state ?? {}) as FlowHistoryState;
+      if (safetyOpenRef.current && !st.safety) {
+        setSafetyOpen(false);
+        return;
+      }
+
+      if (st.plusOneFlow && st.view) {
+        pushedDepthRef.current = Math.max(0, pushedDepthRef.current - 1);
+        setFlowView(st.view);
+        if (st.view === 'pass-sent') {
+          setPassSent(true);
+        } else if (st.view === 'choose') {
+          setPassSent(false);
+        }
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [stage]);
 
   useEffect(() => {
     return subscribeEvents((ev) => {
@@ -94,6 +160,94 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
       }
     });
   }, []);
+
+  const pushFlowView = useCallback(
+    (next: FlowView) => {
+      setFlowView(next);
+      if (!stage && typeof window !== 'undefined') {
+        pushedDepthRef.current += 1;
+        window.history.pushState(
+          { plusOneFlow: true, view: next, safety: false } satisfies FlowHistoryState,
+          '',
+        );
+      }
+    },
+    [stage],
+  );
+
+  const replaceFlowView = useCallback(
+    (next: FlowView) => {
+      setFlowView(next);
+      if (!stage && typeof window !== 'undefined') {
+        window.history.replaceState(
+          { plusOneFlow: true, view: next, safety: false } satisfies FlowHistoryState,
+          '',
+        );
+      }
+    },
+    [stage],
+  );
+
+  const openSafety = useCallback(() => {
+    if (safetyOpenRef.current) return;
+    setSafetyOpen(true);
+    if (!stage && typeof window !== 'undefined') {
+      window.history.pushState(
+        {
+          plusOneFlow: true,
+          view: flowViewRef.current,
+          safety: true,
+        } satisfies FlowHistoryState,
+        '',
+      );
+    }
+  }, [stage]);
+
+  const closeSafety = useCallback(() => {
+    if (!safetyOpenRef.current) return;
+    setSafetyOpen(false);
+    if (!stage && typeof window !== 'undefined') {
+      const st = (window.history.state ?? {}) as FlowHistoryState;
+      if (st.safety) {
+        skipPopCountRef.current += 1;
+        window.history.back();
+      }
+    }
+  }, [stage]);
+
+  const handleBack = useCallback(() => {
+    let target: FlowView = 'choose';
+    switch (flowViewRef.current) {
+      case 'clang':
+        target = 'door';
+        break;
+      case 'door':
+        target = passSent ? 'pass-sent' : 'choose';
+        break;
+      case 'pass-sent':
+      case 'pass-confirm':
+        target = 'pass-edit';
+        break;
+      case 'pass-edit':
+      case 'choose':
+        target = 'choose';
+        break;
+    }
+
+    setFlowView(target);
+    if (!stage && typeof window !== 'undefined') {
+      if (pushedDepthRef.current > 0) {
+        pushedDepthRef.current -= 1;
+        skipPopCountRef.current += 1;
+        window.history.back();
+      } else {
+        window.history.replaceState(
+          { plusOneFlow: true, view: target, safety: false } satisfies FlowHistoryState,
+          '',
+        );
+      }
+    }
+  }, [passSent, stage]);
 
   const handleChangeAwkward = (value: number) => {
     setAwkward(value);
@@ -111,11 +265,16 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     );
   };
 
-  const handleSendPass = () => {
+  const handleOpenShare = () => {
+    pushFlowView('pass-confirm');
+  };
+
+  const handleConfirmSent = () => {
     setPassSent(true);
     setSolo(false);
     setFriendReply(null);
     broadcastEvent({ type: 'pass-sent', message: buildPassMessage(chips) });
+    replaceFlowView('pass-sent');
   };
 
   const handleFriendReply = (yes: boolean) => {
@@ -132,7 +291,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   const handleWalkedIn = () => {
     broadcastEvent({ type: 'walked-in' });
     setActualAwkward(null);
-    setScreenIndex(4);
+    pushFlowView('clang');
   };
 
   const handleDone = () => {
@@ -140,28 +299,20 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     setSolo(false);
     setActualAwkward(null);
     setFriendReply(null);
-    setInAppFriendPreview(false);
-    setScreenIndex(0);
+    setFlowView('choose');
+    if (!stage && typeof window !== 'undefined') {
+      pushedDepthRef.current = 0;
+      window.history.replaceState(
+        { plusOneFlow: true, view: 'choose', safety: false } satisfies FlowHistoryState,
+        '',
+      );
+    }
     navigateHash('requester');
-  };
-
-  const handleSelectDot = (idx: number) => {
-    setInAppFriendPreview(false);
-    if (idx === 2) {
-      setInAppFriendPreview(true);
-      setScreenIndex(2);
-      navigateHash('friend');
-      return;
-    }
-    if (route === 'friend') {
-      navigateHash('requester');
-    }
-    setScreenIndex(idx);
   };
 
   const isFriendRoute = route === 'friend';
 
-  if (isFriendRoute && stage && !inAppFriendPreview && !friendCardOpen) {
+  if (isFriendRoute && stage && !friendCardOpen) {
     return (
       <FriendChat
         incomingPass={incomingPass}
@@ -172,11 +323,15 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     );
   }
 
-  const activeStep = isFriendRoute
-    ? inAppFriendPreview
-      ? 2
-      : undefined
-    : screenIndex;
+  const activeStep = isFriendRoute ? undefined : viewToStepIndex(flowView);
+  const showBack = !isFriendRoute && flowView !== 'choose';
+
+  const passStage: PassStage =
+    flowView === 'pass-confirm'
+      ? 'confirm'
+      : flowView === 'pass-sent'
+        ? 'sent'
+        : 'edit';
 
   return (
     <PhoneShell
@@ -185,41 +340,23 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
       showDemoTag={demo && !clean}
       currentStep={activeStep}
       totalSteps={5}
-      onSelectStep={typeof activeStep === 'number' ? handleSelectDot : undefined}
-      onOpenSafety={() => setSafetyOpen(true)}
+      onBack={showBack ? handleBack : undefined}
+      onOpenSafety={openSafety}
       safetyOpen={safetyOpen}
-      safetyOverlay={<SafetySheet onClose={() => setSafetyOpen(false)} />}
+      safetyOverlay={<SafetySheet onClose={closeSafety} />}
     >
       {isFriendRoute ? (
         <WingmanCardScreen
           demo={demo}
           incomingPass={incomingPass}
-          inAppPreview={inAppFriendPreview}
+          inAppPreview={false}
           stageMode={stage}
           onReply={handleFriendReply}
           onSendInChat={stage ? handleFriendSendInChat : undefined}
           onBackToChat={stage ? () => setFriendCardOpen(false) : undefined}
-          onOpenSafety={() => setSafetyOpen(true)}
-          onBackToPass={
-            inAppFriendPreview
-              ? () => {
-                  setInAppFriendPreview(false);
-                  setScreenIndex(1);
-                  navigateHash('requester');
-                }
-              : undefined
-          }
-          onNextDoor={
-            inAppFriendPreview
-              ? () => {
-                  setInAppFriendPreview(false);
-                  setScreenIndex(3);
-                  navigateHash('requester');
-                }
-              : undefined
-          }
+          onOpenSafety={openSafety}
         />
-      ) : screenIndex === 0 ? (
+      ) : flowView === 'choose' ? (
         <ChooseStepScreen
           step={step}
           awkward={awkward}
@@ -229,53 +366,59 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
           onBuildPass={() => {
             setSolo(false);
             setPassSent(false);
-            setScreenIndex(1);
+            setFriendReply(null);
+            pushFlowView('pass-edit');
           }}
           onSolo={() => {
             setSolo(true);
-            setScreenIndex(3);
+            setPassSent(false);
+            pushFlowView('door');
           }}
         />
-      ) : screenIndex === 1 ? (
+      ) : flowView === 'pass-edit' || flowView === 'pass-confirm' || flowView === 'pass-sent' ? (
         <BuildPassScreen
           chips={chips}
           includeLink={includeLink}
-          sent={passSent}
+          stage={passStage}
           demo={demo}
           friendReply={friendReply}
           onToggleChip={handleToggleChip}
           onToggleIncludeLink={() => setIncludeLink((v) => !v)}
-          onSend={handleSendPass}
-          onEditPass={() => setPassSent(false)}
-          onSeeCard={() => {
-            setInAppFriendPreview(true);
-            setScreenIndex(2);
-            navigateHash('friend');
+          onOpenShare={handleOpenShare}
+          onConfirmSent={handleConfirmSent}
+          onBackToPass={handleBack}
+          onFriendComing={() => {
+            setSolo(false);
+            pushFlowView('door');
           }}
-          onNextDoor={() => setScreenIndex(3)}
           onSolo={() => {
             setSolo(true);
-            setScreenIndex(3);
+            pushFlowView('door');
+          }}
+          onAskAnother={() => {
+            setPassSent(false);
+            setFriendReply(null);
+            handleBack();
           }}
           onCancel={() => {
             setPassSent(false);
-            setScreenIndex(0);
+            setFriendReply(null);
+            handleBack();
           }}
-          onOpenSafety={() => setSafetyOpen(true)}
         />
-      ) : screenIndex === 3 ? (
+      ) : flowView === 'door' ? (
         <DoorwayScreen
           step={step}
           solo={solo}
           onChangeSolo={setSolo}
           onSelectStep={setStep}
           onWalkedIn={handleWalkedIn}
-          onOpenSafety={() => setSafetyOpen(true)}
+          onOpenSafety={openSafety}
         />
       ) : (
         <ClangScreen
           solo={solo}
-          guessed={awkward}
+          guessed={awkward ?? 0}
           actual={actualAwkward}
           demo={demo}
           stageMode={stage}

@@ -1,10 +1,11 @@
 import type { StepId } from '../llm';
 import { Pango } from '../pango/Pango';
 import { RUNGS } from '../script';
+import { CheckIcon } from '../components/CheckIcon';
 
 interface ChooseStepScreenProps {
   step: StepId;
-  awkward: number;
+  awkward: number | null;
   demo: boolean;
   onSelectStep: (step: StepId) => void;
   onChangeAwkward: (value: number) => void;
@@ -22,29 +23,32 @@ export function ChooseStepScreen({
   onSolo,
 }: ChooseStepScreenProps) {
   return (
-    <section className="screen-body is-spaced" aria-label="Choose a step">
+    <section className="screen-body is-spaced" aria-label="Choose your first step">
       <div className="screen-head">
-        <h1 className="screen-title">Want company for the first step?</h1>
+        <h1 className="screen-title">Choose your first step</h1>
       </div>
 
-      <div className="pango-slot">
-        <Pango pose="armoured" size={86} />
+      <div className="pango-slot is-armoured">
+        <Pango pose="armoured" size={140} />
       </div>
 
-      <div className="ladder" role="group" aria-label="Help-seeking ladder">
-        {RUNGS.map((rung) => (
-          <button
-            key={rung.id}
-            type="button"
-            className="rung"
-            data-testid={rung.testId}
-            aria-pressed={step === rung.id}
-            onClick={() => onSelectStep(rung.id)}
-          >
-            <span className="rung-num">{rung.num}</span>
-            <span>{rung.label}</span>
-          </button>
-        ))}
+      <div className="ladder" role="group" aria-label="First step options">
+        {RUNGS.map((rung) => {
+          const selected = step === rung.id;
+          return (
+            <button
+              key={rung.id}
+              type="button"
+              className="rung"
+              data-testid={rung.testId}
+              aria-pressed={selected}
+              onClick={() => onSelectStep(rung.id)}
+            >
+              <span>{rung.label}</span>
+              {selected && <CheckIcon size={18} />}
+            </button>
+          );
+        })}
       </div>
 
       <div className="meter-card">
@@ -53,19 +57,27 @@ export function ChooseStepScreen({
             How awkward will asking feel?
           </label>
           <div className="meter-val-group">
-            {demo && <span className="fictional-tag">Fictional example</span>}
-            <span className="meter-val">{awkward}/10</span>
+            {demo && <span className="fictional-note">Fictional example</span>}
+            <span className="meter-val">
+              {awkward === null ? '–' : `${awkward}/10`}
+            </span>
           </div>
         </div>
         <input
           id="awkward-slider"
-          className="slider-input"
+          className={`slider-input${awkward === null ? ' is-unset' : ''}`}
           data-testid="awkward-slider"
           type="range"
           min={1}
           max={10}
-          value={awkward}
+          value={awkward ?? 5}
+          aria-valuetext={awkward === null ? 'Not rated yet' : `${awkward} out of 10`}
           onChange={(e) => onChangeAwkward(Number(e.target.value))}
+          onClick={(e) => {
+            if (awkward === null) {
+              onChangeAwkward(Number(e.currentTarget.value));
+            }
+          }}
         />
         <div className="meter-ends">
           <span>1 chill</span>
@@ -80,7 +92,7 @@ export function ChooseStepScreen({
           data-testid="build-pass"
           onClick={onBuildPass}
         >
-          Build my +1 Pass
+          Make a +1 Pass
         </button>
         <button type="button" className="text-link" onClick={onSolo}>
           Continue on my own
