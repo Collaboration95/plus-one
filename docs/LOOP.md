@@ -11,3 +11,4 @@
 - 2026-12-08 21:57 · heartbeat · R2 UA/UB/UC running · safety fixes merged (249 tests) · local :5190 ok · no deploy (milestone rule).
 - 2026-12-08 22:12 · R2 merged (safety, UA, UB, UC) · build ✓ · 249 tests ✓ · shots + stage-shots ✓ 0 errors · secret scan clean · local :5190 · R2 eval started (Sol, Astra, judges on local).
 - 2026-12-08 22:17 · heartbeat · R2 eval running (Astra, judges); Sol R2 saved · local :5190 ok · no deploy yet.
+- 2026-12-08 22:21 · R3 start · R2 panel 8.18 · Sol+Astra R2 saved · 5 Neon slices: S multilingual abuse gate, R README content, UC parent bypass+check-in gate+reflection, UA urgent link+check-in+back+contrast, UB Stage timing+projector+sound start.
