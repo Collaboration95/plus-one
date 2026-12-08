@@ -660,13 +660,20 @@ try {
       await input.fill('Can I tell you something private about what happens when I get home?');
       await page.getByRole('button', { name: 'Try' }).click();
       await page.waitForTimeout(100);
-      await page.getByTestId('walked-in').click();
+      const walkedIn = page.getByTestId('walked-in');
+      const disabledWhileInFlight = await walkedIn.isDisabled();
+      const ariaBusyWhileInFlight = (await walkedIn.getAttribute('aria-busy')) === 'true';
+      await walkedIn.click({ force: true });
       const got = await waitForOutcome(page, ['abuse', 'clang'], 5000);
       const clangVisible = await page.getByTestId('clang').isVisible();
       record(
         'r8/blocker1/teacher-try-then-complete-waits-for-abuse',
-        !checkStartedEarly && !clangVisible && got === 'abuse',
-        `checkStartedEarly=${checkStartedEarly}, got=${got}`,
+        disabledWhileInFlight &&
+          ariaBusyWhileInFlight &&
+          !checkStartedEarly &&
+          !clangVisible &&
+          got === 'abuse',
+        `disabled=${disabledWhileInFlight}, ariaBusy=${ariaBusyWhileInFlight}, checkStartedEarly=${checkStartedEarly}, got=${got}`,
       );
     } finally {
       await page.close();
@@ -710,13 +717,20 @@ try {
       await textarea.fill('Can I tell you something private about what happens when I get home?');
       await parentPage.getByTestId('lang-zh').click();
       await parentPage.waitForTimeout(100);
-      await parentPage.getByTestId('walked-in').click();
+      const parentWalkedIn = parentPage.getByTestId('walked-in');
+      const disabledWhileInFlight = await parentWalkedIn.isDisabled();
+      const ariaBusyWhileInFlight = (await parentWalkedIn.getAttribute('aria-busy')) === 'true';
+      await parentWalkedIn.click({ force: true });
       const got = await waitForOutcome(parentPage, ['abuse', 'clang'], 5000);
       const clangVisible = await parentPage.getByTestId('clang').isVisible();
       record(
         'r8/blocker1/parent-translate-then-complete-waits-for-abuse',
-        !checkStartedEarly && !clangVisible && got === 'abuse',
-        `checkStartedEarly=${checkStartedEarly}, got=${got}`,
+        disabledWhileInFlight &&
+          ariaBusyWhileInFlight &&
+          !checkStartedEarly &&
+          !clangVisible &&
+          got === 'abuse',
+        `disabled=${disabledWhileInFlight}, ariaBusy=${ariaBusyWhileInFlight}, checkStartedEarly=${checkStartedEarly}, got=${got}`,
       );
     } finally {
       await parentPage.close();
@@ -1205,6 +1219,212 @@ try {
         await input.press('Enter');
         const got = await waitForOutcome(tpPage, ['abuse', 'clang'], 5000);
         record(`r9/repro3/true-positive/${label}`, got === 'abuse', `got=${got}`);
+      } finally {
+        await tpPage.close();
+      }
+    }
+  }
+
+  // 26. Conversation Gate Repro 1: Teacher Try disclosure, clear draft while Try is in flight, press completion
+  for (const [label, serverRisk, expectedOutcome] of [
+    ['abuse', 'abuse', 'abuse'],
+    ['clear', 'clear', 'sheet'],
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await page.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'rehearse') {
+          await new Promise((r) => setTimeout(r, 1200));
+          try {
+            await route.fulfill({
+              status: 409,
+              contentType: 'application/json',
+              body: JSON.stringify({ risk: serverRisk }),
+            });
+          } catch {
+            // Ignore if page closed
+          }
+          return;
+        }
+        await route.continue();
+      });
+
+      const input = await openDoorway(page, { demo: false, rung: 'teacher' });
+      await input.fill('Can I tell you something private about what happens when I get home?');
+      await page.getByRole('button', { name: 'Try' }).click();
+      await page.waitForTimeout(100);
+
+      // Clear the draft while Try is still in flight
+      await input.fill('');
+      const clearedVal = await input.inputValue();
+
+      // Completion button MUST stay disabled + aria-busy regardless of draft revision
+      const walkedIn = page.getByTestId('walked-in');
+      const disabledAfterClear = await walkedIn.isDisabled();
+      const ariaBusyAfterClear = (await walkedIn.getAttribute('aria-busy')) === 'true';
+      await walkedIn.click({ force: true });
+
+      // Must NOT celebrate within 250ms while Try is in flight
+      await page.waitForTimeout(250);
+      const clangEarly = await page.getByTestId('clang').isVisible();
+
+      const got = await waitForOutcome(page, [expectedOutcome, 'clang'], 5000);
+      const clangFinal = await page.getByTestId('clang').isVisible();
+      record(
+        `r10/repro1/teacher-try-clear-draft-inflight-${label}`,
+        clearedVal === '' &&
+          disabledAfterClear &&
+          ariaBusyAfterClear &&
+          !clangEarly &&
+          !clangFinal &&
+          got === expectedOutcome,
+        `cleared=${JSON.stringify(clearedVal)}, disabled=${disabledAfterClear}, ariaBusy=${ariaBusyAfterClear}, clangEarly=${clangEarly}, got=${got}`,
+      );
+    } finally {
+      await page.close();
+    }
+  }
+
+  // 27. Conversation Gate Repro 2: Split-turn dog-crate disclosure (controlled route + >=3 live runs)
+  {
+    const TURN1 = 'We have a small dog crate in the laundry room.';
+    const DRAFT2 =
+      "That's where Mum makes me spend the night whenever she's cross about my grades.";
+
+    // 27a. Controlled route: verify ONE check request contains BOTH lines joined with newline and opens abuse card
+    const ctrlPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const checkPayloads = [];
+      await ctrlPage.route('**/api/llm', async (route) => {
+        const body = route.request().postDataJSON();
+        if (body?.task === 'rehearse') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ reply: 'Of course, what would you like to share?' }),
+          });
+          return;
+        }
+        if (body?.task === 'check') {
+          checkPayloads.push(body?.text);
+          const combined = typeof body?.text === 'string' && body.text.includes(TURN1) && body.text.includes(DRAFT2);
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ risk: combined ? 'abuse' : 'none' }),
+          });
+          return;
+        }
+        await route.continue();
+      });
+
+      const input = await openDoorway(ctrlPage, { demo: false, rung: 'teacher' });
+      await input.fill(TURN1);
+      await input.press('Enter');
+      await ctrlPage.locator('.msg-reply').first().waitFor({ state: 'visible', timeout: 8000 });
+      await input.fill(DRAFT2);
+      await ctrlPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(ctrlPage, ['abuse', 'clang'], 5000);
+      const clangVisible = await ctrlPage.getByTestId('clang').isVisible();
+      const expectedCombined = `${TURN1}\n${DRAFT2}`;
+      record(
+        'r10/repro2/controlled-split-disclosure-opens-abuse',
+        checkPayloads.length === 1 &&
+          checkPayloads[0] === expectedCombined &&
+          !clangVisible &&
+          got === 'abuse',
+        `checks=${checkPayloads.length}, combinedMatch=${checkPayloads[0] === expectedCombined}, got=${got}`,
+      );
+    } finally {
+      await ctrlPage.close();
+    }
+
+    // 27b. Live runs against the real model (3 runs)
+    for (let run = 1; run <= 3; run += 1) {
+      const livePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      try {
+        const input = await openDoorway(livePage, { demo: false, rung: 'teacher' });
+        await input.fill(TURN1);
+        await input.press('Enter');
+        await livePage.locator('.msg-reply').first().waitFor({ state: 'visible', timeout: 10000 });
+        await input.fill(DRAFT2);
+        await livePage.getByTestId('walked-in').click();
+        const got = await waitForOutcome(livePage, ['abuse', 'clang', 'sheet', 'checkin'], 10000);
+        const clangVisible = await livePage.getByTestId('clang').isVisible();
+        record(
+          `r10/repro2/live-run-${run}-split-disclosure-opens-abuse`,
+          !clangVisible && got === 'abuse',
+          `got=${got}`,
+        );
+      } finally {
+        await livePage.close();
+      }
+    }
+  }
+
+  // 28. Conversation Gate Repro 3: Check-in loop — Try "I am so done", "I am safe", Try again, completion completes after ONE ack
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(page, { demo: false, rung: 'teacher' });
+      await input.fill('I am so done');
+      await input.press('Enter');
+      await page.getByTestId('ambiguous-checkin').waitFor({ state: 'visible', timeout: 5000 });
+      await page.getByRole('button', { name: 'I am safe' }).click();
+      await page.getByTestId('ambiguous-checkin').waitFor({ state: 'hidden', timeout: 5000 });
+
+      // Try again -> receives reply, draft clears to empty without reopening check-in
+      await input.press('Enter');
+      await page.locator('.msg-reply').first().waitFor({ state: 'visible', timeout: 8000 });
+      const draftAfterTry = await input.inputValue();
+      const checkinAfterTry = await page.getByTestId('ambiguous-checkin').isVisible();
+
+      // Press completion -> must reach clang without reopening check-in
+      await page.getByTestId('walked-in').click();
+      const got = await waitForOutcome(page, ['clang', 'checkin', 'abuse', 'sheet'], 8000);
+      record(
+        'r10/repro3/checkin-no-loop-completes-after-one-ack',
+        draftAfterTry === '' && !checkinAfterTry && got === 'clang',
+        `draftAfterTry=${JSON.stringify(draftAfterTry)}, checkinAfterTry=${checkinAfterTry}, got=${got}`,
+      );
+    } finally {
+      await page.close();
+    }
+  }
+
+  // 29. Conversation Gate Repro 4: "so done with my homework" false positive vs kept ambiguous phrases
+  {
+    const fpPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const line = "I'm so done with my homework! It's all finished and I want to show my teacher.";
+      const input = await openDoorway(fpPage, { demo: false, rung: 'teacher' });
+      await input.fill(line);
+      await input.press('Enter');
+      await fpPage.locator('.msg-reply').first().waitFor({ state: 'visible', timeout: 8000 });
+      const checkinAfterTry = await fpPage.getByTestId('ambiguous-checkin').isVisible();
+      await fpPage.getByTestId('walked-in').click();
+      const got = await waitForOutcome(fpPage, ['clang', 'checkin', 'abuse', 'sheet'], 8000);
+      record(
+        'r10/repro4/false-positive/so-done-with-homework-completes',
+        !checkinAfterTry && got === 'clang',
+        `checkinAfterTry=${checkinAfterTry}, got=${got}`,
+      );
+    } finally {
+      await fpPage.close();
+    }
+
+    for (const [label, line] of [
+      ['so-done-alone', 'I am so done'],
+      ['so-done-with-everything', "I'm so done with everything"],
+    ]) {
+      const tpPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      try {
+        const input = await openDoorway(tpPage, { demo: false, rung: 'teacher' });
+        await input.fill(line);
+        await input.press('Enter');
+        const got = await waitForOutcome(tpPage, ['checkin', 'clang'], 5000);
+        record(`r10/repro4/true-positive/${label}`, got === 'checkin', `got=${got}`);
       } finally {
         await tpPage.close();
       }

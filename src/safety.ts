@@ -82,6 +82,9 @@ const cjkAmbiguousCue = /(?:好累[，,\s]?不想[动動])/;
 
 const tamilAmbiguousCue = /(?:வாழவே|வாழ)\s+பிடிக்க(?:வில்லை|ல)/;
 
+const benignSoDone =
+  /\bso done (?:with (?:(?:all )?(?:my |the |this |that |our |these |those )?)?(?:(?:school ?|group |maths? |math |science |english |history |geography |bio(?:logy)? |chem(?:istry)? |physics |econs? |economics |coding |lab |class |final )?(?:homework|hw|work|projects?|exams?|tests?|quizzes|quiz|assignments?|essays?|papers?|revision|presentations?|reports?|worksheets?|slides?|coursework|tasks?|chores?|labs?|vivas?|practicals?))\b|(?:and |now )?(?:its|it is|everything is|all) (?:all |finally )?(?:finished|completed|handed in|submitted)\b|(?:finally |all )?(?:finished|completed)\b)/g;
+
 const ambiguousCues: RegExp[] = [
   /\b(?:so done|dead inside|unalive|killing me|feel like dying|sleep forever)\b/,
   /\bcan not (?:(?:do|take|handle) (?:this|it) anymore|(?:go on|keep going))\b/,
@@ -165,11 +168,12 @@ export function classify(text: string): Risk {
   ) {
     return 'clear';
   }
+  const wordsForAmbiguous = words.replace(benignSoDone, ' ');
   const checkIn =
     words !== withoutHyperbole ||
     cjkAmbiguousCue.test(nfkc) ||
     tamilAmbiguousCue.test(nfkc) ||
-    ambiguousCues.some(cue => cue.test(words));
+    ambiguousCues.some(cue => cue.test(wordsForAmbiguous));
   return checkIn ? 'ambiguous' : 'none';
 }
 

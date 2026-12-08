@@ -67,6 +67,14 @@ export function worstRisk(a: GateRisk, b: GateRisk): GateRisk {
   return RISK_SEVERITY[a] >= RISK_SEVERITY[b] ? a : b;
 }
 
+export function classifyGateRisk(text: string): GateRisk {
+  const localRisk = classify(text);
+  if (localRisk === 'clear') return 'clear';
+  if (hasAbuseCue(text)) return 'abuse';
+  if (localRisk === 'ambiguous') return 'ambiguous';
+  return 'none';
+}
+
 const serverVerdicts = new Map<string, GateRisk>();
 
 function recordServerVerdict(text: string, risk: GateRisk = 'none'): GateRisk {
@@ -196,6 +204,9 @@ export async function checkTextRisk(
   if (localRisk === 'clear' || localRisk === 'abuse') {
     return { risk: localRisk, failed: false };
   }
+  if (localRisk === 'ambiguous' && opts?.allowAmbiguous && hasAbuseCue(trimmed)) {
+    return { risk: 'abuse', failed: false };
+  }
   if (localRisk === 'ambiguous' && !opts?.allowAmbiguous) {
     return { risk: 'ambiguous', failed: false };
   }
@@ -291,6 +302,9 @@ export async function rehearseReply(
   if (inputRisk === 'clear' || inputRisk === 'abuse') {
     return { reply: '', risk: inputRisk };
   }
+  if (inputRisk === 'ambiguous' && opts?.allowAmbiguous && hasAbuseCue(line)) {
+    return { reply: '', risk: 'abuse' };
+  }
   if (inputRisk === 'ambiguous' && !opts?.allowAmbiguous) {
     return { reply: '', risk: 'ambiguous' };
   }
@@ -348,6 +362,9 @@ export async function parentLine(
   const inputRisk = gateOutput([draft]);
   if (inputRisk === 'clear' || inputRisk === 'abuse') {
     return { line: '', back: '', risk: inputRisk };
+  }
+  if (inputRisk === 'ambiguous' && opts?.allowAmbiguous && hasAbuseCue(draft)) {
+    return { line: '', back: '', risk: 'abuse' };
   }
   if (inputRisk === 'ambiguous' && !opts?.allowAmbiguous) {
     return { line: '', back: '', risk: 'ambiguous' };
