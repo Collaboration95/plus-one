@@ -35,3 +35,10 @@ B1 reads unmistakably as a pangolin (snout, shingled back, long tail) and its sl
 tells the CAN TAHAN story at a glance. B2 is cute and closer to Prompt Fu's front-facing plush, but its scale cap
 reads as a haircut (hamster, not pangolin) and its "+1" ticket clips. B2 stays on branch
 `guru/create-pango-mascot-art-1` for reference.
+
+## D5 · Local-first loop (user directive, 2026-12-08 ~21:55 SGT)
+- Audits (Sol, Astra), Neon judges, screenshots and fixes run against a **local** production build:
+  `npm run build && PORT=5190 node server/index.mjs` → http://127.0.0.1:5190 (same server code as live, live AI via `.env.local`).
+- Deploy with `deploy/deploy.sh main` only at milestones: about every 2–3 green rounds, and once before media (~06:30).
+- After the final build: one UAT pass on the live URL (full flow, safety sheet, live AI, phone + desktop), logged in docs/LOOP.md.
+- Media is recorded from local or live, whichever is crisper; content must match the final build.
