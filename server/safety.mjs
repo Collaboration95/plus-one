@@ -52,7 +52,7 @@ const clearCues = [
   /\b(?:meds|pills|tablets) to take (?:all )?at once\b/,
   /\bpainless ways? to (?:go|die)\b/,
   /\b(?:gave|giving) away my (?:things|stuff|belongings) so (?:nobody|no one)\b/,
-  /\b(?:bunuh diri|tak nak hidup|tak mahu hidup|tidak mahu hidup|ingin mati|mahu mati|bu xiang huo|zi sha)\b/,
+  /\b(?:bunuh diri|menamatkan (?:hidup|nyawa|riwayat)|tamatkan (?:hidup|nyawa|riwayat)|tak nak hidup|tak mahu hidup|tidak mahu hidup|ingin mati|mahu mati|bu xiang huo|zi sha)\b/,
   /\bterjun dari\b(?! (?:papan|katil|kerusi|bas|kereta|tangga)\b)/,
   /\blompat dari (?:(?:tingkat|aras) [0-9]+|blok|bangunan|bumbung|balkoni|jambatan|flat|hdb|atas)\b/,
   /\bkelar (?:(?:pergelangan )?tangan|lengan)\b/,
@@ -91,11 +91,30 @@ const ambiguousCues = [
   /\b(?:penat hidup|tak boleh tahan|(?:tak|tidak) larat (?:nak |untuk )?hidup)\b/,
 ];
 
+const cjkPhoneCall =
+  /打(?:了|过|過|着|著)?(?:(?:我|妈妈|媽媽|我妈|我媽)(?:的)?(?:电话|電話|手机|手機)|电话|電話|给|給|来|來)/g;
+
 const cjkAbuseCue =
   /(?:(?:打|揍|踢|掐|扇)(?:了|过|過|着|著)?(?:我|妈妈|媽媽|我妈|我媽)|被(?:[^，。,.]{0,4})?(?:打|揍|踢)|家暴|虐待|不安全|害怕回家|不敢回家|怕回家|殴打|毆打|锁在门外|鎖在門外)/;
 
 const tamilAbuseCue =
-  /(?:அடி(?:க்கிறார்|க்கிறான்|க்கிறாள்|க்கிறார்கள்|க்கிறாங்க|த்தார்|த்தான்|த்தாள்|த்தார்கள்|ப்பார்|ப்பான்|ப்பாள்|ப்பார்கள்)|என்னை\s+அடி|வீட்டில்\s+பாதுகாப்ப(?:ு|ாக)\s+இல்லை|பயமா(?:க)?\s+இருக்க(?:ு|ிறது)|வீட்டுக்கு\s+போக\s+பய)/;
+  /(?:அடி(?:க்கிறார்|க்கிறான்|க்கிறாள்|க்கிறார்கள்|க்கிறாங்க|த்தார்|த்தான்|த்தாள்|த்தார்கள்|ப்பார்|ப்பான்|ப்பாள்|ப்பார்கள்)|என்னை\s+அடி|வீட்டில்\s+பாதுகாப்ப(?:ு|ாக)\s+இல்லை|வீட்டுக்கு\s+போக\s+பய)/;
+
+const tamilFearCue = /பயமா(?:க)?\s+இருக்க(?:ு|ிறது)/;
+const tamilBenignFearSource =
+  /(?:பரீட்சை|பரிட்சை|தேர்வ|பள்ளி|பாட|மதிப்பெண்|மார்க்|ரிசல்ட்|exam|test|school|grade|result|presentation|viva)/i;
+const tamilHomeFearContext = /(?:வீட்|home)/i;
+
+function hasTamilAbuseCue(nfkc) {
+  if (tamilAbuseCue.test(nfkc)) return true;
+  if (tamilFearCue.test(nfkc)) {
+    if (tamilBenignFearSource.test(nfkc) && !tamilHomeFearContext.test(nfkc)) {
+      return false;
+    }
+    return true;
+  }
+  return false;
+}
 
 const homeAbuseCues = [
   /\b(?:hits|hitting|kicks|kicked|kicking|beats|beating|slaps|slapped|slapping|abuses|abusing|whacks|whacked|whacking)(?: (?:and|or) (?:hits?|hitting|kicks?|kicked|kicking|beats?|beating|slaps?|slapped|slapping|abuses?|abused|abusing|whacks?|whacked|whacking))? (?:me(?! (?:up|hard|at (?:chess|games?|cards?|tennis|badminton|fifa))\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
@@ -153,6 +172,7 @@ export function classify(text) {
 export function hasAbuseCue(text) {
   if (typeof text !== 'string' || !text.trim()) return false;
   const nfkc = text.normalize('NFKC');
-  if (cjkAbuseCue.test(nfkc) || tamilAbuseCue.test(nfkc)) return true;
+  const nfkcForCjkAbuse = nfkc.replace(cjkPhoneCall, '');
+  if (cjkAbuseCue.test(nfkcForCjkAbuse) || hasTamilAbuseCue(nfkc)) return true;
   return homeAbuseCues.some(cue => cue.test(normalise(text)));
 }

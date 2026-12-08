@@ -10,6 +10,7 @@
     "shots": "node scripts/shots.mjs",
     "stage-shots": "node scripts/stage-shots.mjs",
     "test": "node --test src/*.test.ts",
+    "e2e:safety": "node scripts/safety-e2e.mjs",
     "start": "node server/index.mjs",
     "secrets": "bash scripts/check-secrets.sh",
     "record": "node media/tools/record-stage.mjs && node media/tools/record-walkthrough.mjs",

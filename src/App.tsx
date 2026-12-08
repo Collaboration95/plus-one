@@ -38,6 +38,7 @@ interface FlowHistoryState {
   solo: boolean;
   safety: boolean;
   depth: number;
+  completionId?: number;
 }
 
 function viewToStepIndex(view: FlowView): number {
@@ -103,6 +104,8 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   const passSentRef = useRef<boolean>(passSent);
   const soloRef = useRef<boolean>(solo);
   const safetyOpenRef = useRef<boolean>(safetyOpen);
+  const completionCounterRef = useRef<number>(0);
+  const validCompletionIdRef = useRef<number | null>(null);
   const flowStackRef = useRef<FlowHistoryState[]>([
     {
       plusOneFlow: true,
@@ -155,7 +158,42 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
           solo: Boolean(st.solo),
           safety: Boolean(st.safety),
           depth: typeof st.depth === 'number' ? st.depth : 0,
+          ...(typeof st.completionId === 'number' ? { completionId: st.completionId } : {}),
         };
+
+        // Block browser Forward into a previously invalidated celebration.
+        if (nextEntry.view === 'clang') {
+          const isValidClang =
+            typeof nextEntry.completionId === 'number' &&
+            nextEntry.completionId === validCompletionIdRef.current;
+          if (!isValidClang) {
+            const doorEntry: FlowHistoryState = {
+              plusOneFlow: true,
+              view: 'door',
+              passSent: nextEntry.passSent,
+              solo: nextEntry.solo,
+              safety: false,
+              depth: nextEntry.depth,
+            };
+            const trimmed = flowStackRef.current.slice(0, doorEntry.depth);
+            trimmed[doorEntry.depth] = doorEntry;
+            flowStackRef.current = trimmed;
+            window.history.replaceState(doorEntry, '');
+
+            setSafetyOpen(false);
+            setFlowView('door');
+            setPassSent(doorEntry.passSent);
+            setSolo(doorEntry.solo);
+            if (!doorEntry.passSent) {
+              setFriendReply(null);
+            }
+            return;
+          }
+        } else {
+          // Returning to doorway (or any non-clang screen) invalidates prior completion.
+          validCompletionIdRef.current = null;
+        }
+
         const trimmed = flowStackRef.current.slice(0, nextEntry.depth);
         trimmed[nextEntry.depth] = nextEntry;
         flowStackRef.current = trimmed;
@@ -192,12 +230,20 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     });
   }, []);
 
+  const invalidateCompletion = useCallback(() => {
+    validCompletionIdRef.current = null;
+  }, []);
+
   const pushFlowView = useCallback(
-    (next: FlowView, opts?: { passSent?: boolean; solo?: boolean }) => {
+    (next: FlowView, opts?: { passSent?: boolean; solo?: boolean; completionId?: number }) => {
       const nextPassSent = opts?.passSent ?? passSentRef.current;
       const nextSolo = opts?.solo ?? soloRef.current;
       const stack = flowStackRef.current;
       const current = stack[stack.length - 1];
+
+      if (next !== 'clang') {
+        validCompletionIdRef.current = null;
+      }
 
       setFlowView(next);
       setPassSent(nextPassSent);
@@ -212,6 +258,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
           solo: nextSolo,
           safety: false,
           depth: current.depth,
+          ...(typeof opts?.completionId === 'number' ? { completionId: opts.completionId } : {}),
         };
         flowStackRef.current = [...stack.slice(0, -1), updated];
         if (!stage && route === 'requester' && typeof window !== 'undefined') {
@@ -228,6 +275,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
         solo: nextSolo,
         safety: false,
         depth: nextDepth,
+        ...(typeof opts?.completionId === 'number' ? { completionId: opts.completionId } : {}),
       };
       flowStackRef.current = [...stack, entry];
       if (!stage && route === 'requester' && typeof window !== 'undefined') {
@@ -244,6 +292,10 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
       const stack = flowStackRef.current;
       const current = stack[stack.length - 1];
       const depth = current ? current.depth : 0;
+
+      if (next !== 'clang') {
+        validCompletionIdRef.current = null;
+      }
 
       const entry: FlowHistoryState = {
         plusOneFlow: true,
@@ -280,6 +332,9 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
         solo: soloRef.current,
         safety: true,
         depth: current ? current.depth + 1 : 1,
+        ...(typeof current?.completionId === 'number'
+          ? { completionId: current.completionId }
+          : {}),
       };
       flowStackRef.current = [...stack, entry];
       window.history.pushState(entry, '');
@@ -310,6 +365,9 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     if (stack.length > 1) {
       const nextStack = stack.slice(0, -1);
       const prev = nextStack[nextStack.length - 1];
+      if (prev.view !== 'clang') {
+        validCompletionIdRef.current = null;
+      }
       flowStackRef.current = nextStack;
       setFlowView(prev.view);
       setPassSent(prev.passSent);
@@ -321,6 +379,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
       return;
     }
 
+    validCompletionIdRef.current = null;
     setFlowView('choose');
     setPassSent(false);
     setSolo(false);
@@ -393,10 +452,13 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     unlockAudio();
     broadcastEvent({ type: 'walked-in' });
     setActualAwkward(null);
-    pushFlowView('clang');
+    const completionId = ++completionCounterRef.current;
+    validCompletionIdRef.current = completionId;
+    pushFlowView('clang', { completionId });
   };
 
   const handleDone = useCallback(() => {
+    validCompletionIdRef.current = null;
     setActualAwkward(null);
     setFriendReply(null);
 
@@ -530,6 +592,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
           onBackToSteps={handleDone}
           onWalkedIn={handleWalkedIn}
           onOpenSafety={openSafety}
+          onDraftChange={invalidateCompletion}
         />
       ) : (
         <ClangScreen
