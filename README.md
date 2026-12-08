@@ -12,7 +12,7 @@ A student might be ready to tell a tutor they're struggling, or to open a counse
 
 ## How it works
 
-1. **Choose your first step.** Pick a rung on the ladder—Talk to a friend, Tell my form teacher, School counsellor, mindline 1771, CHAT (youth check-in) or Tell a parent—rate how awkward asking will feel (1–10), and tap **Make a +1 Pass** (or **Continue on my own**).
+1. **Choose your first step.** Pick a rung on the ladder—Talk to a friend, Tell my tutor / form teacher, School counsellor, mindline 1771, CHAT (youth check-in) or Tell a parent—rate how awkward it will feel to ask a friend to come with you (1–10), and tap **Make a +1 Pass** (or **Continue on my own**).
 2. **Make a +1 Pass.** Tap boundary chips (`Zero questions`, `Don't read my screen`, `Kopi after`, `Just walk me to the door`), preview the message and optional neutral card link, send it yourself via **Open WhatsApp** or **Open Telegram**, and confirm **I sent it**.
 3. **Friend's card.** Your friend sees three concrete moves, "You're a friend, not their counsellor", and two equal choices—**I can come** or **I can't today**—replying in the existing chat with no explanation needed.
 4. **The door.** Walk up together or on your own—for example, `"Cher, got a minute?"` while your friend waits outside—with optional drawers to practise a first line (two turns) or, after an "Is it safe to tell them?" check, draft a Mandarin, Malay or Tamil line for a parent.

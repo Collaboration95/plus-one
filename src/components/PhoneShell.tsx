@@ -25,7 +25,9 @@ export function PhoneShell({
   safetyOverlay,
   children,
 }: PhoneShellProps) {
-  const showTopBar = Boolean(onBack) || (showDemoTag && !safetyOpen);
+  // The Demo tag floats when there is no Back button, so it never takes a layout row.
+  const showTopBar = Boolean(onBack);
+  const floatDemoTag = !onBack && showDemoTag && !safetyOpen;
 
   return (
     <div className={`page${stageMode ? ' is-stage' : ''}`}>
@@ -33,6 +35,11 @@ export function PhoneShell({
         className={`phone-frame${isFriend ? ' is-friend' : ''}${stageMode ? ' is-stage' : ''}`}
       >
         <div className="phone-content" aria-hidden={safetyOpen || undefined}>
+          {floatDemoTag && (
+            <span className="demo-corner-tag is-floating" aria-label="Demo mode">
+              Demo
+            </span>
+          )}
           {showTopBar && (
             <header className="phone-topbar">
               {onBack ? (

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { handleLlm } from './llm.mjs';
 
 const MAX_BODY_BYTES = 8 * 1024;
-const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_MAX = 60; // generous for judges sharing one venue Wi-Fi
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 
 const HTML_CSP = [

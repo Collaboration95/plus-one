@@ -41,3 +41,4 @@
 - 2026-12-09 00:37 · heartbeat · R8-S8 running (settle checks, no-key 503, oversized paste, false positives) · live 200 (main@d591532, e2e 34/34) · local 200 · keys OK.
 - 2026-12-09 00:41 · R8 S8 merged (5cc47d7: completion waits for/cancels Try+translate, worst verdict wins; no-key check → 503 → check-in; oversized paste rejected whole; farewell + Tamil supportive-mum false positives) · 433 tests · e2e 49/49 local · shots + stage-shots ✓ · SAFETY DEPLOY.
 - 2026-12-09 00:48 · R8 Sol trial take: demo 37.23 s / walkthrough 61.87 s, frames clean, no zoom, no Choose flash · fixes: label missing on title/end cards, clang audio +308 ms (walkthrough) / −48 ms (demo), 2 callouts → R8-MT2 media slice started.
+- 2026-12-09 00:53 · R7 scored 9.39 (PS 9.6) · lead: floating Demo tag, pinned Choose actions in short desktop frames, 'Tell my tutor / form teacher', hero refreshed, 60 req/min · 433 tests · shots + stage-shots ✓ · e2e 49/49 · DEPLOY.

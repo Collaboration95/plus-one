@@ -11,7 +11,7 @@ export interface RungItem {
 
 export const RUNGS: RungItem[] = [
   { id: 'friend', num: 1, label: 'Talk to a friend', testId: 'rung-friend' },
-  { id: 'teacher', num: 2, label: 'Tell my form teacher', testId: 'rung-teacher' },
+  { id: 'teacher', num: 2, label: 'Tell my tutor / form teacher', testId: 'rung-teacher' },
   { id: 'counsellor', num: 3, label: 'School counsellor', testId: 'rung-counsellor' },
   { id: 'mindline', num: 4, label: 'mindline 1771', testId: 'rung-mindline' },
   { id: 'chat', num: 5, label: 'CHAT (youth check-in)', testId: 'rung-chat' },

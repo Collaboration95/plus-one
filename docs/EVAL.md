@@ -62,3 +62,13 @@ Clinician 9.37 · Youth 9.21 · Funder 9.23 · Designer 9.38 · Tech 9.37. UI/UX
 3. Copy/hardening edges: counsellor pill says "walked you to the door" though its doorway is a booking message; Telegram link-off still sent an app URL; XFF trusted from any peer — Telegram and XFF fixed by lead this round; counsellor pill after UB7 merges.
 
 **Next plan (R7)**: merge UB7, counsellor pill, Astra R7 red-team result, then the 06:30 freeze + pre-media deploy.
+
+## Round 7 · 2026-12-09 ~01:00 SGT · panel 9.39 / 10 (+0.08) · PS gate PASS (9.6)
+Clinician 9.44 · Youth 9.27 · Funder 9.32 · Designer 9.42 · Tech 9.48. Safety: Astra R7 (docs/audits/R7-astra.md) → S8 merged and deployed; live `npm run e2e:safety` 49/49. Sol R8 trial take: demo 37.23 s, walkthrough 61.87 s, frames clean; label/sync fixes in MT2.
+
+**Top 3 weaknesses**
+1. No primary youth quotes or lived-experience co-review yet (pilot week 1); partners and costs are unconfirmed placeholders. Not fixable by building; stated honestly in README.
+2. Desktop frame: in `?demo=1` the Demo tag took a layout row and pushed "Continue on my own" under the footer; short laptop windows clipped the Choose actions. Fixed by lead (floating Demo tag in the footer, pinned Choose actions when the desktop frame is under 800 px).
+3. Teacher rung skewed secondary-school ("Tell my form teacher") for a 16–25 audience; hero was stale; 30 req/min could throttle judges on one venue Wi-Fi. Fixed by lead ("Tell my tutor / form teacher", hero refreshed from stage-06, 60 req/min).
+
+**Next plan**: MT2 media sync + label; Astra R8 final red-team; 06:30 freeze + pre-media deploy; media from 07:00.
