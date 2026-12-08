@@ -108,6 +108,10 @@ async function main() {
     // 1. Choose step (demo mode: teacher selected, 8/10 with Fictional example)
     await page.goto(`${BASE_URL}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });
     await page.getByTestId('rung-teacher').waitFor({ state: 'visible' });
+    const chooseLabel = await page.locator('.meter-label').textContent();
+    if (chooseLabel?.trim() !== 'How awkward will asking a friend feel?') {
+      errors.push(`Unexpected Choose label: ${JSON.stringify(chooseLabel)}`);
+    }
     await shot('01-choose-step.png');
 
     // 2. Build the +1 Pass (with "Need urgent help now?" above sharing)
@@ -153,11 +157,40 @@ async function main() {
     await page.getByTestId('walked-in').waitFor({ state: 'visible' });
     await shot('06-doorway-teacher.png');
 
-    // 7. Clang + reflection — wait for landed phase (or ~1.5s) before capturing
+    // 7. Clang + reflection — verify 64px CLANG! sits below landed plate, then capture rating state
     await page.getByTestId('walked-in').click();
     await page.getByTestId('clang').waitFor({ state: 'visible' });
+    const clangPill = await page.locator('.clang-screen .status-pill').textContent();
+    if (clangPill?.trim() !== 'Your +1 came with you.') {
+      errors.push(`Unexpected Clang completion pill: ${JSON.stringify(clangPill)}`);
+    }
+    const clangQuestion = await page.locator('.reflection-question').textContent();
+    if (clangQuestion?.trim() !== 'How awkward did asking a friend feel?') {
+      errors.push(`Unexpected Clang reflection question: ${JSON.stringify(clangQuestion)}`);
+    }
     try {
-      await page.locator('[data-clang-phase="landed"]').waitFor({ state: 'visible', timeout: 2500 });
+      await page.getByTestId('clang-word').waitFor({ state: 'visible', timeout: 2500 });
+      await page.waitForTimeout(160);
+      const clangGeometry = await page.evaluate(() => {
+        const word = document.querySelector('[data-testid="clang-word"]');
+        const svg = document.querySelector('.clang-stage svg');
+        if (!word || !svg) return null;
+        const wordStyle = window.getComputedStyle(word);
+        const wordRect = word.getBoundingClientRect();
+        const svgRect = svg.getBoundingClientRect();
+        return {
+          fontSize: parseFloat(wordStyle.fontSize),
+          gapBelowSvg: Math.round(wordRect.top - svgRect.bottom),
+        };
+      });
+      if (!clangGeometry || clangGeometry.fontSize < 63) {
+        errors.push(`CLANG! font-size expected 64px, got ${JSON.stringify(clangGeometry)}`);
+      }
+      if (!clangGeometry || clangGeometry.gapBelowSvg < 10) {
+        errors.push(`CLANG! must sit ~16px below landed plate, got ${JSON.stringify(clangGeometry)}`);
+      }
+      await page.screenshot({ path: path.join(SHOTS_DIR, '07a-clang-impact.png') });
+      console.log('saved 07a-clang-impact.png');
       await page.locator('[data-testid="clang-word"]').waitFor({ state: 'hidden', timeout: 1500 }).catch(() => {});
       await page.waitForTimeout(300);
     } catch {
@@ -219,8 +252,23 @@ async function main() {
     if (!safetyText?.includes('Call 995')) {
       errors.push('Safety sheet missing "Call 995"');
     }
-    if (!safetyText?.includes('Call or WhatsApp 6669 1771')) {
-      errors.push('Safety sheet missing "Call or WhatsApp 6669 1771"');
+    if (!safetyText?.includes('WhatsApp 6669 1771')) {
+      errors.push('Safety sheet missing "WhatsApp 6669 1771"');
+    }
+    if (!safetyText?.includes('Call 1771')) {
+      errors.push('Safety sheet missing "Call 1771"');
+    }
+    const mindlineWaAria = await page
+      .locator('[data-testid="safety-sheet"] a[href="https://wa.me/6566691771"]')
+      .getAttribute('aria-label');
+    if (mindlineWaAria !== 'WhatsApp mindline 6669 1771') {
+      errors.push(`Mindline WhatsApp aria-label expected "WhatsApp mindline 6669 1771", got ${JSON.stringify(mindlineWaAria)}`);
+    }
+    const rowOrder = await page
+      .locator('[data-testid="safety-sheet"] .safety-name')
+      .allTextContents();
+    if (rowOrder.join(' | ') !== 'Emergency ambulance | SOS 1767 | SOS CareText | mindline 1771') {
+      errors.push(`Unexpected safety row order: ${JSON.stringify(rowOrder)}`);
     }
     if (safetyText?.includes('6389')) {
       errors.push('Safety sheet must never include 6389 2222');
@@ -293,7 +341,7 @@ async function main() {
     }
     await shot('13-ambiguous-checkin.png');
 
-    // 14. Mindline remote rung pass text (default message + chip-door unselected + urgent link)
+    // 14. Mindline + CHAT remote rung pass text (door chip hidden entirely)
     await page.getByTestId('back').click();
     await page.getByTestId('rung-mindline').waitFor({ state: 'visible' });
     await page.getByTestId('rung-mindline').click();
@@ -303,11 +351,41 @@ async function main() {
     if (!mindlineMsg.includes('Can you sit with me while I reach out? Zero questions.')) {
       errors.push(`Unexpected mindline pass message: ${JSON.stringify(mindlineMsg)}`);
     }
-    const doorChipPressed = await page.getByTestId('chip-door').getAttribute('aria-pressed');
-    if (doorChipPressed !== 'false') {
-      errors.push(`Expected chip-door aria-pressed="false" for mindline, got ${doorChipPressed}`);
+    if ((await page.getByTestId('chip-door').count()) !== 0) {
+      errors.push('Expected chip-door to be hidden for mindline');
     }
     await shot('14-mindline-pass.png');
+
+    await page.getByTestId('back').click();
+    await page.getByTestId('rung-chat').waitFor({ state: 'visible' });
+    await page.getByTestId('rung-chat').click();
+    await page.getByTestId('build-pass').click();
+    await page.getByTestId('pass-preview').waitFor({ state: 'visible' });
+    if ((await page.getByTestId('chip-door').count()) !== 0) {
+      errors.push('Expected chip-door to be hidden for CHAT');
+    }
+
+    // 15. Stage reply gate (stage=1 hides friend-coming until BroadcastChannel friend-reply arrives)
+    await page.goto(`${BASE_URL}/?demo=1&clean=1&stage=1#/`, { waitUntil: 'networkidle' });
+    await page.getByTestId('build-pass').click();
+    await page.getByTestId('send-whatsapp').click();
+    await page.getByTestId('sent-confirm').click();
+    await page.getByTestId('waiting-for-reply').waitFor({ state: 'visible' });
+    if ((await page.getByTestId('friend-coming').count()) !== 0) {
+      errors.push('Stage mode must hide friend-coming until friend-reply arrives');
+    }
+    await page.getByTestId('go-solo').waitFor({ state: 'visible' });
+    await shot('03b-stage-waiting-reply.png');
+    await page.evaluate(() => {
+      const ch = new BroadcastChannel('plus-one');
+      ch.postMessage({ type: 'friend-reply', yes: true });
+      ch.close();
+    });
+    await page.getByTestId('requester-friend-reply').waitFor({ state: 'visible' });
+    await page.getByTestId('friend-coming').waitFor({ state: 'visible' });
+    if ((await page.getByTestId('waiting-for-reply').count()) !== 0) {
+      errors.push('Waiting row should be replaced once friend-reply arrives');
+    }
 
     // 4 & 5. Standalone Friend's Wingman card (#/friend)
     await page.goto(`${BASE_URL}/?demo=1&clean=1#/friend`, { waitUntil: 'networkidle' });
@@ -334,13 +412,90 @@ async function main() {
       errors.push(`Everyday slider aria-valuetext after move expected "6 out of 10", got ${JSON.stringify(sliderAriaAfter)}`);
     }
 
-    // Check-in scroll check at 320x568 (scrolls inside screen-body, never under footer)
+    // Compact viewport 375x667 Choose shot (actions pinned above safety footer without scrolling)
+    const compactContext = await browser.newContext({
+      viewport: { width: 375, height: 667 },
+      deviceScaleFactor: 1,
+    });
+    const compactPage = await compactContext.newPage();
+    compactPage.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        errors.push(`compact console.error: ${msg.text()}`);
+      }
+    });
+    compactPage.on('pageerror', (err) => {
+      errors.push(`compact pageerror: ${err.message}`);
+    });
+    await compactPage.goto(`${BASE_URL}/?clean=1#/`, { waitUntil: 'networkidle' });
+    await compactPage.getByTestId('rung-teacher').waitFor({ state: 'visible' });
+    await settle(compactPage);
+    const compactBounds = await compactPage.evaluate(() => {
+      const footer = document.querySelector('.phone-footer');
+      const primary = document.querySelector('[data-testid="build-pass"]');
+      const soloBtn = Array.from(document.querySelectorAll('.choose-actions button')).find(
+        (b) => b.textContent?.trim() === 'Continue on my own',
+      );
+      if (!footer || !primary || !soloBtn) return null;
+      const f = footer.getBoundingClientRect();
+      const p = primary.getBoundingClientRect();
+      const s = soloBtn.getBoundingClientRect();
+      return {
+        footerTop: Math.round(f.top),
+        primaryHeight: Math.round(p.height),
+        primaryBottom: Math.round(p.bottom),
+        soloHeight: Math.round(s.height),
+        soloBottom: Math.round(s.bottom),
+        gap: Math.round(s.top - p.bottom),
+      };
+    });
+    if (
+      !compactBounds ||
+      compactBounds.primaryHeight < 48 ||
+      compactBounds.soloHeight < 44 ||
+      compactBounds.soloBottom > compactBounds.footerTop
+    ) {
+      errors.push(`Choose actions not cleanly pinned at 375x667: ${JSON.stringify(compactBounds)}`);
+    }
+    await compactPage.screenshot({ path: path.join(SHOTS_DIR, '01c-choose-375x667.png') });
+    console.log('saved 01c-choose-375x667.png');
+    await compactContext.close();
+
+    // Compact 320x568 Choose + Check-in scroll check
     const smallContext = await browser.newContext({
       viewport: { width: 320, height: 568 },
       deviceScaleFactor: 1,
     });
     const smallPage = await smallContext.newPage();
     await smallPage.goto(`${BASE_URL}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });
+    await smallPage.getByTestId('rung-teacher').waitFor({ state: 'visible' });
+    await settle(smallPage);
+    const smallChooseBounds = await smallPage.evaluate(() => {
+      const footer = document.querySelector('.phone-footer');
+      const primary = document.querySelector('[data-testid="build-pass"]');
+      const soloBtn = Array.from(document.querySelectorAll('.choose-actions button')).find(
+        (b) => b.textContent?.trim() === 'Continue on my own',
+      );
+      if (!footer || !primary || !soloBtn) return null;
+      const f = footer.getBoundingClientRect();
+      const p = primary.getBoundingClientRect();
+      const s = soloBtn.getBoundingClientRect();
+      return {
+        footerTop: Math.round(f.top),
+        primaryHeight: Math.round(p.height),
+        soloHeight: Math.round(s.height),
+        soloBottom: Math.round(s.bottom),
+      };
+    });
+    if (
+      !smallChooseBounds ||
+      smallChooseBounds.primaryHeight < 48 ||
+      smallChooseBounds.soloHeight < 44 ||
+      smallChooseBounds.soloBottom > smallChooseBounds.footerTop
+    ) {
+      errors.push(`Choose actions not cleanly pinned at 320x568: ${JSON.stringify(smallChooseBounds)}`);
+    }
+    await smallPage.screenshot({ path: path.join(SHOTS_DIR, '01d-choose-320x568.png') });
+    console.log('saved 01d-choose-320x568.png');
     await smallPage.getByRole('button', { name: 'Continue on my own' }).click();
     await smallPage.getByRole('button', { name: 'Practise first line' }).click();
     await smallPage.getByLabel('Try your first line').fill('want to die lah');
@@ -363,6 +518,53 @@ async function main() {
       errors.push(`AmbiguousCheckIn clips under footer at 320x568: ${JSON.stringify(smallBounds)}`);
     }
     await smallContext.close();
+
+    // Reduced motion + explicit sound=1 / Replay clang check
+    const reducedContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      reducedMotion: 'reduce',
+    });
+    const reducedPage = await reducedContext.newPage();
+    await reducedPage.addInitScript(() => {
+      const Orig = window.AudioContext || window.webkitAudioContext;
+      window.__clangOscStarts = 0;
+      if (!Orig) return;
+      class TrackedAudioContext extends Orig {
+        createOscillator() {
+          const osc = super.createOscillator();
+          const origStart = osc.start.bind(osc);
+          osc.start = (...args) => {
+            window.__clangOscStarts += 1;
+            return origStart(...args);
+          };
+          return osc;
+        }
+      }
+      window.AudioContext = TrackedAudioContext;
+      window.webkitAudioContext = TrackedAudioContext;
+    });
+    await reducedPage.goto(`${BASE_URL}/?demo=1&clean=1&sound=1#/`, { waitUntil: 'networkidle' });
+    await reducedPage.getByRole('button', { name: 'Continue on my own' }).click();
+    await reducedPage.getByTestId('walked-in').click();
+    await reducedPage.getByTestId('clang').waitFor({ state: 'visible' });
+    await reducedPage.waitForTimeout(200);
+    const reducedWithSound = await reducedPage.evaluate(() => ({
+      phase: document.querySelector('[data-testid="clang-stage"]')?.getAttribute('data-clang-phase'),
+      starts: window.__clangOscStarts,
+    }));
+    if (reducedWithSound.phase !== 'landed' || reducedWithSound.starts < 1) {
+      errors.push(`Reduced motion with sound=1 failed: ${JSON.stringify(reducedWithSound)}`);
+    }
+    await reducedPage.getByTestId('clang').click();
+    await reducedPage.waitForTimeout(200);
+    const afterReplay = await reducedPage.evaluate(() => ({
+      phase: document.querySelector('[data-testid="clang-stage"]')?.getAttribute('data-clang-phase'),
+      starts: window.__clangOscStarts,
+    }));
+    if (afterReplay.phase !== 'landed' || afterReplay.starts <= reducedWithSound.starts) {
+      errors.push(`Reduced motion Replay clang failed: ${JSON.stringify(afterReplay)}`);
+    }
+    await reducedContext.close();
 
     // 11. Desktop 1440x900 centred phone frame
     const desktopContext = await browser.newContext({

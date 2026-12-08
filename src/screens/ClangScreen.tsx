@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { StepId } from '../llm';
 import { Pango, type ClangPhase } from '../pango/Pango';
 import { playClang, unlockAudio } from '../sound';
+import { isExplicitSoundMode } from '../store';
 import './door.css';
 
 export interface ClangScreenProps {
@@ -49,18 +50,19 @@ export function ClangScreen({
   const [cardVisible, setCardVisible] = useState<boolean>(() => reduced);
   const [skipped, setSkipped] = useState(false);
 
-  const isFirstRunRef = useRef(true);
+  const lastPlayedRunRef = useRef(0);
 
   useEffect(() => {
     const isReduced = prefersReducedMotion();
-    const isReplay = !isFirstRunRef.current;
-    isFirstRunRef.current = false;
+    const isReplay = dropRun > 1;
+    const explicitSound = isExplicitSoundMode();
 
     if (isReduced) {
       setPhase('landed');
       setShowClangWord(false);
       setCardVisible(true);
-      if (isReplay) {
+      if ((isReplay || explicitSound) && lastPlayedRunRef.current !== dropRun) {
+        lastPlayedRunRef.current = dropRun;
         playClang();
       }
       return;
@@ -68,7 +70,7 @@ export function ClangScreen({
 
     setPhase('hold');
     setShowClangWord(false);
-    if (actual === null) {
+    if (actual === null || isReplay) {
       setCardVisible(false);
     }
 
@@ -79,7 +81,10 @@ export function ClangScreen({
     const impactTimer = window.setTimeout(() => {
       setPhase('landed');
       setShowClangWord(true);
-      playClang();
+      if (lastPlayedRunRef.current !== dropRun) {
+        lastPlayedRunRef.current = dropRun;
+        playClang();
+      }
     }, HOLD_MS + DROP_MS);
 
     const revealTimer = window.setTimeout(() => {
@@ -121,7 +126,7 @@ export function ClangScreen({
   const hasGuess = typeof guessed === 'number' && guessed >= 1 && guessed <= 10;
   const showComparison = didSendPass && hasGuess;
   const questionText = didSendPass
-    ? 'How awkward did asking feel?'
+    ? 'How awkward did asking a friend feel?'
     : 'How hard was the step?';
   const completionPill =
     step === 'mindline'
@@ -130,7 +135,7 @@ export function ClangScreen({
         ? 'You contacted CHAT'
         : solo
           ? 'You did it'
-          : 'Walked in with your +1';
+          : 'Your +1 came with you.';
 
   return (
     <section className="screen-body is-spaced clang-screen" aria-label="Drop the plate">
