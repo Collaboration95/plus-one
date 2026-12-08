@@ -202,80 +202,82 @@ export function BuildPassScreen({
   }
 
   return (
-    <section className="screen-body is-spaced" aria-label="Your +1 Pass">
-      <div className="screen-head pass-edit-head">
-        <button
-          type="button"
-          className="urgent-link"
-          data-testid="urgent-help"
-          onClick={onOpenSafety}
-        >
-          Need urgent help now?
-        </button>
-        <h1 className="screen-title">Your +1 Pass</h1>
-      </div>
-
-      <div className="pass-group">
-        <div className="section-caption">
-          <span>Message</span>
-        </div>
-        <div className="card" data-testid="pass-preview" aria-live="polite">
-          <p className="pass-message-quote">&ldquo;{message}&rdquo;</p>
-        </div>
-      </div>
-
-      <div className="chip-group" role="group" aria-label="Boundary chips">
-        {visibleChips.map((chip) => {
-          const active = chips.includes(chip.id);
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              className="chip"
-              data-testid={chip.testId}
-              aria-pressed={active}
-              onClick={() => onToggleChip(chip.id)}
-            >
-              {active && <CheckIcon size={15} />}
-              <span>{chip.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="link-tile-card">
-        <div className="toggle-row">
-          <span className="toggle-label" id="include-link-label">
-            Add card link
-          </span>
+    <section className="screen-body is-spaced pass-edit-screen" aria-label="Your +1 Pass">
+      <div className="pass-edit-scroll">
+        <div className="screen-head pass-edit-head">
           <button
             type="button"
-            role="switch"
-            aria-checked={includeLink}
-            aria-labelledby="include-link-label"
-            className="switch-btn"
-            onClick={onToggleIncludeLink}
+            className="urgent-link"
+            data-testid="urgent-help"
+            onClick={onOpenSafety}
           >
-            <span className="switch-track">
-              <span className="switch-knob" />
-            </span>
+            Need urgent help now?
           </button>
+          <h1 className="screen-title">Your +1 Pass</h1>
         </div>
 
-        {includeLink && (
-          <div className="link-preview-tile">
-            <span className="link-preview-mark" aria-hidden="true">
-              +1
-            </span>
-            <div>
-              <div className="link-preview-title">+1 Pass</div>
-              <div className="link-preview-sub">An invitation for you</div>
-            </div>
+        <div className="pass-group">
+          <div className="section-caption">
+            <span>Message</span>
           </div>
-        )}
+          <div className="card" data-testid="pass-preview" aria-live="polite">
+            <p className="pass-message-quote">&ldquo;{message}&rdquo;</p>
+          </div>
+        </div>
+
+        <div className="chip-group" role="group" aria-label="Boundary chips">
+          {visibleChips.map((chip) => {
+            const active = chips.includes(chip.id);
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                className="chip"
+                data-testid={chip.testId}
+                aria-pressed={active}
+                onClick={() => onToggleChip(chip.id)}
+              >
+                {active && <CheckIcon size={15} />}
+                <span>{chip.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="link-tile-card">
+          <div className="toggle-row">
+            <span className="toggle-label" id="include-link-label">
+              Add card link
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={includeLink}
+              aria-labelledby="include-link-label"
+              className="switch-btn"
+              onClick={onToggleIncludeLink}
+            >
+              <span className="switch-track">
+                <span className="switch-knob" />
+              </span>
+            </button>
+          </div>
+
+          {includeLink && (
+            <div className="link-preview-tile">
+              <span className="link-preview-mark" aria-hidden="true">
+                +1
+              </span>
+              <div>
+                <div className="link-preview-title">+1 Pass</div>
+                <div className="link-preview-sub">An invitation for you</div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="actions-stack">
+      <div className="actions-stack pass-edit-actions">
         <button
           type="button"
           className="btn btn-primary"

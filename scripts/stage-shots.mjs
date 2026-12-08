@@ -371,17 +371,32 @@ async function main() {
         const clangCheck = await page.evaluate(() => {
           const leftDoc = document.querySelector('iframe[title="Requester phone"]')?.contentDocument;
           const rightDoc = document.querySelector('iframe[title="Friend phone"]')?.contentDocument;
+          const leftWin = leftDoc?.defaultView;
           const clangWord = leftDoc?.querySelector('[data-testid="clang-word"]');
+          const cups = leftDoc?.querySelector('[data-testid="win-milo-cups"]');
+          const cupsStyle = cups && leftWin ? leftWin.getComputedStyle(cups) : null;
           const doneBubble = rightDoc?.querySelector('[data-testid="friend-done-bubble"]');
           const miloMoment = rightDoc?.querySelector('[data-testid="friend-milo-moment"]');
           return {
             clangVisible: Boolean(clangWord && clangWord.getBoundingClientRect().height > 0),
+            cupsAttr: cups?.getAttribute('data-cups-visible') ?? null,
+            cupsVisibility: cupsStyle?.visibility ?? null,
+            cupsOpacity: cupsStyle ? parseFloat(cupsStyle.opacity) : null,
             hasEarlyDone: Boolean(doneBubble),
             hasEarlyMilo: Boolean(miloMoment),
           };
         });
         if (!clangCheck.clangVisible) {
           errors.push('Beat 5 expected CLANG! to be visible on Requester phone during first 700ms');
+        }
+        if (
+          clangCheck.cupsAttr !== 'false' ||
+          clangCheck.cupsVisibility !== 'hidden' ||
+          clangCheck.cupsOpacity !== 0
+        ) {
+          errors.push(
+            `Beat 5 expected requester Milo cups to be hidden at CLANG impact frame: ${JSON.stringify(clangCheck)}`,
+          );
         }
         if (clangCheck.hasEarlyDone || clangCheck.hasEarlyMilo) {
           errors.push(
@@ -391,12 +406,29 @@ async function main() {
       }
       if (beat === 6) {
         const beat6Check = await page.evaluate(() => {
+          const leftDoc = document.querySelector('iframe[title="Requester phone"]')?.contentDocument;
+          const leftWin = leftDoc?.defaultView;
           const rightDoc = document.querySelector('iframe[title="Friend phone"]')?.contentDocument;
           const doneBubble = rightDoc?.querySelector('[data-testid="friend-done-bubble"]');
           const miloMoment = rightDoc?.querySelector('[data-testid="friend-milo-moment"]');
+          const cups = leftDoc?.querySelector('[data-testid="win-milo-cups"]');
+          const cupsStyle = cups && leftWin ? leftWin.getComputedStyle(cups) : null;
+          const body = leftDoc?.querySelector('.clang-screen');
+          const title = leftDoc?.querySelector('.clang-screen .screen-title');
+          const result = leftDoc?.querySelector('[data-testid="big-result"]');
+          const footer = leftDoc?.querySelector('.phone-footer');
+          const bodyRect = body?.getBoundingClientRect();
+          const titleRect = title?.getBoundingClientRect();
+          const resultRect = result?.getBoundingClientRect();
+          const footerRect = footer?.getBoundingClientRect();
           return {
             hasDone: Boolean(doneBubble && doneBubble.getBoundingClientRect().height > 0),
             hasMilo: Boolean(miloMoment && miloMoment.getBoundingClientRect().height > 0),
+            cupsAttr: cups?.getAttribute('data-cups-visible') ?? null,
+            cupsVisibility: cupsStyle?.visibility ?? null,
+            scrollTop: body ? Math.round(body.scrollTop) : null,
+            headingVisible: Boolean(bodyRect && titleRect && titleRect.top >= bodyRect.top - 1),
+            resultAboveFooter: Boolean(resultRect && footerRect && resultRect.bottom <= footerRect.top + 1),
           };
         });
         const captionText = (await page.getByTestId('stage-caption').textContent())?.trim();
@@ -408,6 +440,16 @@ async function main() {
         if (!beat6Check.hasDone || !beat6Check.hasMilo) {
           errors.push(
             `Beat 6 expected friend thank-you and Milo moment to be visible after impact + 700ms: ${JSON.stringify(beat6Check)}`,
+          );
+        }
+        if (beat6Check.cupsAttr !== 'true' || beat6Check.cupsVisibility !== 'visible') {
+          errors.push(
+            `Beat 6 expected requester Milo cups to be visible: ${JSON.stringify(beat6Check)}`,
+          );
+        }
+        if (!beat6Check.headingVisible || !beat6Check.resultAboveFooter || beat6Check.scrollTop !== 0) {
+          errors.push(
+            `Beat 6 expected heading and 8 -> 3 result to fit without scrolling: ${JSON.stringify(beat6Check)}`,
           );
         }
       }

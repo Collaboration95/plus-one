@@ -38,6 +38,10 @@
   gap: 9px;
 }
 
+.is-stage section.screen-body[aria-label='Your +1 Pass'] .pass-edit-scroll {
+  gap: 9px;
+}
+
 .is-stage section.screen-body[aria-label='Your +1 Pass'] .screen-head.pass-edit-head {
   gap: 0;
 }
@@ -86,4 +90,86 @@
 
 .is-stage section.screen-body[aria-label='Pass sent'] .pango-slot.is-wingman {
   margin: -54px 0 -22px;
+}
+
+/* 4. Clang beat in Stage: 200px illustration + reserved result space so heading and actions fit cleanly */
+.is-stage .clang-screen {
+  padding: 2px 20px 8px;
+  gap: 4px;
+}
+
+.is-stage .clang-screen .screen-head {
+  gap: 2px;
+}
+
+.is-stage .clang-screen .screen-title {
+  font-size: 22px;
+}
+
+.is-stage .clang-screen .screen-center {
+  gap: 4px;
+}
+
+.is-stage .clang-screen .clang-stage {
+  padding: 0;
+}
+
+.is-stage .clang-screen .clang-stage .pango-svg {
+  width: 200px;
+  height: auto;
+}
+
+.is-stage .clang-screen .reflection-card {
+  padding: 8px 14px;
+  gap: 4px;
+}
+
+.is-stage .clang-screen .reflection-guess {
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.is-stage .clang-screen .reflection-head {
+  gap: 6px;
+}
+
+.is-stage .clang-screen .reflection-question {
+  font-size: 13.5px;
+  line-height: 1.18;
+}
+
+.is-stage .clang-screen .skip-btn {
+  min-height: 32px;
+  padding: 4px 8px;
+}
+
+.is-stage .clang-screen .rating-grid {
+  gap: 5px;
+}
+
+.is-stage .clang-screen .rating-btn {
+  min-height: 38px;
+  height: 38px;
+  font-size: 15px;
+}
+
+.is-stage .clang-screen .result-slot {
+  min-height: 62px;
+  scroll-margin-bottom: 8px;
+}
+
+.is-stage .clang-screen .result-reveal {
+  padding-top: 5px;
+  gap: 1px;
+}
+
+.is-stage .clang-screen .big-result-num {
+  font-size: 38px;
+  line-height: 1.02;
+}
+
+.is-stage .clang-screen .clang-actions .btn {
+  min-height: 42px;
+  padding: 7px 10px;
+  font-size: 14.5px;
 }

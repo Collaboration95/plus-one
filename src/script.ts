@@ -63,6 +63,11 @@ export function buildPassMessage(selected: ChipId[], step?: StepId): string {
   return `${opener} ${phrases.join(' ')}`;
 }
 
+export function getNeutralAppUrl(): string {
+  if (typeof window === 'undefined') return '/';
+  return `${window.location.origin}/`;
+}
+
 export function getFriendCardUrl(): string {
   if (typeof window === 'undefined') return '#/friend';
   return `${window.location.origin}${window.location.pathname}#/friend`;
@@ -74,10 +79,8 @@ export function buildWhatsAppShareUrl(message: string, includeLink: boolean): st
 }
 
 export function buildTelegramShareUrl(message: string, includeLink: boolean): string {
-  if (includeLink) {
-    return `https://t.me/share/url?url=${encodeURIComponent(getFriendCardUrl())}&text=${encodeURIComponent(message)}`;
-  }
-  return `https://t.me/share/url?text=${encodeURIComponent(message)}`;
+  const url = includeLink ? getFriendCardUrl() : getNeutralAppUrl();
+  return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(message)}`;
 }
 
 export const FRIEND_MOVES: string[] = [
