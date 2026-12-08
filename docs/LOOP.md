@@ -57,3 +57,4 @@
 - 2026-12-09 02:40 · R11 S11 merged (727b980: emergencies/harm-to-others → 995 sheet; translations as submitted items; fail-closed 'We couldn't check your practice text' with Try again / Clear; '5 kms' + school-trip FPs; dedupe; 3 s threshold) · 524 tests · e2e 84/84 local (+4 no-key checks 88/88 in slice) · shots + stage-shots ✓ · SAFETY DEPLOY.
 - 2026-12-09 02:45 · README: 'No celebration without a check' + Known limits section · final judge panel + Sol UX check of new doorway states running.
 - 2026-12-09 02:46 · heartbeat · final judge panel + Sol UX check running · live 200 (main@150fe96, e2e 84/84) · local 200 · keys OK.
+- 2026-12-09 02:48 · Sol R11 UX: happy path + 995-first sheet + Try again/Clear work; 6 small-screen/copy fixes (failure card below fold, check-in buttons hidden, abuse card overlap, busy label, drawer, reflection actions) → R11-UA8 polish slice (no safety logic changes, e2e must stay 84/84).
