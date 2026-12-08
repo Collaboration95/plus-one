@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { Pango } from '../pango/Pango';
 import { SAFETY_CONTACTS } from '../script';
 
 interface AmbiguousCheckInProps {
@@ -6,9 +8,26 @@ interface AmbiguousCheckInProps {
 }
 
 export function AmbiguousCheckIn({ onOpenSafety, onDismiss }: AmbiguousCheckInProps) {
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
+
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
+
   return (
-    <div className="checkin-card" role="region" aria-label="Check in">
-      <p className="checkin-title">Are you safe right now?</p>
+    <div
+      className="checkin-card"
+      data-testid="ambiguous-checkin"
+      role="region"
+      aria-labelledby="checkin-title"
+    >
+      <div className="checkin-head">
+        <Pango pose="still" size={48} />
+        <h3 id="checkin-title" ref={titleRef} tabIndex={-1} className="checkin-title">
+          Are you safe right now?
+        </h3>
+      </div>
+
       <div className="safety-list">
         {SAFETY_CONTACTS.map((c) => (
           <div key={c.id} className={`safety-row${c.urgent ? ' is-urgent' : ''}`}>
@@ -20,15 +39,17 @@ export function AmbiguousCheckIn({ onOpenSafety, onDismiss }: AmbiguousCheckInPr
               <a
                 className="safety-action-link"
                 href={c.href}
+                aria-label={c.ariaLabel}
                 target={c.external ? '_blank' : undefined}
                 rel={c.external ? 'noopener noreferrer' : undefined}
               >
-                {c.external ? 'WhatsApp' : 'Call'}
+                {c.urgent ? 'Call 995' : c.actionLabel}
               </a>
               {c.secondaryHref && (
                 <a
                   className="safety-action-link"
                   href={c.secondaryHref}
+                  aria-label={c.secondaryAriaLabel ?? `${c.secondaryLabel} ${c.name}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -39,6 +60,7 @@ export function AmbiguousCheckIn({ onOpenSafety, onDismiss }: AmbiguousCheckInPr
           </div>
         ))}
       </div>
+
       <div className="btn-row">
         <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenSafety}>
           More help

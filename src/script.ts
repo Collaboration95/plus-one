@@ -10,11 +10,11 @@ export interface RungItem {
 }
 
 export const RUNGS: RungItem[] = [
-  { id: 'friend', num: 1, label: 'Ask a friend for a proper talk', testId: 'rung-friend' },
-  { id: 'teacher', num: 2, label: 'Tell my tutor / form teacher', testId: 'rung-teacher' },
+  { id: 'friend', num: 1, label: 'Talk to a friend', testId: 'rung-friend' },
+  { id: 'teacher', num: 2, label: 'Tell my form teacher', testId: 'rung-teacher' },
   { id: 'counsellor', num: 3, label: 'School counsellor', testId: 'rung-counsellor' },
-  { id: 'mindline', num: 4, label: 'mindline 1771 (WhatsApp)', testId: 'rung-mindline' },
-  { id: 'chat', num: 5, label: 'CHAT', testId: 'rung-chat' },
+  { id: 'mindline', num: 4, label: 'mindline 1771', testId: 'rung-mindline' },
+  { id: 'chat', num: 5, label: 'CHAT (youth check-in)', testId: 'rung-chat' },
   { id: 'parent', num: 6, label: 'Tell a parent', testId: 'rung-parent' },
 ];
 
@@ -67,14 +67,14 @@ export function buildTelegramShareUrl(message: string, includeLink: boolean): st
 }
 
 export const FRIEND_MOVES: string[] = [
-  'Sit beside or walk to the door.',
-  "Don't peek or quiz.",
-  'Mark the win, then kopi.',
+  'Sit beside them or walk them to the door',
+  "Don't peek or quiz",
+  'Mark the win, then kopi',
 ];
 
 export const FRIEND_REPLIES = {
-  yes: 'I can come. Meet where?',
-  no: "Can't today, sorry. Rain check?",
+  yes: 'I can come. Where should we meet?',
+  no: "I can't come today.",
 } as const;
 
 export interface DoorwayConfig {
@@ -99,12 +99,9 @@ export const DOORWAY_CONFIG: Record<StepId, DoorwayConfig> = {
     rehearsePlaceholder: "Cher, I've been struggling lately. Got a minute?",
   },
   counsellor: {
-    label: 'School counsellor',
-    firstLine: 'Hi, can I book a slot this week?',
+    label: 'Your message',
+    firstLine: 'Hi, can I book a time to talk this week?',
     rehearsePlaceholder: "Hi, I haven't been sleeping well. Can I book a slot?",
-    // TODO: replace with campus counselling booking page URL
-    actionUrl: 'https://example.edu.sg/counselling',
-    actionLabel: 'Open booking page',
     showCopy: true,
   },
   mindline: {
@@ -135,18 +132,23 @@ export interface SafetyContact {
   name: string;
   meta: string;
   href: string;
+  actionLabel: string;
+  ariaLabel: string;
   external?: boolean;
   urgent?: boolean;
   secondaryHref?: string;
   secondaryLabel?: string;
+  secondaryAriaLabel?: string;
 }
 
 export const SAFETY_CONTACTS: SafetyContact[] = [
   {
     id: '995',
-    name: '995',
-    meta: 'Emergency · call first',
+    name: 'Call 995',
+    meta: 'Immediate danger',
     href: 'tel:995',
+    actionLabel: 'Call',
+    ariaLabel: 'Call 995',
     urgent: true,
   },
   {
@@ -154,12 +156,16 @@ export const SAFETY_CONTACTS: SafetyContact[] = [
     name: 'SOS 1767',
     meta: '24h call',
     href: 'tel:1767',
+    actionLabel: 'Call',
+    ariaLabel: 'Call SOS 1767',
   },
   {
     id: 'sos-caretext',
     name: 'SOS CareText',
     meta: 'WhatsApp 9151 1767',
     href: 'https://wa.me/6591511767',
+    actionLabel: 'WhatsApp',
+    ariaLabel: 'WhatsApp SOS CareText 9151 1767',
     external: true,
   },
   {
@@ -167,7 +173,10 @@ export const SAFETY_CONTACTS: SafetyContact[] = [
     name: 'mindline 1771',
     meta: '24/7 call or WhatsApp',
     href: 'tel:1771',
+    actionLabel: 'Call',
+    ariaLabel: 'Call mindline 1771',
     secondaryHref: 'https://wa.me/6566691771',
     secondaryLabel: 'WhatsApp',
+    secondaryAriaLabel: 'WhatsApp mindline 1771',
   },
 ];
