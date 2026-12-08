@@ -1,0 +1,41 @@
+<!-- 5 · The demo moment. A comic split: the friend says "I can come" on the coral side; the CLANG and 8 → 3 on the mint side.
+     The plate finally drops off Pango's back onto the floor (it stays there, dented, for the rest of the deck).
+     Required labels: "Dramatised demo" (sticker on the phones) and "Fictional example: 8 → 3". -->
+<section class="slide" id="s5">
+  <div class="mint" aria-hidden="true"></div>
+  <svg class="seam" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><line x1="1150" y1="0" x2="860" y2="984" stroke="#2B2350" stroke-width="10"/></svg>
+  <h2>Walk to the door together.<br>Drop the <span class="burst" style="--t:.6">plate.</span></h2>
+  <div class="phone pa rise" style="--t:0;--r:-3deg"><img src="../assets/screens/05-friend-yes.png" alt="I can come"></div>
+  <div class="phone pb wiggle" style="--t:.45;--r:3deg"><img src="../assets/screens/07-clang.png" alt="Drop the plate"></div>
+  <span class="cap tag">Dramatised demo</span>
+  <div class="panel ratio pop" style="--t:.75">
+    <p class="lbl">Fictional example:</p>
+    <div class="r num"><span class="b">8</span> → <span class="a">3</span></div>
+  </div>
+  <div class="floor"></div><div class="mynah"></div>
+  <div class="floorplate drop" style="--px:1410px"><img data-inline src="../assets/plate-dented.svg"></div>
+  <div class="sfx clang">CLANG!</div>
+  <div class="walker stay" style="--wx:1600px"><div class="bob"><img data-inline src="../assets/pango/pango-pair.svg" class="pg"></div></div>
+  <aside class="notes"><b>Say</b>This is a dramatised demo. The friend opens the card: sit beside you, don't peek or quiz, mark the win. They tap "I can come", or "I can't today", with no explanation needed. They walk over together. The friend waits outside. You tap "Walked in", and CLANG. Pango's "Can Tahan" plate drops. In our fictional example, asking felt like an 8 before and a 3 after. Real students enter their own number, even if it's higher.</aside>
+</section>
+<style>
+#s5{--field:var(--f5)}
+#s5 .mint{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#6CCB9C,#55BC8C);clip-path:polygon(1150px 0,1920px 0,1920px 1080px,860px 1080px)}
+#s5 .seam{position:absolute;inset:0;width:1920px;height:1080px;z-index:0;pointer-events:none}
+#s5 .phone{position:absolute;top:300px;--w:290px}
+#s5 .pa{left:120px;transform:rotate(-3deg)}
+#s5 .pb{left:500px;transform:rotate(3deg)}
+#s5 .tag{position:absolute;left:96px;top:276px;z-index:6;transform:rotate(-6deg);font-size:28px}
+#s5 .ratio{position:absolute;left:1130px;top:330px;width:620px;--pf:#E2F7EC;padding:34px 44px 30px;text-align:center}
+#s5 .r{font-size:200px;color:var(--ink);white-space:nowrap}
+#s5 .r .b{color:#9AA0B8}
+#s5 .r .a{color:#3DAF78;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;text-shadow:8px 9px 0 var(--ink)}
+#s5 .lbl{margin-bottom:6px;font:700 32px/1.1 var(--f);color:var(--ink)}
+#s5 .clang{position:absolute;left:1230px;top:790px;font-size:92px;transform:rotate(-7deg);z-index:6}
+#s5.play .clang{animation:pop .3s var(--spring) .55s backwards}
+#s5.play .drop{animation:plate-drop .6s cubic-bezier(.55,0,.9,.55) .05s backwards}
+@keyframes plate-drop{0%{transform:translate(150px,-150px) rotate(-26deg) scale(.6)}80%{transform:translate(0,0) rotate(7deg)}88%{transform:translate(0,-14px) rotate(3deg)}100%{transform:rotate(7deg)}}
+#s5.play .walker .bob{animation:land-hop .4s ease-out .55s backwards}
+@keyframes land-hop{40%{transform:translateY(-16px)}}
+#s5 .burst>svg.bst polygon{fill:var(--sun)}
+</style>

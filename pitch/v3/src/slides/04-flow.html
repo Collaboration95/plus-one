@@ -1,0 +1,34 @@
+<!-- 4 · Demo flow 1 (requester). The dots reform into a 6-rung ladder of steps; the two dots climb to rung 2
+     (form teacher, the golden demo pick) and stand on it together. Three framed phones rise left to right:
+     pick a step · set the boundary · what the friend gets. -->
+<section class="slide" id="s4" aria-label="Pick a step. Set the boundary. Send it yourself.">
+  <h2 class="hl">Pick a step. Set the boundary.<br>Send it yourself.</h2>
+  <ol class="rungs">
+    <li style="top:930px">a friend</li><li class="on" style="top:812px">form teacher</li><li style="top:694px">counsellor</li>
+    <li style="top:576px">mindline</li><li style="top:458px">CHAT</li><li style="top:340px">parent</li>
+  </ol>
+  <div class="phone you p1 wiggle" style="--w:320px;--r:-2deg;--t:.1"><img src="../assets/screens/01-choose-step.png" alt="Choose a step screen"></div>
+  <div class="phone you p2 wiggle" style="--w:320px;--r:0deg;--t:.22"><img src="../assets/screens/02-build-pass.png" alt="Build the pass screen"></div>
+  <div class="phone fr p3 wiggle" style="--w:320px;--r:2deg;--t:.34"><img src="../assets/screens/04-friend-card.png" alt="Friend card screen"></div>
+  <aside class="notes"><b>Say</b>Here's the requester's side. First, you pick a step on a ladder of six: a friend, your form teacher, a counsellor, mindline, CHAT or a parent. Then you set the boundary with chips like zero questions or just walk me to the door. You see the exact message your friend will get, and you send it yourself. Nothing goes out without you.</aside>
+</section>
+
+<style>
+#s4{--field:var(--f4)}
+#s4 .rungs{list-style:none;margin:0;padding:0}
+#s4 .rungs li{position:absolute;left:322px;margin-top:-18px;font:600 32px/1 var(--f);color:var(--on-2);white-space:nowrap}
+#s4 .rungs li.on{color:#fff;font-weight:700}
+#s4 .phone{position:absolute;top:318px}
+#s4 .p1{left:640px} #s4 .p2{left:1060px} #s4 .p3{left:1480px}
+</style>
+
+<script>
+const RY = [940, 822, 704, 586, 468, 350]
+TD.slide('s4', {
+  shape: () => [...TD.seg(150, 300, 150, 990, 13, 1), ...TD.seg(300, 300, 300, 990, 13, 1),
+    ...RY.flatMap((y, k) => TD.seg(162, y, 288, y, 12, k === 1 ? 3 : 2))],
+  style: g => [{}, { c: 6, a: .75, r: 2.6 }, { c: 0, a: .92, r: 3.2 }, { c: 3, a: 1, r: 3.6 }][g],
+  heroes: [[196, 806], [256, 806]],
+  d: 'wave-y',
+})
+</script>

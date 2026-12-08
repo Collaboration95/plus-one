@@ -1,9 +1,77 @@
-/* This deck's look. Loaded after base.css. Set the colour journey (one field per slide, each continuing from the
-   last), the accent, the fonts and any grain. Everything here comes from the product's own world: its brand colours,
-   art, characters, mascot, wordmark. Never the app's neutral UI background. See references/look.md. */
+/* v2 "The +1 Pass" (Tactile). A ticket world: every object is a pass, stub, punch, stamp or string tag, laid at
+   slight angles on a deep felt desk. The desk colour follows the pass as it changes hands:
+   terracotta (the requester, Pango) → plum → lavender (the friend) → warm again at the close. */
+@font-face{font-family:Anton;src:url("assets/fonts/anton-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-wght-normal.woff2") format("woff2");font-weight:300 700;font-display:block}
+@font-face{font-family:"Titan One";src:url("assets/fonts/titan-one-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+
 :root{
-  /* --f0 … --f9: the journey. Example: a dusk that deepens one step per slide. */
-  /* --accent: the one warm accent (the problem, the marker). */
-  /* --f: the display/body font stack; add @font-face with a local woff2 in src/assets/fonts/. */
-  /* --grain: url("assets/grain.svg"); */
+  /* the journey: each field's top continues from the previous field's middle */
+  --f0:linear-gradient(170deg,#B04B2B 0%,#93381F 100%);
+  --f1:linear-gradient(170deg,#A54527 0%,#8C3424 100%);
+  --f2:linear-gradient(170deg,#963C2A 0%,#7E3033 100%);
+  --f3:linear-gradient(170deg,#85333A 0%,#6E2C45 100%);
+  --f4:linear-gradient(170deg,#712D47 0%,#5C2A55 100%);
+  --f5:linear-gradient(170deg,#5F2A55 0%,#4A285F 100%);
+  --f6:linear-gradient(170deg,#4A2A5F 0%,#392B66 100%);
+  --f7:linear-gradient(170deg,#3D2F6D 0%,#433C87 100%);
+  --f8:linear-gradient(170deg,#453F89 0%,#5450A0 100%);
+  --f9:linear-gradient(170deg,#5550A2 0%,#6560B0 100%);
+  --f10:linear-gradient(172deg,#6660B0 0%,#8C5E9E 48%,#C7663F 100%);
+  --f11:linear-gradient(170deg,#3B2C5E 0%,#2F2750 100%);
+  --page:#1A1226;
+
+  --ink-brand:#2B2350;           /* the product's ink */
+  --terra:#E0703A; --lav:#A6A8E8; --mint:#7FD8A6; --plate:#3A3F4E;
+  --paper:#FBF2E3; --paper-2:#F1E3CC;   /* ticket stock (cards only; never a field) */
+  --accent:#FFB547;              /* marigold: the problem and the marker */
+  --marker:#FFC25C;
+
+  --f:Fredoka,system-ui,sans-serif;
+  --d:Anton,"Arial Narrow",sans-serif;
+  --t-label:24px;
+  --grain:url("assets/felt.svg");
+  --sh-tk:drop-shadow(0 22px 22px rgba(24,6,22,.38)) drop-shadow(0 3px 3px rgba(24,6,22,.28));
 }
+.slide{background:radial-gradient(130% 100% at 40% 30%,transparent 55%,rgba(18,4,20,.34) 100%),var(--field);color:var(--ink-auto,#fff)}
+.slide::after{opacity:.55;mix-blend-mode:overlay;background-size:320px 320px}
+
+/* headline set like a ticket header: condensed, big, with a perforation under it */
+.hd{position:absolute;left:100px;top:76px;right:100px}
+.hd h2{font:400 104px/1.02 var(--d);letter-spacing:.004em;color:var(--ink-auto);text-wrap:balance}
+.hd .perf{display:block;height:10px;margin-top:26px;width:100%;
+  background:radial-gradient(circle,currentColor 3.2px,transparent 3.8px) 0 50%/22px 10px repeat-x;opacity:.32}
+
+/* a ticket: paper stock with notches at the perforation (--perf, from the left) and a tinted drop shadow.
+   Wrap in .tkw for the shadow and the angle (the mask would clip a box-shadow). */
+.tkw{position:absolute;filter:var(--sh-tk);transform:rotate(var(--r,0deg))}
+.tk{position:relative;--perf:30%;--n:15px;background:linear-gradient(180deg,#FFF9EE 0%,var(--paper) 40%,#F4E7D2 100%);color:var(--ink-brand);border-radius:16px;
+  -webkit-mask:radial-gradient(circle var(--n) at var(--perf) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at var(--perf) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;
+          mask:radial-gradient(circle var(--n) at var(--perf) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--n) at var(--perf) 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+.tk::before{content:"";position:absolute;top:18px;bottom:18px;left:calc(var(--perf) - 2px);width:4px;
+  background:radial-gradient(circle,rgba(43,35,80,.38) 2px,transparent 2.6px) 50% 0/4px 12px repeat-y}
+.tk.h{--perf:auto}            /* horizontal perforation variant: notches left/right at --py */
+.tk.nop::before{display:none}
+.tk.nop{-webkit-mask:none;mask:none}
+.big{font:400 1em/.9 var(--d);letter-spacing:.005em}
+.cap{font:500 24px/1.2 var(--m);color:rgba(43,35,80,.66);letter-spacing:-.01em}
+.on-f .cap,.cap.on-f{color:color-mix(in oklab,var(--ink-auto) 72%,transparent)}
+
+/* rubber stamp (HTML version, for slide content): ink texture via the shared filter */
+.rstamp{display:inline-block;font:400 40px/1 var(--d);letter-spacing:.02em;padding:10px 18px 8px;border:5px solid currentColor;border-radius:12px;
+  color:var(--stc,#2F9E69);transform:rotate(var(--r,-6deg));filter:url(#ink-rough);opacity:.92}
+.slide.play .rstamp.hit{animation:st-hit .34s cubic-bezier(.3,1.6,.5,1) calc(var(--t,0)*1s) backwards}
+@keyframes st-hit{from{opacity:0;transform:rotate(var(--r,-6deg)) scale(1.7)}}
+
+/* a string tag: eyelet + string */
+.eyelet{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,var(--hole,#3a1a2a) 42%,#C9A86A 46%,#F1D9A2 62%,#B08A4E 74%,transparent 76%)}
+
+.phone{--w:380px}
+.phone>img{background:#FFF8EC}
+
+/* chips printed on ticket stock */
+.chip{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font:600 27px/1 var(--f);padding:13px 20px;border-radius:999px;
+  color:var(--ink-brand);background:#fff;box-shadow:0 0 0 3px var(--ink-brand) inset,0 4px 0 0 var(--ink-brand)}
+.chip.t{background:var(--terra);color:#fff;box-shadow:0 0 0 3px var(--ink-brand) inset,0 4px 0 0 var(--ink-brand)}
+.chip.m{background:var(--mint)}
+.chip.l{background:var(--lav)}

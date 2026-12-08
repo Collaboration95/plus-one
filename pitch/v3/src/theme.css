@@ -1,9 +1,57 @@
-/* This deck's look. Loaded after base.css. Set the colour journey (one field per slide, each continuing from the
-   last), the accent, the fonts and any grain. Everything here comes from the product's own world: its brand colours,
-   art, characters, mascot, wordmark. Never the app's neutral UI background. See references/look.md. */
+/* Plus-One · v3 "Two dots". Data-born, minimal: two points (orange = you, lavender = the friend) on a deep field;
+   everything else is drawn from luminous dots and lines. Colour journey: deep indigo night → violet → warm magenta
+   dawn at the close (the walk to the first step happens before the day starts to feel lighter).
+   Type: Fredoka only, heavy and huge. Cards: chat bubbles only. Phones: the engine's .phone frame. */
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-standard-normal.woff2") format("woff2");font-weight:300 700;font-stretch:75% 125%;font-display:block}
+
 :root{
-  /* --f0 … --f9: the journey. Example: a dusk that deepens one step per slide. */
-  /* --accent: the one warm accent (the problem, the marker). */
-  /* --f: the display/body font stack; add @font-face with a local woff2 in src/assets/fonts/. */
-  /* --grain: url("assets/grain.svg"); */
+  --you:#E0703A; --you-hi:#FF9A62;          /* Pango terracotta: the requester's dot */
+  --friend:#A6A8E8; --friend-hi:#C9CBFF;    /* the friend's lavender dot */
+  --mint:#7FD8A6;                           /* yes / done, as in the app */
+  --ink-brand:#2B2350;
+  --accent:var(--you); --marker:#FF9A62;    /* one warm accent: the problem and the marker */
+  --deck-brand:var(--you); --deck-brand-2:var(--friend);
+
+  /* the journey: each field's top continues from the last field's middle */
+  --f0:radial-gradient(1400px 900px at 50% 58%,#1A1650 0%,transparent 70%),linear-gradient(180deg,#07061C,#0E0B2C);
+  --f1:linear-gradient(180deg,#0B0925,#151140);
+  --f2:linear-gradient(180deg,#110E33,#1C164E);
+  --f3:linear-gradient(180deg,#171340,#24185A);
+  --f4:linear-gradient(180deg,#1D164B,#2C1B64);
+  --f5:linear-gradient(180deg,#241857,#351D6C);
+  --f6:linear-gradient(180deg,#2A1A5E,#3B1E6E);
+  --f7:linear-gradient(180deg,#311C63,#4A2173);
+  --f8:linear-gradient(180deg,#3B1E68,#5C2577);
+  --f9:linear-gradient(180deg,#46206B,#702A78);
+  --f10:radial-gradient(1500px 520px at 50% 112%,#F08A5A 0%,#D2557A 34%,transparent 72%),linear-gradient(180deg,#4F2270,#8A3278 70%,#A3416F);
+  --page:#05041A;
+
+  --f:Fredoka,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --m:Fredoka,system-ui,sans-serif;
+  --t-display:118px; --t-h2:96px; --t-h3:52px; --t-body:38px; --t-small:28px; --t-label:22px;
+  --on-2:rgba(240,238,255,.84);
 }
+body{font-family:var(--f)}
+h1,h2,h3{font-weight:700;letter-spacing:-.015em}
+h2{font-size:var(--t-h2);line-height:1.02}
+
+/* layout grammar: the figure is the slide; the headline sits over it, centred */
+.slide>h2.hl{position:absolute;left:80px;right:80px;top:72px;text-align:center;text-wrap:balance;color:var(--ink-auto,#fff);z-index:2}
+.slide .cap{font:500 24px/1.2 var(--f);color:var(--on-2);letter-spacing:.005em}
+.slide .kw{font:600 32px/1.15 var(--f);color:#fff}
+.slide .you{color:var(--you-hi)} .slide .fr{color:var(--friend-hi)}
+
+/* the deck's only card: a chat bubble with a tail, an inner highlight and a tinted glow */
+.bub{position:absolute;padding:22px 32px 24px;border-radius:34px;font:600 38px/1.18 var(--f);letter-spacing:-.005em;white-space:nowrap;
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 18px 40px -16px var(--glow,rgba(224,112,58,.6)),0 0 0 1px rgba(255,255,255,.08)}
+.bub.you{background:linear-gradient(180deg,#EC7E46,#D9622C);color:#fff;--glow:rgba(224,112,58,.7);border-bottom-right-radius:10px}
+.bub.fr{background:linear-gradient(180deg,#B9BBF2,#9C9EE2);color:var(--ink-brand);--glow:rgba(166,168,232,.7);border-bottom-left-radius:10px}
+.bub .ticks{display:inline-block;margin-left:12px;font-size:24px;opacity:.75;letter-spacing:-.2em}
+
+/* phones: the engine frame, with a faint glow in the owner's colour */
+.phone{box-shadow:0 0 0 2px #2A2A31 inset,0 40px 80px -30px rgba(0,0,0,.6),0 0 90px -20px var(--ph-glow,rgba(166,168,232,.35))}
+.phone>img{background:#FFF8EC}
+.phone.you{--ph-glow:rgba(224,112,58,.5)} .phone.fr{--ph-glow:rgba(166,168,232,.55)}
+
+/* honesty tags (slide 5 only): small, plain, no pill chrome */
+.tag{font:500 24px/1 var(--f);color:var(--on-2);letter-spacing:.01em}

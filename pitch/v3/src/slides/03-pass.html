@@ -1,0 +1,41 @@
+<!-- 3 · The idea. Two phones, the orange dot at the requester's, the lavender dot at the friend's, an arc of dots
+     between them. The +1 Pass flies out of phone A as a chat bubble and lands mid-arc with its double ticks; the
+     friend's three moves light up underneath, one after another. -->
+<section class="slide" id="s3" aria-label="Send one friend a +1 Pass.">
+  <h2 class="hl">Send one friend a +1 Pass.</h2>
+  <div class="phone you pa rise" style="--w:318px;--t:0"><img src="../assets/screens/02-build-pass.png" alt="Build your +1 Pass screen"></div>
+  <div class="phone fr pb rise" style="--w:318px;--t:.12"><img src="../assets/screens/04-friend-card.png" alt="Friend's Wingman card"></div>
+  <div class="fly"><div class="bub you pass">Can you come with me somewhere?<br>Zero questions. Just walk me to the door.<span class="ticks">✓✓</span><b class="p1">+1</b></div></div>
+  <div class="moves">
+    <span class="pop" style="--t:.85"><i>1</i>Sit beside</span>
+    <span class="pop" style="--t:.97"><i>2</i>Don't peek or quiz</span>
+    <span class="pop" style="--t:1.09"><i>3</i>Mark the win</span>
+  </div>
+  <aside class="notes"><b>Say</b>So we turned the ask into one small object: a +1 Pass. You send it to one friend on WhatsApp. It says: can you come with me somewhere? Zero questions. Just walk me to the door. Your friend gets a Wingman card with three moves: sit beside you, don't peek or quiz, and mark the win.</aside>
+</section>
+
+<style>
+#s3{--field:var(--f3)}
+#s3 .pa{position:absolute;left:150px;top:300px}
+#s3 .pb{position:absolute;right:150px;top:300px}
+#s3 .fly{position:absolute;left:520px;width:880px;top:520px;display:flex;justify-content:center}
+#s3 .pass{position:relative;white-space:normal;text-align:left;line-height:1.24;font-size:40px;padding:30px 40px 32px 40px}
+#s3 .p1{position:absolute;right:-26px;top:-30px;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font:700 34px/1 var(--f);
+  background:linear-gradient(180deg,#B9BBF2,#9C9EE2);color:var(--ink-brand);box-shadow:0 8px 22px -6px rgba(166,168,232,.8),0 1px 0 rgba(255,255,255,.5) inset}
+#s3 .moves{position:absolute;left:520px;width:880px;top:790px;display:flex;justify-content:center;gap:34px}
+#s3 .moves span{display:flex;align-items:center;gap:12px;font:600 32px/1 var(--f);color:#fff;white-space:nowrap}
+#s3 .moves i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 26px/1 var(--f);color:var(--ink-brand);
+  background:var(--friend);box-shadow:0 0 22px rgba(166,168,232,.7)}
+#s3.play .fly{animation:s3-fly .62s cubic-bezier(.3,.9,.3,1) .18s backwards}
+@keyframes s3-fly{from{opacity:0;transform:translate(-470px,90px) scale(.3)}60%{opacity:1}}
+#s3.play .p1{animation:pop .3s var(--spring) .72s backwards}
+</style>
+
+<script>
+TD.slide('s3', {
+  shape: () => [...TD.arc(490, 470, 960, 250, 1430, 470, 15, 1), ...TD.ring(960, 480, 520, 30, 2, Math.PI * 1.08, Math.PI * 1.92)],
+  style: g => [{}, { c: 0, a: .9, r: 3.2 }, { c: 7, a: .4, r: 2.2 }][g],
+  heroes: [[490, 470], [1430, 470]],
+  d: 'wave-x',
+})
+</script>

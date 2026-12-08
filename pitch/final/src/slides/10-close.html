@@ -1,0 +1,24 @@
+<!-- 10 · Close at lavender dusk by the canteen drinks stall, canteen lights on: Pango and the friend with two iced
+     Milos, the plate on the floor; the big QR to the live app on a pinned card; "Send one friend a +1 Pass." plate.
+     Arrival: the pair hops once (cups clink), the QR card is pinned, the plate slides in. -->
+<section class="slide" id="s10" aria-label="Want company for the first step?">
+  <h2>Want <span class="mk">company</span> for the first step?</h2>
+  <div class="win"><img data-inline src="../assets/pango-win.svg" alt="Pango and a friend with two iced Milos"></div>
+  <div class="qrcard pop" style="--t:.3;--o:50% 0"><img src="../assets/qr.svg" alt="QR code to the live Plus-One app"></div>
+  <div class="send plate" data-enter style="--t:.6">Send one friend a <b>+1 Pass.</b></div>
+  <aside class="notes"><b>Say</b>Nobody should have to take the first step alone. Scan the code and try it. Want company for the first step? Send one friend a +1 Pass. Thank you.<b>Do</b>Leave this up for Q&amp;A; the appendix is one key away (→).</aside>
+</section>
+
+<style>
+#s10 .win{position:absolute;left:150px;top:470px;width:600px}
+#s10 .win svg{display:block;width:100%;height:auto}
+#s10.play .win{animation:s10-hop .5s cubic-bezier(.3,1.6,.5,1) .15s backwards}
+@keyframes s10-hop{from{transform:translateY(30px) scale(.96)}}
+#s10 .qrcard{position:absolute;left:1224px;top:282px;padding:10px;background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:10px 12px 0 rgba(43,35,80,.3)}
+#s10 .qrcard::before{content:"";position:absolute;left:50%;top:-18px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7) 0 5px,transparent 6px),var(--terra);border:3px solid var(--ink)}
+#s10 .qrcard img{display:block;width:572px;height:572px}
+#s10 h2{font-size:86px;color:#FFF8EC;-webkit-text-stroke:9px #2B2350;paint-order:stroke fill;text-shadow:0 5px 0 rgba(43,35,80,.35)}
+#s10 .send{position:absolute;left:100px;top:250px;font-size:40px;padding:16px 34px}
+</style>
+
+<script>Pack.pan.stop('s10', { x: School.STOPS[10] })</script>

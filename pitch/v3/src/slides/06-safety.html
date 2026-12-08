@@ -1,0 +1,40 @@
+<!-- 6 · Safety + privacy. The same safety sheet on both phones, each glowing in its owner's colour, the two dots
+     beneath them on one floor line. 995 sits inside a ring of dots: first. Still Pango rests by the privacy line. -->
+<section class="slide" id="s6" aria-label="Urgent help comes first, on both phones.">
+  <h2 class="hl">Urgent help comes first, on both phones.</h2>
+  <div class="phone you pa rise" style="--w:292px;--t:0"><img src="../assets/screens/10-safety-sheet.png" alt="Talk to a person now: safety sheet"></div>
+  <div class="phone fr pb rise" style="--w:292px;--t:.1"><img src="../assets/screens/10-safety-sheet.png" alt="The same safety sheet on the friend's phone"></div>
+  <div class="nums">
+    <div class="n995" data-enter style="--t:.2"><b>995</b><span>first</span></div>
+    <p data-enter style="--t:.4">SOS 1767</p>
+    <p data-enter style="--t:.52">SOS CareText 9151 1767</p>
+    <p data-enter style="--t:.64">mindline 1771</p>
+  </div>
+  <div class="priv" data-enter style="--t:.9"><p>no accounts <i></i> no destination in the pass</p><p>friends' messages never reach AI</p></div>
+  <img class="still" src="../assets/pango/pango-still.svg" alt="">
+  <aside class="notes"><b>Say</b>Urgent help comes first, on both phones. Either person can open it at any time, and it stays one tap away on every screen: 995 first in immediate danger, then SOS on 1767, SOS CareText on WhatsApp at 9151 1767, and mindline at 1771. Privacy is built in. There are no accounts. The pass never says where you're going. And friends' messages never go to an AI model.</aside>
+</section>
+
+<style>
+#s6{--field:var(--f6)}
+#s6 .pa{position:absolute;left:150px;top:300px}
+#s6 .pb{position:absolute;left:520px;top:300px}
+#s6 .nums{position:absolute;left:1010px;top:296px}
+#s6 .n995{display:flex;align-items:baseline;gap:64px;height:244px;padding-left:44px;padding-top:44px}
+#s6 .n995 b{font:700 128px/1 var(--f);color:#fff;letter-spacing:-.02em}
+#s6 .n995 span{font:600 40px/1 var(--f);color:var(--you-hi)}
+#s6 .nums p{font:600 54px/1 var(--f);color:#fff;margin:0 0 26px 44px;letter-spacing:-.01em}
+#s6 .priv{position:absolute;left:1054px;top:820px}
+#s6 .priv p{font:600 32px/1.3 var(--f);color:var(--on-2);display:flex;align-items:center;gap:16px}
+#s6 .priv i{width:9px;height:9px;border-radius:50%;background:var(--friend)}
+#s6 .still{position:absolute;right:70px;top:740px;width:220px;height:220px;opacity:.95}
+</style>
+
+<script>
+TD.slide('s6', {
+  shape: () => [...TD.ring(1152, 402, 110, 12, 1), ...TD.seg(150, 1000, 820, 1000, 14, 2)],
+  style: g => [{}, { c: 3, a: .95, r: 3.2 }, { c: 6, a: .7, r: 2.5 }][g],
+  heroes: [[296, 1000], [666, 1000]],
+  d: 'center',
+})
+</script>

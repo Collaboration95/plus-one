@@ -1,0 +1,53 @@
+<!-- 5 · The demo moment. Friend's "I can come" (left) → clang (right). Between them the dots draw a floor path and
+     a lit door; the two dots walk it together: orange reaches the threshold, lavender waits just outside. The CAN
+     TAHAN plate falls from above, lands on the floor with a shake and a ring of light. Honesty labels on this slide only. -->
+<section class="slide" id="s5" aria-label="Walk to the door together. Drop the plate.">
+  <h2 class="hl">Walk to the door together.<br>Drop the plate.</h2>
+  <div class="phone fr pa rise" style="--w:300px;--t:0"><img src="../assets/screens/05-friend-yes.png" alt="Friend taps I can come"></div>
+  <div class="phone you pb rise" style="--w:300px;--t:.1"><img src="../assets/screens/07-clang.png" alt="Drop the plate screen"></div>
+  <div class="plate-w"><div class="plate"><i></i><i></i><i></i><i></i>CAN TAHAN</div></div>
+  <div class="ex" data-enter style="--t:1.05"><span class="tag">Fictional example:</span><div class="r"><s>8</s><b>→</b><em>3</em></div></div>
+  <p class="tag demo">Dramatised demo</p>
+  <aside class="notes"><b>Say</b>This is a dramatised demo. The friend taps I can come. No explanation is needed if they can't. You walk to the door together, and the friend waits outside. When you've walked in, you drop the iron plate, the CAN TAHAN armour you were carrying. Then we ask how awkward asking really was. In this fictional example, it went from 8 to 3.</aside>
+</section>
+
+<style>
+#s5{--field:var(--f5)}
+#s5 .pa{position:absolute;left:120px;top:322px}
+#s5 .pb{position:absolute;right:120px;top:322px}
+#s5 .plate-w{position:absolute;left:560px;top:812px;transform:rotate(-7deg)}
+#s5 .plate{position:relative;width:300px;height:112px;border-radius:22px;display:grid;place-items:center;font:700 44px/1 var(--f);letter-spacing:.01em;color:#F3F1FF;
+  background:linear-gradient(180deg,#5A5F78,#3B3F56);border:4px solid #1C1838;box-shadow:0 8px 0 #1C1838,0 1px 0 rgba(255,255,255,.25) inset,0 30px 40px -20px rgba(0,0,0,.6)}
+#s5 .plate i{position:absolute;width:12px;height:12px;border-radius:50%;background:#8E93AE;box-shadow:0 0 0 2px #1C1838}
+#s5 .plate i:nth-child(1){left:14px;top:14px} #s5 .plate i:nth-child(2){right:14px;top:14px} #s5 .plate i:nth-child(3){left:14px;bottom:14px} #s5 .plate i:nth-child(4){right:14px;bottom:14px}
+#s5.play .plate-w{animation:s5-drop .62s cubic-bezier(.55,0,.9,.5) .25s backwards}
+#s5.play .plate{animation:shake .2s linear .87s backwards;--a:7px}
+@keyframes s5-drop{from{opacity:0;transform:translateY(-430px) rotate(14deg)}25%{opacity:1}to{transform:rotate(-7deg)}}
+#s5 .ex{position:absolute;left:1180px;width:300px;top:390px;text-align:center}
+#s5 .ex .r{margin-top:6px;display:flex;justify-content:center;align-items:baseline;gap:16px;font:700 120px/1 var(--f)}
+#s5 .ex s{color:rgba(240,238,255,.45);text-decoration-thickness:6px}
+#s5 .ex b{font-size:70px;color:var(--on-2)}
+#s5 .ex em{font-style:normal;color:var(--mint)}
+#s5 .demo{position:absolute;left:120px;width:300px;top:1000px;text-align:center}
+</style>
+
+<script>
+const DOOR = { cx: 1010, y: 900, w: 190, h: 380 }
+TD.slide('s5', {
+  shape: () => [...TD.seg(470, 912, 1450, 912, 14, 2), ...TD.door(DOOR.cx, DOOR.y, DOOR.w, DOOR.h, 11, 1)],
+  style: g => [{}, { c: 0, a: .95, r: 3.1 }, { c: 6, a: .7, r: 2.6 }][g],
+  heroes: [[1010, 878], [910, 878]],
+  under(g, P) {
+    /* the door is lit from inside: a warm wash that rises as the dots arrive */
+    const a = .55 * TD.easeOut(TD.clamp(P * 1.4)), r = DOOR.w / 2, top = DOOR.y - DOOR.h + r
+    const G = g.createLinearGradient(0, DOOR.y - DOOR.h, 0, DOOR.y); G.addColorStop(0, `rgba(246,165,124,${a * .5})`); G.addColorStop(1, `rgba(246,165,124,${a})`)
+    g.fillStyle = G; g.beginPath(); g.moveTo(DOOR.cx - r, DOOR.y); g.lineTo(DOOR.cx - r, top); g.arc(DOOR.cx, top, r, Math.PI, 0); g.lineTo(DOOR.cx + r, DOOR.y); g.closePath(); g.fill()
+  },
+  over(g, P) {
+    /* the clang: a ring of light where the plate lands (0.87 s into the arrival) */
+    const q = TD.clamp((P * 1.2 - .87) / .45); if (q <= 0 || q >= 1) return
+    g.strokeStyle = `rgba(255,226,210,${.7 * (1 - q)})`; g.lineWidth = 4; g.beginPath(); g.ellipse(710, 905, 120 + 160 * TD.easeOut(q), 22 + 30 * TD.easeOut(q), 0, 0, Math.PI * 2); g.stroke()
+  },
+  d: 'wave-x',
+})
+</script>

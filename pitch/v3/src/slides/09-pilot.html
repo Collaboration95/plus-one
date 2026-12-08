@@ -1,0 +1,43 @@
+<!-- 9 · Feasibility and impact. A luminous timeline of dots: week 1 → weeks 2–4 → day 7. The two dots travel to
+     day 7, where four small dots light (the four steps we count). Costs and the hosts we'll invite sit below. -->
+<section class="slide" id="s9" aria-label="A one-month campus pilot, counted in steps taken.">
+  <h2 class="hl">A one-month campus pilot,<br>counted in steps taken.</h2>
+  <div class="st" style="left:200px"><b>week 1</b><p>co-review with counsellors and youths</p></div>
+  <div class="st" style="left:760px"><b>weeks 2–4</b><p>pilot vs an ordinary invite</p></div>
+  <div class="st end" style="left:1500px"><b>day 7</b><p>contact · visit · company · conversation</p></div>
+  <div class="cost" data-enter style="--t:.8">
+    <div><b>≤ S$400</b><span>a year, core hosting</span></div>
+    <div><b>S$0.15</b><span>a pocket card</span></div>
+  </div>
+  <p class="inv" data-enter style="--t:1"><b>We'll invite:</b> CCSS · a poly/ITE wellness office · PAYM Sengkang East</p>
+  <aside class="notes"><b>Say</b>Next, we're proposing a one-month campus pilot. In week one, we co-review the pass with counsellors and five to eight youths with lived experience. In weeks two to four, adults opt in, and we compare Plus-One with an ordinary private invite. On day seven we count steps taken: contact, visits, company and conversations. Core hosting is budgeted at up to 400 dollars a year and pocket cards at 15 cents each, pending quotes. We'll invite CCSS, a poly or ITE wellness office and PAYM Sengkang East.</aside>
+</section>
+
+<style>
+#s9{--field:var(--f9)}
+#s9 .st{position:absolute;top:520px;width:440px;margin-left:-40px}
+#s9 .st b{display:block;font:700 46px/1 var(--f);color:#fff}
+#s9 .st p{margin-top:12px;font:600 30px/1.2 var(--f);color:var(--on-2);text-wrap:balance}
+#s9 .st.end{width:400px}
+#s9 .st.end b{color:var(--you-hi)}
+#s9 .cost{position:absolute;left:0;right:0;top:736px;display:flex;justify-content:center;gap:150px}
+#s9 .cost div{display:flex;flex-direction:column;align-items:center}
+#s9 .cost b{font:700 92px/1 var(--f);color:#fff;letter-spacing:-.02em}
+#s9 .cost span{margin-top:10px;font:600 30px/1 var(--f);color:var(--on-2)}
+#s9 .inv{position:absolute;left:0;right:0;top:960px;text-align:center;font:500 32px/1 var(--f);color:var(--on-2)}
+#s9 .inv b{color:#fff;font-weight:700}
+</style>
+
+<script>
+const XS = [160, 720, 1460], Y = 440
+TD.slide('s9', {
+  shape: () => [
+    ...TD.seg(160, Y, 1820, Y, 13, 1),
+    ...XS.flatMap(x => TD.ring(x, Y, 22, 9, 2)),
+    ...[0, 1, 2, 3].flatMap(k => TD.ring(1560 + k * 66, Y - 64, 13, 7, 3)),
+  ],
+  style: g => [{}, { c: 0, a: .8, r: 2.8 }, { c: 5, a: .95, r: 3 }, { c: 4, a: .95, r: 2.8 }][g],
+  heroes: [[1436, Y], [1490, Y]],
+  d: 'wave-x',
+})
+</script>

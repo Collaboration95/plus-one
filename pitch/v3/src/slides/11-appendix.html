@@ -1,0 +1,83 @@
+<!-- Appendix (Q&A backup): the one interactive slide. Tiles are chat bubbles (the deck's only card), alternating the
+     requester's orange tail and the friend's lavender tail. Keys 1–9 open a card; Esc or → closes. Each card: one
+     small diagram of dots and lines, at most three short lines, the source. Never spoken. -->
+<section class="slide appendix" id="s11" aria-label="Appendix">
+  <h2>Appendix</h2>
+  <div class="tiles">
+    <button class="tile-q you" data-card="1"><span class="k">1</span><div><b>Sources</b><span>every number, cited</span></div></button>
+    <button class="tile-q fr" data-card="2"><span class="k">2</span><div><b>Safety gate</b><span>before any model call</span></div></button>
+    <button class="tile-q you" data-card="3"><span class="k">3</span><div><b>Privacy</b><span>what the pass carries</span></div></button>
+    <button class="tile-q fr" data-card="4"><span class="k">4</span><div><b>Where AI helps</b><span>optional, never required</span></div></button>
+    <button class="tile-q you" data-card="5"><span class="k">5</span><div><b>Pilot design</b><span>what we count on day 7</span></div></button>
+    <button class="tile-q fr" data-card="6"><span class="k">6</span><div><b>Why not just text?</b></div></button>
+    <button class="tile-q you" data-card="7"><span class="k">7</span><div><b>Friend says no</b></div></button>
+    <button class="tile-q fr" data-card="8"><span class="k">8</span><div><b>Cost</b><span>core, cards, optional AI</span></div></button>
+    <button class="tile-q you" data-card="9"><span class="k">9</span><div><b>What we built</b><span>the app, live</span></div></button>
+  </div>
+
+  <div class="acard" data-card="1"><h3>Every number, cited</h3>
+    <svg class="dg" viewBox="0 0 1500 200"><g class="dots"><circle cx="300" cy="100" r="40"/><circle cx="750" cy="100" r="40" class="o"/><circle cx="1200" cy="100" r="40" class="l"/></g><path class="draw" d="M360 100H690M810 100H1140"/></svg>
+    <p>35.1%: Pang et al. 2017, BMJ Open 7:e016432, Table 4 (940 students, 14–18)</p>
+    <p>94.1%: Beyond the Label FY2025, n = 2,087, as reported by The Flux Media · 70%: MOH, National Youth Mental Health Study 2024</p>
+    <p>86.9%: NPHS 2025, tables 8.4–8.5 · Barriers: Chua &amp; Lee 2024 (NUS FASS); Gulliver et al. 2010, BMC Psychiatry 10:113</p></div>
+  <div class="acard" data-card="2"><h3>Two beats before any model call</h3>
+    <svg class="dg" viewBox="0 0 1500 200"><g class="dots"><circle cx="160" cy="100" r="30"/><circle cx="620" cy="100" r="44" class="o"/><circle cx="1300" cy="50" r="30" class="l"/><circle cx="1300" cy="160" r="30" class="m"/></g><path class="draw" d="M200 100H570M670 90L1265 52M670 110L1265 158"/></svg>
+    <p>Clear risk → Still Pango and human help now. Unclear → a calm check-in, help already visible.</p>
+    <p>243/243 safety and red-team tests pass.</p>
+    <p class="src">docs/LOOP.md R1 · src/safety.ts</p></div>
+  <div class="acard" data-card="3"><h3>The pass says nothing about where</h3>
+    <svg class="dg" viewBox="0 0 1500 200"><g class="dots"><circle cx="300" cy="100" r="40" class="o"/><circle cx="1200" cy="100" r="40" class="l"/></g><path class="draw" d="M360 100H1140"/></svg>
+    <p>No accounts. No server database.</p>
+    <p>The pass, link and preview carry no venue, service, reason, names or time. Friends' messages never go to a model.</p>
+    <p class="src">SPEC.md, Privacy</p></div>
+  <div class="acard" data-card="4"><h3>AI is optional</h3>
+    <svg class="dg" viewBox="0 0 1500 200"><g class="dots"><circle cx="300" cy="100" r="40" class="o"/><circle cx="750" cy="100" r="26" class="d"/><circle cx="1200" cy="100" r="40" class="l"/></g><path class="draw" d="M360 100H1140"/></svg>
+    <p>Rehearsal or first-line drafting can help someone find words.</p>
+    <p>The invitation and Wingman card work without a model. The cloud demo uses fictional text.</p>
+    <p class="src">PACK.md §9 · SPEC.md</p></div>
+  <div class="acard" data-card="5"><h3>Proposed pilot</h3>
+    <svg class="dg" viewBox="0 0 1500 200"><g class="dots"><circle cx="120" cy="100" r="24"/><circle cx="560" cy="100" r="24"/><circle cx="1300" cy="100" r="34" class="o"/></g><path class="draw" d="M150 100H1260"/></svg>
+    <p>Week 1: co-review with counsellors and 5–8 youths with lived experience. Weeks 2–4: opt-in, adults 18+, Plus-One vs an ordinary private invite with the same advice and booking link.</p>
+    <p>Day 7, asked separately: formal contact · attended · had company · had the conversation. Plus pressure, unwanted disclosure, boundary respected. Optional GHSQ.</p>
+    <p class="src">PACK.md §8 · hosts are invitations, not confirmed</p></div>
+  <div class="acard" data-card="6"><h3>The invitation is a text</h3>
+    <svg class="dg" viewBox="0 0 1500 200"><g class="dots"><circle cx="300" cy="100" r="40" class="o"/><circle cx="1200" cy="100" r="40" class="l"/></g><path class="draw" d="M360 100C600 10 900 10 1140 100"/></svg>
+    <p>Plus-One adds the step, the boundary in words, and a Wingman card with something specific to do.</p>
+    <p>The pilot compares it with an ordinary private text.</p>
+    <p class="src">PACK.md §9</p></div>
+  <div class="acard" data-card="7"><h3>“I can't today” is fine</h3>
+    <svg class="dg" viewBox="0 0 1500 200"><g class="dots"><circle cx="300" cy="100" r="40" class="o"/><circle cx="1200" cy="100" r="30" class="d"/><circle cx="900" cy="100" r="26" class="m"/></g><path class="draw" d="M360 100H860"/></svg>
+    <p>No explanation needed. “Continue on my own” goes straight to the chosen step.</p>
+    <p>Cancel is always there. Either person can open urgent help at any time.</p>
+    <p class="src">PACK.md §9 · app screen 04</p></div>
+  <div class="acard" data-card="8"><h3>Cost</h3>
+    <svg class="dg" viewBox="0 0 1500 200"><g class="dots"><circle cx="420" cy="100" r="50" class="o"/><circle cx="1080" cy="100" r="30" class="l"/></g></svg>
+    <p>Up to S$400 a year for core hosting and domain, in a 10,000-session scenario. S$0.15 per printed pocket card, a placeholder.</p>
+    <p>Both pending hosting and printer quotes. Optional model use budgeted separately.</p>
+    <p class="src">SPEC.md, Pilot + cost</p></div>
+  <div class="acard" data-card="9"><h3>What we built</h3>
+    <svg class="dg" viewBox="0 0 1500 200"><g class="dots"><circle cx="200" cy="100" r="34" class="o"/><circle cx="600" cy="100" r="34"/><circle cx="1000" cy="100" r="34" class="l"/><circle cx="1350" cy="100" r="34" class="m"/></g><path class="draw" d="M240 100H1310"/></svg>
+    <p>A working web app: both phones, the +1 Pass, the Wingman card, the door and the plate, the safety sheet.</p>
+    <p>Live at 56-10-183-89.sslip.io</p>
+    <p class="src">this repo · docs/LOOP.md</p></div>
+</section>
+
+<style>
+#s11{--field:var(--f9)}
+#s11 h2{font-size:84px;text-align:center}
+#s11 .tiles{grid-template-columns:repeat(3,1fr);gap:28px 34px;margin:44px 40px 0}
+#s11 .tile-q{min-height:170px;border-radius:34px;padding:24px 30px;font-family:var(--f);color:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 20px 40px -18px var(--glow)}
+#s11 .tile-q.you{background:linear-gradient(180deg,#EC7E46,#D9622C);border-bottom-right-radius:10px;--glow:rgba(224,112,58,.7)}
+#s11 .tile-q.fr{background:linear-gradient(180deg,#B9BBF2,#9C9EE2);color:var(--ink-brand);border-bottom-left-radius:10px;--glow:rgba(166,168,232,.7)}
+#s11 .tile-q .k{background:rgba(255,255,255,.22);box-shadow:none;color:inherit;font-family:var(--f)}
+#s11 .tile-q b{font:700 42px/1.04 var(--f);letter-spacing:-.01em}
+#s11 .tile-q span:not(.k){color:inherit;opacity:.85;font:600 26px/1.15 var(--f)}
+#s11 .acard{background:linear-gradient(180deg,#221A55,#1B1446);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 40px 80px -30px rgba(0,0,0,.6);font-family:var(--f)}
+#s11 .acard h3{font:700 64px/1.05 var(--f);margin-bottom:24px}
+#s11 .acard p{font:500 34px/1.3 var(--f);color:var(--on-2);margin-top:18px;text-wrap:pretty}
+#s11 .acard p.src{font-size:24px;color:rgba(240,238,255,.6)}
+#s11 .dg{width:100%;height:170px}
+#s11 .dg path{fill:none;stroke:rgba(207,203,250,.7);stroke-width:5;stroke-linecap:round;stroke-dasharray:2 14}
+#s11 .dg circle{fill:#CFCBFA} #s11 .dg circle.o{fill:var(--you)} #s11 .dg circle.l{fill:var(--friend)} #s11 .dg circle.m{fill:var(--mint)} #s11 .dg circle.d{fill:rgba(207,203,250,.3)}
+</style>

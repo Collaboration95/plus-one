@@ -1,0 +1,32 @@
+<!-- 3 · The idea: the pass travels as a chat bubble from your phone to your friend's, with the Wingman card's three moves.
+     The lavender friend joins Pango on the floor strip from here on. Arrival: phone A rises, the balloon flies across,
+     phone B wiggles (it arrived), the three moves drop in. -->
+<section class="slide" id="s3">
+  <h2>Send one friend a +1 Pass.</h2>
+  <div class="phone pa rise" style="--t:0;--r:-3deg"><img src="../assets/screens/02-build-pass.png" alt="Build your +1 Pass"></div>
+  <div class="fly"><p class="balloon tail-b">“Can you come with me somewhere? Zero questions. Just walk me to the door.”</p></div>
+  <svg class="trail" data-enter style="--t:.45" viewBox="0 0 900 60" aria-hidden="true"><path d="M10 30 C 300 0, 600 60, 880 30" fill="none" stroke="#2B2350" stroke-width="7" stroke-dasharray="2 22" stroke-linecap="round"/></svg>
+  <div class="panel moves" data-enter style="--t:.85">
+    <p><span class="dot">1</span>Sit beside or walk to the door.</p>
+    <p><span class="dot">2</span>Don't peek or quiz.</p>
+    <p><span class="dot">3</span>Mark the win, then kopi.</p>
+  </div>
+  <div class="phone pb wiggle" style="--t:.55;--r:3deg"><img src="../assets/screens/04-friend-card.png" alt="Your 3 wingman moves"></div>
+  <div class="floor"></div><div class="mynah"></div>
+  <div class="walker" style="--wx:1130px"><div class="bob"><img data-inline src="../assets/pango/pango-wingman.svg" class="pg"></div></div>
+  <aside class="notes"><b>Say</b>Plus-One turns that walk into one small, specific ask. You send one friend a +1 Pass, in your own chat. It says exactly what you need: "Can you come with me somewhere? Zero questions. Just walk me to the door." Your friend gets a Wingman card with three moves.</aside>
+</section>
+<style>
+#s3{--field:var(--f3)}
+#s3 h2{font-size:104px}
+#s3 .phone{position:absolute;top:250px;--w:310px}
+#s3 .pa{left:110px;transform:rotate(-3deg)}
+#s3 .pb{right:110px;transform:rotate(3deg)}
+#s3 .fly{position:absolute;left:520px;top:268px;width:880px}
+#s3 .balloon{font-size:40px;--tx:640px}
+#s3 .trail{position:absolute;left:470px;top:470px;width:900px;height:60px;z-index:0}
+#s3 .moves{position:absolute;left:560px;top:540px;width:800px;--pf:#E3E4FA;padding:28px 40px;display:grid;gap:18px}
+#s3 .moves p{display:flex;align-items:center;gap:22px;font:700 36px/1.1 var(--f)}
+#s3.play .fly{animation:fly .55s cubic-bezier(.3,1.3,.5,1) .2s backwards}
+@keyframes fly{from{transform:translate(-420px,80px) scale(.25);opacity:0}}
+</style>

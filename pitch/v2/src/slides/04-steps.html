@@ -1,0 +1,28 @@
+<section class="slide" id="s4" style="--pass-ink:#A9465A">
+  <div class="hd"><h2>Pick a step. Set the boundary.<br>Send it yourself.</h2><i class="perf"></i></div>
+  <div class="tkw ladder" style="--r:-2deg"><div class="tk" data-enter style="--perf:100%">
+    <ul><li>proper talk</li><li class="on">form teacher</li><li>counsellor</li><li>mindline</li><li>CHAT</li><li>parent</li></ul></div></div>
+  <div class="ph p1 wiggle" style="--r:-3deg;--t:.15"><div class="phone" style="--w:330px"><img src="../assets/screens/01-choose-step.jpg" alt="Choose a step"></div><span class="chip t">Tell my tutor / form teacher</span></div>
+  <div class="ph p2 wiggle" style="--r:2deg;--t:.3"><div class="phone" style="--w:330px"><img src="../assets/screens/02-build-pass.jpg" alt="Build the pass"></div><span class="chip t">Zero questions</span></div>
+  <div class="ph p3 wiggle" style="--r:-1.5deg;--t:.45"><div class="phone" style="--w:330px"><img src="../assets/screens/04-friend-card.jpg" alt="Friend's card"></div><span class="chip m">I can come</span></div>
+  <aside class="notes"><b>Say</b>Three moves for the person asking. First, pick a step from a ladder of six: from a proper talk with a friend, to your form teacher, the counsellor, mindline, CHAT, or a parent. Second, set the boundary, like zero questions, or just walk me to the door. Third, send it yourself, from your own chat. Your friend can say I can come, or I can't today, with no explanation needed.</aside>
+</section>
+<style>
+#s4{--field:var(--f4)}
+#s4 .ladder{left:100px;top:380px}
+#s4 .ladder .tk{width:380px;padding:26px 30px 26px 30px;-webkit-mask:none;mask:none}
+#s4 .ladder .tk::before{display:none}
+#s4 ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#s4 li{display:flex;align-items:center;gap:20px;height:82px;font:600 34px/1 var(--f);border-bottom:3px dashed rgba(43,35,80,.16)}
+#s4 li:last-child{border-bottom:0}
+#s4 li::before{content:"";flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(43,35,80,.35)}
+#s4 li.on{color:var(--ink-brand)}
+#s4 li.on::before{background:#3A1838;box-shadow:inset 0 3px 0 rgba(0,0,0,.4),0 0 0 3px var(--terra)}
+#s4 li:not(.on){color:rgba(43,35,80,.62)}
+#s4 .ph{position:absolute;top:335px;display:flex;flex-direction:column;align-items:center}
+#s4 .ph .chip{margin-top:-60px;position:relative;z-index:3}
+#s4 .p1{left:560px}#s4 .p2{left:980px}#s4 .p3{left:1400px}
+</style>
+<script>
+Pack.pass.spot('s4', { x: 1700, y: 215, r: -6, s: .56, add: [{ k: 'rung', n: 2 }] })
+</script>

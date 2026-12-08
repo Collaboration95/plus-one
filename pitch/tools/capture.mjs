@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 
-const BASE_URL = process.argv[2] || 'https://56-10-183-89.sslip.io';
+const BASE_URL = process.argv[2] || 'https://plus-one.54-251-104-130.sslip.io';
 const CHROME_PATH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SHOTS_DIR = path.resolve(process.argv[3] || 'pitch/shared/screens');
 

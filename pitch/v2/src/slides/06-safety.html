@@ -1,0 +1,33 @@
+<section class="slide" id="s6" style="--pass-ink:#7A4A8E">
+  <div class="hd"><h2>Urgent help comes first, on both phones.</h2><i class="perf"></i></div>
+  <div class="tkw notice" style="--r:-1.2deg"><div class="tk" data-enter style="--perf:0%">
+    <div class="tabs">
+      <div class="tab e"><b class="big">995</b><span>emergency</span></div>
+      <div class="tab"><b class="big">SOS 1767</b><span>24h call</span></div>
+      <div class="tab"><b class="big">9151 1767</b><span>SOS CareText</span></div>
+      <div class="tab"><b class="big">mindline 1771</b><span>call or WhatsApp</span></div>
+    </div></div></div>
+  <div class="priv" data-enter style="--t:.5"><span class="chip">no accounts</span><span class="chip">no destination in the pass</span><span class="chip">friends' messages never reach AI</span></div>
+  <div class="sp wiggle" style="--r:4deg;--t:.2"><div class="phone" style="--w:350px"><img src="../assets/screens/10-safety-sheet.jpg" alt="Talk to a person now: safety sheet"></div></div>
+  <img class="still" src="../assets/pango/pango-still.svg" alt="" data-enter style="--t:.6">
+  <aside class="notes"><b>Say</b>Safety comes before everything. Every screen, on both phones, has talk to a person now. In danger, call nine nine five first. Then SOS on one seven six seven, SOS CareText on WhatsApp, and mindline on one seven seven one. Privacy is built in: no accounts, no destination or reason in the pass, and friends' messages never go to an AI model. The core pass needs no AI at all.</aside>
+</section>
+<style>
+#s6{--field:var(--f6)}
+#s6 .notice{left:100px;top:370px}
+#s6 .notice .tk{width:1120px;padding:0;-webkit-mask:none;mask:none}
+#s6 .notice .tk::before{display:none}
+#s6 .tabs{display:grid;grid-template-columns:200px 270px 280px 1fr}
+#s6 .tab{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:40px 26px;height:250px;border-left:4px dashed rgba(43,35,80,.25)}
+#s6 .tab:first-child{border-left:0;background:#F3C9A8;border-radius:16px 0 0 16px}
+#s6 .tab .big{font-size:60px;color:var(--ink-brand);white-space:nowrap}
+#s6 .tab.e .big{font-size:96px}
+#s6 .tab span{font:600 28px/1 var(--f);color:rgba(43,35,80,.7)}
+#s6 .priv{position:absolute;left:100px;top:700px;width:1100px;display:flex;flex-wrap:wrap;gap:22px}
+#s6 .priv .chip{background:var(--paper)}
+#s6 .sp{position:absolute;left:1330px;top:300px;z-index:2}
+#s6 .still{position:absolute;left:1580px;top:820px;width:260px;z-index:3;filter:drop-shadow(0 10px 10px rgba(10,2,20,.35))}
+</style>
+<script>
+Pack.pass.spot('s6', { x: 1300, y: 900, r: -14, s: .62, z: 1 })
+</script>

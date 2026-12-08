@@ -1,0 +1,42 @@
+<!-- 8 · Problem-statement outcomes. The two dots stand together as "one pass" at the top; three lines of dots
+     branch to three outcomes, each with its own little dot figure: a plate of dots dropped on the floor (help-seeking
+     as strength), three lavender dots in a row (the friend's three moves), an open ring (no reason needed). -->
+<section class="slide" id="s8" aria-label="One pass moves all three outcomes.">
+  <h2 class="hl">One pass moves all three outcomes.</h2>
+  <div class="oc" style="left:400px"><span class="n">3</span><h3>Help-seeking as strength</h3><p>you ask, the plate drops</p></div>
+  <div class="oc" style="left:960px"><span class="n">1</span><h3>Respectful action</h3><p>the friend gets three moves</p></div>
+  <div class="oc" style="left:1520px"><span class="n">2</span><h3>Inclusive spaces</h3><p>no reason needed, “I can't today” is fine</p></div>
+  <aside class="notes"><b>Say</b>One pass moves all three outcomes in the problem statement. Help-seeking as strength: you ask, and the plate drops. Respectful action: the friend gets three clear moves instead of guessing. Inclusive spaces: no reason is needed, and I can't today is a fine answer. The asker keeps control, and the friend knows exactly how to help.</aside>
+</section>
+
+<style>
+#s8{--field:var(--f8)}
+#s8 .oc{position:absolute;top:668px;width:500px;margin-left:-250px;text-align:center}
+#s8 .oc .n{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;font:700 26px/1 var(--f);color:#fff;box-shadow:0 0 0 3px rgba(240,238,255,.6) inset}
+#s8 .oc h3{margin-top:12px;font:700 46px/1.04 var(--f);color:#fff;text-wrap:balance}
+#s8 .oc p{margin-top:14px;font:600 31px/1.2 var(--f);color:var(--on-2);text-wrap:balance}
+</style>
+
+<script>
+const tilt = (pts, cx, cy, a) => pts.map(([x, y, g]) => { const dx = x - cx, dy = y - cy; return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a), g] })
+TD.slide('s8', {
+  shape: () => [
+    ...TD.seg(960, 300, 420, 470, 16, 1), ...TD.seg(960, 300, 960, 470, 16, 1), ...TD.seg(960, 300, 1500, 470, 16, 1),
+    ...tilt(TD.rect(330, 560, 140, 52, 11, 2), 400, 586, -.12), ...TD.seg(300, 626, 500, 626, 13, 3),
+    ...TD.ring(1520, 572, 54, 12, 2, -Math.PI / 2 + .55, Math.PI * 1.5 - .55),
+  ],
+  style: g => [{}, { c: 0, a: .7, r: 2.6 }, { c: 0, a: .95, r: 3.2 }, { c: 6, a: .7, r: 2.4 }][g],
+  heroes: [[930, 282], [990, 282]],
+  over(g, P, t) {
+    /* the friend's three moves: three lavender dots that light one after another */
+    for (let k = 0; k < 3; k++) {
+      const q = TD.easeOut(TD.clamp((P * 1.2 - .55 - k * .12) / .3)), x = 900 + k * 60
+      if (q <= 0) continue
+      const G = g.createRadialGradient(x, 580, 0, x, 580, 34); G.addColorStop(0, `rgba(166,168,232,${.45 * q})`); G.addColorStop(1, 'rgba(166,168,232,0)')
+      g.fillStyle = G; g.beginPath(); g.arc(x, 580, 34, 0, 7); g.fill()
+      g.fillStyle = `rgba(166,168,232,${q})`; g.beginPath(); g.arc(x, 580, 11 * q, 0, 7); g.fill()
+    }
+  },
+  d: 'wave-y',
+})
+</script>

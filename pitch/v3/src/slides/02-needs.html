@@ -1,0 +1,35 @@
+<!-- 2 · Needs. The numbers as dot fields: three blocks of 100 dots each, the share lit. Aware (94 lit) → didn't seek
+     professional support (70 lit, warm: the problem) · would turn to people close (87 lit, lavender). The two dots
+     sit in the gap between "didn't walk in" and "people close": the bridge Plus-One builds. Source captions inside. -->
+<section class="slide" id="s2" aria-label="Young people know help exists. Most don't walk in.">
+  <h2 class="hl">Young people know help exists.<br>Most don't walk in.</h2>
+  <div class="col c1"><div class="num">94.1%</div><p class="kw">were aware of support</p><p class="cap">Beyond the Label · FY2025</p></div>
+  <div class="col c2"><div class="num warm">70%</div><p class="kw">didn't seek professional support</p><p class="cap">MOH · youth study 2024</p></div>
+  <div class="col c3"><div class="num fr">86.9%</div><p class="kw">would turn to people close</p><p class="cap">NPHS 2025 · ages 18–29</p></div>
+  <p class="bar" data-enter style="--t:.9"><span>stigma</span><i></i><span>self-reliance</span><i></i><span>not knowing what to say</span><em class="cap">NUS 2024 · Gulliver et al. 2010</em></p>
+  <aside class="notes"><b>Say</b>Awareness is already high. In the Beyond the Label programme, 94.1 percent of participants were aware of support, yet willingness to seek help fell. MOH reports that 70 percent of young people with symptoms did not seek professional support. But 86.9 percent of residents aged 18 to 29 would turn to people close to them. The research names the barriers: stigma, self-reliance, and not knowing what to say.</aside>
+</section>
+
+<style>
+#s2{--field:var(--f2)}
+#s2 .col{position:absolute;top:612px;width:520px;margin-left:-260px;text-align:center}
+#s2 .c1{left:400px} #s2 .c2{left:960px} #s2 .c3{left:1520px}
+#s2 .num{font:700 104px/1 var(--f);letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+#s2 .num.warm{color:var(--you-hi)} #s2 .num.fr{color:var(--friend-hi)}
+#s2 .kw{margin-top:12px;font-size:31px;font-weight:600;text-wrap:balance}
+#s2 .cap{margin-top:10px}
+#s2 .bar{position:absolute;left:0;right:0;top:930px;display:flex;justify-content:center;align-items:center;gap:22px;font:600 36px/1 var(--f);color:#fff}
+#s2 .bar i{width:11px;height:11px;border-radius:50%;background:var(--you)}
+#s2 .bar em{font-style:normal;margin-left:18px}
+</style>
+
+<script>
+const G = (cx, lit, gLit) => { const out = [], p = 26, x0 = cx - p * 4.5, y0 = 318; for (let k = 0; k < 100; k++) { const r = Math.floor(k / 10), c = k % 10; out.push([x0 + c * p, y0 + r * p, k < lit ? gLit : 0]) } return out }
+TD.slide('s2', {
+  shape: () => [...G(400, 94, 1), ...G(960, 70, 2), ...G(1520, 87, 3),
+    ...TD.seg(560, 435, 790, 435, 14, 4), ...TD.seg(772, 420, 792, 435, 9, 4), ...TD.seg(772, 450, 792, 435, 9, 4)],
+  style: g => [{ c: 7, a: .55, r: 3.4 }, { c: 5, a: .95, r: 6.2 }, { c: 3, a: .95, r: 6.2 }, { c: 2, a: .98, r: 6.2 }, { c: 0, a: .7, r: 2.6 }][g],
+  heroes: [[1210, 448], [1268, 448]],
+  d: 'wave-y',
+})
+</script>

@@ -1,0 +1,31 @@
+<section class="slide" id="s3" style="--pass-ink:#C4504A">
+  <div class="hd"><h2>Send one friend a +1 Pass.</h2><i class="perf"></i></div>
+  <div class="crop">
+  <div class="pa wiggle" style="--r:-7deg"><div class="phone" style="--w:400px"><img src="../assets/screens/02-build-pass.jpg" alt="Build your +1 Pass screen"></div></div>
+  <div class="pb wiggle" style="--r:7deg;--t:.2"><div class="phone" style="--w:400px"><img src="../assets/screens/04-friend-card.jpg" alt="Friend's wingman card"></div></div>
+  </div>
+  <div class="bub run" style="--t:.25;--dist:300px;--d:.55s"><p>“Can you come with me somewhere?<br>Zero questions. Just walk me to the door.”</p>
+    <svg class="ticks" viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12l8 8 16-16M22 12l8 8 16-16" fill="none" stroke="#3A8FD0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="tkw moves" style="--r:-1.2deg"><div class="tk" data-enter style="--t:.7;--perf:9%">
+    <ol><li><i>1</i>Sit beside or walk to the door.</li><li><i>2</i>Don't peek or quiz.</li><li><i>3</i>Mark the win, then kopi.</li></ol></div></div>
+  <aside class="notes"><b>Say</b>Here is the idea. You send one friend a plus-one pass, over WhatsApp or Telegram. It says: can you come with me somewhere? Zero questions. Just walk me to the door. Your friend opens a wingman card with three moves: sit beside you or walk you to the door, don't peek or quiz, and mark the win, then kopi. No reason needed, and no app for the friend to install.</aside>
+</section>
+<style>
+#s3{--field:var(--f3)}
+#s3 .pa{position:absolute;left:110px;top:330px}
+#s3 .pb{position:absolute;right:110px;top:330px}
+#s3 .crop{position:absolute;inset:0;overflow:hidden}
+#s3 .bub{position:absolute;left:540px;top:345px;width:860px;padding:34px 44px 44px;border-radius:30px 30px 30px 8px;background:#fff;color:var(--ink-brand);
+  box-shadow:0 0 0 4px var(--ink-brand),8px 10px 0 0 var(--ink-brand),0 30px 50px -20px rgba(20,4,20,.5)}
+#s3 .bub p{font:600 38px/1.25 var(--f)}
+#s3 .ticks{position:absolute;right:30px;bottom:16px;width:56px;height:24px}
+#s3 .moves{left:620px;top:650px}
+#s3 .moves .tk{width:700px;padding:30px 40px 30px 100px;border-left:0}
+#s3 .moves .tk::after{content:"";position:absolute;left:0;top:0;bottom:0;width:9%;background:var(--lav)}
+#s3 ol{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+#s3 li{display:flex;align-items:center;gap:18px;font:600 33px/1.1 var(--f)}
+#s3 li i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 26px/1 var(--f);font-style:normal;background:var(--lav);box-shadow:inset 0 0 0 3px var(--ink-brand)}
+</style>
+<script>
+Pack.pass.spot('s3', { x: 1610, y: 190, r: 6, s: .6, add: [{ k: 'ticks' }] })
+</script>

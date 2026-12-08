@@ -1,0 +1,49 @@
+<!-- 3 · The idea in one picture: one chat bubble, the +1 Pass, crossing from your phone to your friend's. Below, in the
+     corridor, the friend (lavender) falls into step beside Pango for the first time, holding the +1 ticket.
+     Arrival: the pass leaves phone A, lands in phone B, the double ticks turn mint, phone B wiggles; the pair walks in. -->
+<section class="slide" id="s3" aria-label="Send one friend a +1 Pass">
+  <h2>Send one friend a +1 Pass.</h2>
+  <div class="phone pa rise" style="--w:330px;--r:-3deg;--t:0"><div class="screen chat">
+    <div class="hd"><i class="av lav"></i><span>Friend</span></div>
+    <div class="chips"><span class="on">Zero questions</span><span class="on">Just walk me to the door</span></div>
+    <div class="pass"><b>+1</b><span>+1 Pass</span></div>
+  </div></div>
+  <div class="flight run" style="--t:.15;--d:.8s;--dist:640px">
+    <div class="bub me big"><span>Can you come with me somewhere?</span> <span>Zero questions.</span> <span>Just walk me to the door.</span><span class="tick pop" style="--t:.95">✓✓</span></div>
+  </div>
+  <div class="phone pb wiggle" style="--w:330px;--r:3deg;--t:.85"><div class="screen chat">
+    <div class="hd"><i class="av terra"></i><span>You</span></div>
+    <div class="pass in"><b>+1</b><span>+1 Pass</span></div>
+    <div class="moves"><b>Your 3 wingman moves</b><span>1 · Sit beside or walk to the door</span><span>2 · Don't peek or quiz</span><span>3 · Mark the win, then kopi</span></div>
+  </div></div>
+  <div class="pg" style="--x:640px;--walk:380px;--t:.2"><img data-inline src="../assets/pango-wingman.svg" alt="Pango and a friend"></div>
+  <aside class="notes"><b>Say</b>Plus-One lets you send one friend a +1 Pass. It lands in your normal chat as one message: can you come with me somewhere? Zero questions. Just walk me to the door. Your friend opens a short card with three wingman moves: sit beside you or walk you to the door, don't peek or quiz, and mark the win, then kopi.</aside>
+</section>
+
+<style>
+#s3 .pa{position:absolute;left:150px;top:300px}
+#s3 .pb{position:absolute;left:1440px;top:300px}
+#s3 .chat{background:#E4EEE8!important;padding:110px 18px 18px;display:flex;flex-direction:column;gap:16px;color:var(--ink)}
+#s3 .hd{position:absolute;left:0;right:0;top:0;height:92px;padding:44px 18px 0;display:flex;align-items:center;gap:12px;background:#F4F7F5;border-bottom:2px solid #D3DDD7;font:600 24px/1 var(--f)}
+#s3 .av{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink)}
+#s3 .av.lav{background:var(--lav)}#s3 .av.terra{background:var(--terra)}
+#s3 .chat .bub{font-size:23px;padding:14px 16px;border-radius:20px;box-shadow:3px 4px 0 rgba(43,35,80,.2)}
+#s3 .chat .bub.me{align-self:flex-end;border-bottom-right-radius:6px}
+#s3 .chat .bub.them{align-self:flex-start;border-bottom-left-radius:6px}
+#s3 .chat .bub span{display:inline}
+#s3 .chips{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:auto}#s3 .chips span{background:var(--terra);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:8px 14px;font:600 22px/1 var(--f)}
+#s3 .pass.in{align-self:flex-start}
+#s3 .pb .chat{justify-content:flex-start}
+#s3 .pass{align-self:flex-end;display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 16px 10px 10px;font:600 24px/1 var(--f);box-shadow:3px 4px 0 rgba(43,35,80,.2)}
+#s3 .pass b{display:grid;place-items:center;width:52px;height:52px;border-radius:10px;background:var(--terra);color:#fff;font:400 26px/1 var(--d);border:3px solid var(--ink)}
+#s3 .moves{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font:500 22px/1.15 var(--f);box-shadow:3px 4px 0 rgba(43,35,80,.2)}
+#s3 .moves b{font:400 24px/1.1 var(--d);color:var(--ink)}
+#s3 .flight{position:absolute;left:560px;top:300px;width:800px}
+#s3 .flight .bub.big{font-size:40px;line-height:1.2;padding:28px 34px;border-radius:34px;border-bottom-right-radius:8px}
+#s3 .flight .bub.big span:not(.tick){display:block}
+#s3 .flight .tick{font-size:34px;position:absolute;right:26px;bottom:18px}
+#s3 .flight::after{content:"";position:absolute;left:24px;right:-30px;top:50%;height:0;border-top:5px dotted rgba(43,35,80,.35);z-index:-1}
+#s3 .pg{--pw:400px;--b:20px}
+</style>
+
+<script>Pack.pan.stop('s3', { x: School.STOPS[3] })</script>

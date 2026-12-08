@@ -3,14 +3,14 @@ Youth Impact Hack 2026 · Mental Health track
 About 640 spoken words. Target 4:45, leaving 15 seconds of slack.
 
 (slide 0, intro: press once while greeting, done by 0:10)
-Hi, we're [team], and this is Plus-One.
+Hi, we're the team behind Plus-One.
 
 (slide 1, done by 0:35)
-Picture the bell going after class. You've decided to tell your form teacher you're struggling. The door is right there, but walking up alone is hard. And asking a friend to come with you? In a survey of 940 Singapore students aged 14 to 18, 35.1% expected most of their friends would see them as weak if they had a mental illness.
+Picture the bell going after class. You've decided to tell your form teacher you're struggling. The door is right there, but walking up alone is hard. And asking a friend to come with you? In a 2016 survey of 940 Singapore students aged 14 to 18, 35.1% expected most of their friends would see them as weak if they thought they had a mental illness.
 So Plus-One lets you invite one friend to your first step.
 
 (slide 2, done by 1:05)
-The brief puts it well. In Beyond the Label's FY2025 evaluation, 94.1% of participants knew about mental-health support, yet supportive attitudes and willingness to seek help both fell. MOH reported this year that 70% of young people with symptoms didn't seek professional support. But 86.9% of 18-to-29-year-olds say they would turn to informal support, the people around them. The barriers are stigma, self-reliance and not knowing what to say. Help is known. The walk there is the gap.
+The brief puts it well. In Beyond the Label's FY2025 evaluation, 94.1% of programme participants knew about mental-health support, yet positive attitudes and willingness to seek help both fell. MOH reported this year that 70% of young persons with mental-health symptoms didn't seek professional support. And in the 2025 national survey, 86.9% of 18-to-29-year-olds said they would seek informal support, like friends, family or teachers. The barriers are stigma, self-reliance and uncertainty. Awareness is high. Taking the step is the gap.
 
 (slide 3, done by 1:25)
 Plus-One turns that walk into one small, specific ask. You send one friend a +1 Pass, in your own chat. It says exactly what you need: "Can you come with me somewhere? Zero questions. Just walk me to the door." Your friend gets a Wingman card with three moves.
@@ -22,16 +22,16 @@ Here's the flow. Pick your step on the ladder: a proper talk with a friend, your
 This is a dramatised demo. The friend opens the card: sit beside you, don't peek or quiz, mark the win. They tap "I can come", or "I can't today", with no explanation needed. They walk over together. The friend waits outside. You tap "Walked in", and CLANG. Pango's "Can Tahan" plate drops. In our fictional example, asking felt like an 8 before and a 3 after. Real students enter their own number, even if it's higher.
 
 (slide 6, done by 2:45)
-Plus-One is for a first step, not a crisis. Urgent help sits on top of every screen, on both phones. 995 first for immediate danger, then SOS 1767, SOS CareText and mindline 1771. There are no accounts. The pass carries no destination or reason, and your friend's messages never reach an AI. The core pass needs no AI at all.
+Plus-One is for a first step, not a crisis. Urgent help sits on top of every screen, on both phones. 995 first for immediate danger, then SOS 1767, SOS CareText on WhatsApp, and mindline 1771. There are no accounts. The pass carries no destination or reason, and your friend's messages never reach an AI. The core pass needs no AI at all.
 
 (slide 7, done by 3:15)
-Singapore already has the doors: form teachers, school counsellors, mindline 1771, CHAT. NYP's counselling page and MindSG already suggest bringing a friend to a first session. Plus-One doesn't replace any service. It is the walk there, and it lets the person taking the step be the one who asks, and decide what their friend should do.
+Singapore already has the doors: form teachers, school counsellors, mindline 1771, CHAT. NYP's counselling page already suggests offering to accompany a friend to a first session, and NUS trains peer student supporters. Plus-One doesn't replace any service. It is the walk there, and it lets the person taking the step be the one who asks, and decide what their friend should do.
 
 (slide 8, done by 3:40)
-One pass moves all three outcomes in the brief. Help-seeking as strength: you're the one who asks, and the plate drops. Concrete, respectful action: your friend gets three clear moves. Inclusive spaces: no reason needed, and "I can't today" is a perfectly fine answer.
+We built one pass for all three outcomes in the brief. Help-seeking as strength: you're the one who asks, and the plate drops. Concrete, respectful action: your friend gets three clear moves. Inclusive spaces: no reason needed, and "I can't today" is a perfectly fine answer.
 
 (slide 9, done by 4:20)
-We'd start small. In week one, counsellors and five to eight young people with lived experience review the flow. In weeks two to four, we propose an opt-in campus pilot for students 18 and over, comparing Plus-One with an ordinary private invitation. At day seven we ask four things separately: did you make contact, attend a visit, have company, and have the conversation you wanted? We also ask both people about pressure and unwanted disclosure. Hosting costs up to 400 dollars a year for ten thousand sessions, and a printed pocket pass about 15 cents. We'd invite CCSS, a poly or ITE wellness office, and PAYM Sengkang East to host.
+We'd start small, and this is a proposal. In week one, counsellors and five to eight young people with lived experience review the flow. In weeks two to four, we propose an opt-in campus pilot for students 18 and over, comparing Plus-One with an ordinary private invitation. At day seven we ask four things separately: did you make contact, attend a visit, have company, and have the conversation you wanted? We also ask both people about pressure and unwanted disclosure. We estimate hosting at up to 400 dollars a year for ten thousand sessions, and a printed pocket card at about 15 cents. We'd invite CCSS, a poly or ITE wellness office, and PAYM Sengkang East to host.
 
 (slide 10, done by 4:45)
 Nobody should have to take the first step alone. Scan the code and try it. Want company for the first step? Send one friend a +1 Pass. Thank you.
@@ -39,7 +39,7 @@ Nobody should have to take the first step alone. Scan the code and try it. Want 
 IF YOU'RE RUNNING LONG
 - Slide 2: drop the barriers sentence ("The barriers are...").
 - Slide 4: drop the ladder list; say "Pick your step, rate how awkward it feels, pick your boundaries, send it yourself."
-- Slide 9: drop the hosts sentence (it is in the appendix).
+- Slide 9: drop the hosts sentence (the hosts stay visible on the slide).
 
 IF PRESENTING LIVE (finals)
 - Slides 4 and 5 can be replaced by the live Stage view (two phones side by side). Keep the words; point at each element as it appears. Say "dramatised demo" before starting.

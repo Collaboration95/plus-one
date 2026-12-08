@@ -1,0 +1,29 @@
+<!-- 10 · Close, the bookend. Dawn: the field warms to magenta and rose. The stars settle into a horizon of dots and
+     the two dots rise on it together like a double sunrise. Pango, unarmoured, clinks two iced Milos with his friend,
+     the plate on the floor. Big QR to the live app. -->
+<section class="slide" id="s10" aria-label="Want company for the first step?">
+  <h2 class="hl">Want company for the first step?</h2>
+  <p class="sub" data-enter style="--t:.4">Send one friend a <span class="mk">+1 Pass.</span></p>
+  <img class="win" src="../assets/pango/pango-win.svg" alt="Pango and his friend clink two iced Milos, the plate on the floor">
+  <div class="qrw pop" style="--t:.25"><img src="../assets/qr.svg" alt="QR code to the live Plus-One app"></div>
+  <aside class="notes"><b>Say</b>Nobody should have to take the first step alone. Scan the code to try Plus-One now. Want company for the first step? Send one friend a +1 Pass. Thank you.</aside>
+</section>
+
+<style>
+#s10{--field:var(--f10)}
+#s10 .sub{position:absolute;left:0;right:0;top:196px;text-align:center;font:600 54px/1.1 var(--f);color:#fff}
+#s10 .win{position:absolute;left:170px;top:300px;width:620px;height:620px}
+#s10 .qrw{position:absolute;left:1130px;top:310px;padding:34px;border-radius:40px;background:#fff;
+  box-shadow:0 1px 0 #fff inset,0 30px 70px -24px rgba(60,10,50,.65),0 0 120px -30px rgba(255,180,140,.7)}
+#s10 .qrw img{display:block;width:520px;height:520px}
+</style>
+
+<script>
+TD.slide('s10', {
+  shape: () => TD.arc(-20, 1010, 960, 930, 1940, 1010, 12, 1),
+  style: g => [{}, { c: 3, a: .9, r: 3 }][g],
+  heroes: [[925, 960, 1, 1.25], [995, 960, 1, 1.25]],
+  pair: false,
+  d: 'center',
+})
+</script>

@@ -1,0 +1,51 @@
+<!-- 5 · The demo moment on the covered walkway. The pair walks together; the CAN TAHAN plate falls off Pango's back and
+     dents the path with a clang (dust puffs, impact lines, a scuff that stays). Two framed phones: the friend says
+     "I can come", then the plate drops in the app. Honesty labels: "Dramatised demo" and "Fictional example: 8 → 3".
+     Arrival: the pair walks in, the plate drops at 0.55 s and bounces once, dust puffs, phones rise, labels stamp. -->
+<section class="slide" id="s5" aria-label="Walk to the door together, drop the plate">
+  <h2>Walk to the door together.<span class="l2">Drop the plate.</span></h2>
+  <div class="pg" style="--x:200px;--walk:300px"><img data-inline src="../assets/pango-pair.svg" alt="Pango and a friend, plate dropped"></div>
+  <div class="drop">
+    <svg class="iron" viewBox="0 0 100 58" aria-hidden="true"><g transform="translate(2 2)">
+      <rect x="0" y="9" width="94" height="44" rx="8" fill="#33374A" stroke="#2B2350" stroke-width="4"/><rect x="0" y="3" width="94" height="42" rx="8" fill="#4A4F63" stroke="#2B2350" stroke-width="4"/>
+      <path d="M9 9H85" stroke="#757C96" stroke-width="3.4" stroke-linecap="round"/>
+      <g fill="#8C93AD" stroke="#2B2350" stroke-width="2"><circle cx="10" cy="13" r="3"/><circle cx="84" cy="13" r="3"/><circle cx="10" cy="35" r="3"/><circle cx="84" cy="35" r="3"/></g>
+      <text x="47" y="30" text-anchor="middle" fill="#FFF8EC" font-size="12" font-family="Titan One">CAN TAHAN</text></g></svg>
+    <i class="dent"></i><i class="puff a"></i><i class="puff b"></i><i class="puff c"></i>
+    <svg class="lines" viewBox="0 0 300 120" aria-hidden="true"><path d="M30 70L4 52M44 44L30 14M256 44L270 14M270 70L296 52"/></svg>
+  </div>
+  <div class="ph q1"><div class="phone rise" style="--w:300px;--r:-2deg;--t:.25"><img src="../assets/screens/05-friend-yes.png" alt="Friend: I can come"></div></div>
+  <svg class="go" viewBox="0 0 80 40" aria-hidden="true"><path class="draw" pathLength="100" style="--len:100;--t:.7" d="M4 20H68M54 6l16 14-16 14"/></svg>
+  <div class="ph q2"><div class="phone wiggle" style="--w:300px;--r:2deg;--t:.75"><img src="../assets/screens/07-clang.png" alt="The plate drops"></div></div>
+  <span class="tag t1 stamp" style="--t:1.05">Dramatised demo</span>
+  <span class="tag t2 stamp" style="--t:1.2">Fictional example: 8 → 3</span>
+  <aside class="notes"><b>Say</b>Your friend taps I can come, with no explanation needed if they can't. You walk to the door together, and the friend waits outside. When you've walked in, you drop the plate. In this dramatised demo, the student guessed asking would be an eight out of ten for awkward. It felt like a three. That is a fictional example, not a result.</aside>
+</section>
+
+<style>
+#s5 .pg{--pw:390px;--b:28px}
+#s5 .drop{position:absolute;left:600px;top:900px;width:300px;height:120px}
+#s5 .iron{position:absolute;left:40px;top:6px;width:220px;height:128px;transform:rotate(-4deg);filter:drop-shadow(4px 6px 0 rgba(43,35,80,.3))}
+#s5 .dent{position:absolute;left:46px;top:108px;width:210px;height:18px;border-radius:50%;background:rgba(43,35,80,.28)}
+#s5 .puff{position:absolute;top:84px;width:56px;height:40px;border-radius:50%;background:#F4ECDD;border:3px solid rgba(43,35,80,.35);opacity:0}
+#s5 .puff.a{left:-10px}#s5 .puff.b{left:250px}#s5 .puff.c{left:120px;top:96px;width:44px;height:30px}
+#s5 .lines{position:absolute;left:0;top:0;width:300px;height:120px;overflow:visible;opacity:0}
+#s5 .lines path{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+#s5.play .iron{animation:s5-fall .62s cubic-bezier(.5,0,1,.5) .45s backwards,s5-bounce .3s ease-out 1.07s}
+#s5.play .puff{animation:s5-puff .7s ease-out 1.05s}
+#s5.play .lines{animation:s5-lines .5s ease-out 1.05s}
+#s5.play .dent{animation:s5-dent .2s ease-out 1.05s backwards}
+@keyframes s5-fall{from{transform:translate(-330px,-330px) rotate(-26deg)}}
+@keyframes s5-bounce{40%{transform:translateY(-16px) rotate(-1deg)}}
+@keyframes s5-puff{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(1.5) translateY(-16px)}}
+@keyframes s5-lines{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.15)}}
+@keyframes s5-dent{from{opacity:0;transform:scaleX(.3)}}
+#s5 .ph{position:absolute;top:322px}
+#s5 .q1{left:1020px}#s5 .q2{left:1480px}
+#s5 .go{position:absolute;left:1352px;top:640px;width:96px;height:48px;overflow:visible}
+#s5 .go path{fill:none;stroke:var(--ink-auto);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#s5 .tag.t1{position:absolute;left:1020px;top:268px;transform:rotate(-2deg)}
+#s5 .tag.t2{position:absolute;left:1446px;top:986px;font-size:28px;background:#fff;transform:rotate(1.5deg)}
+</style>
+
+<script>Pack.pan.stop('s5', { x: School.STOPS[5] })</script>

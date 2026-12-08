@@ -1,9 +1,89 @@
-/* This deck's look. Loaded after base.css. Set the colour journey (one field per slide, each continuing from the
-   last), the accent, the fonts and any grain. Everything here comes from the product's own world: its brand colours,
-   art, characters, mascot, wordmark. Never the app's neutral UI background. See references/look.md. */
+/* v4 · Pango comic. The product's own comic-strip world: flat fills, thick ink #2B2350 outlines, hard offset shadows,
+   Titan One lettering, on saturated fields (never the app's cream). Colour journey: terracotta → sunset coral →
+   mint for the win → lavender at the close. Carry: Pango walks along the floor strip at the bottom edge. */
+@font-face{font-family:"Titan One";src:url("assets/fonts/titan-one-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+
 :root{
-  /* --f0 … --f9: the journey. Example: a dusk that deepens one step per slide. */
-  /* --accent: the one warm accent (the problem, the marker). */
-  /* --f: the display/body font stack; add @font-face with a local woff2 in src/assets/fonts/. */
-  /* --grain: url("assets/grain.svg"); */
+  --ink:#2B2350; --cream:#FFF8EC; --terra:#E0703A; --terra-d:#B9542A; --lav:#A6A8E8; --mint:#7FD8A6; --sun:#FFD447;
+  --accent:var(--sun); --marker:var(--sun);
+  --f:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif; --d:"Titan One",Fredoka,system-ui,sans-serif;
+  /* the journey: each field's top picks up the last field's bottom */
+  --f0:radial-gradient(120% 90% at 50% 38%,#EE8048 0%,#DD6531 55%,#C9532A 100%);
+  --f1:linear-gradient(180deg,#CC552A 0%,#D45F30 100%);
+  --f2:linear-gradient(180deg,#D45F30 0%,#E06A3E 100%);
+  --f3:linear-gradient(180deg,#E06A3E 0%,#EC7651 100%);
+  --f4:linear-gradient(180deg,#EC7651 0%,#F18566 100%);
+  --f5:linear-gradient(180deg,#F18566 0%,#F18566 100%);
+  --f6:linear-gradient(180deg,#3E9E83 0%,#2F8A74 100%);
+  --f7:linear-gradient(180deg,#2F8A74 0%,#3F8FA6 100%);
+  --f8:linear-gradient(180deg,#3F8FA6 0%,#6C86CC 100%);
+  --f9:linear-gradient(180deg,#6C86CC 0%,#8580D8 100%);
+  --f10:linear-gradient(180deg,#8580D8 0%,#9A92E2 100%);
+  --f11:linear-gradient(180deg,#5D55A8 0%,#4A4392 100%);
+  --page:#1C1734;
+  --t-body:36px; --t-small:28px; --t-label:24px;
+  --pad-x:96px; --pad-y:64px;
+  --floor:984px;  /* y of the floor line every walker stands on */
 }
+.slide{color:var(--cream);font-family:var(--f);font-weight:600}
+/* halftone shading: denser toward the bottom-right, calm where the headline sits */
+.slide::after{background:radial-gradient(circle,rgba(43,35,80,.16) 2.4px,transparent 2.9px) 0 0/24px 24px;mix-blend-mode:normal;opacity:1;
+  -webkit-mask:radial-gradient(130% 120% at 100% 100%,#000 0%,rgba(0,0,0,.55) 45%,transparent 75%);mask:radial-gradient(130% 120% at 100% 100%,#000 0%,rgba(0,0,0,.55) 45%,transparent 75%)}
+
+/* ---------- lettering ---------- */
+h2,.hl{font-family:var(--d);font-weight:400;font-size:92px;line-height:1.04;letter-spacing:.004em;color:var(--cream);
+  -webkit-text-stroke:13px var(--ink);paint-order:stroke fill;text-shadow:7px 8px 0 var(--ink);word-spacing:.08em}
+.slide>h2{position:relative;z-index:4;max-width:1720px}
+.sfx{font-family:var(--d);font-weight:400;color:var(--sun);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;text-shadow:7px 8px 0 var(--ink);letter-spacing:.02em;white-space:nowrap}
+.num{font-family:var(--d);font-weight:400;letter-spacing:0;line-height:.95}
+
+/* emphasis: the world's own SFX burst behind the felt word (1–3 per deck). lib/10-comic.js draws the star. */
+.burst{position:relative;display:inline-block;white-space:nowrap}
+.burst>svg.bst{position:absolute;z-index:-1;overflow:visible;pointer-events:none}
+.burst>svg.bst polygon{fill:var(--sun);stroke:var(--ink);stroke-width:7;stroke-linejoin:round}
+.slide.play .burst>svg.bst{transform-origin:50% 50%;animation:bst-pop .42s cubic-bezier(.3,1.6,.5,1) calc(var(--t,.35)*1s) backwards}
+@keyframes bst-pop{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+
+/* ---------- comic components ---------- */
+.panel{position:relative;background:var(--pf,#FFF1E8);color:var(--ink);border:6px solid var(--ink);border-radius:14px;box-shadow:12px 12px 0 var(--ink)}
+.balloon{position:relative;background:#fff;color:var(--ink);border:6px solid var(--ink);border-radius:48px;padding:26px 40px;font:600 36px/1.22 var(--f);box-shadow:9px 9px 0 var(--ink)}
+.balloon::before,.balloon::after{content:"";position:absolute;width:0;height:0;border-style:solid}
+/* tail: --tx along the bottom edge */
+.balloon.tail-b::before{left:var(--tx,80px);bottom:-46px;border-width:46px 30px 0 0;border-color:var(--ink) transparent transparent transparent}
+.balloon.tail-b::after{left:calc(var(--tx,80px) + 7px);bottom:-30px;border-width:32px 20px 0 0;border-color:#fff transparent transparent transparent}
+.cap{display:inline-block;background:#fff;color:var(--ink);border:5px solid var(--ink);box-shadow:7px 7px 0 var(--ink);border-radius:6px;padding:12px 22px;font:700 32px/1.15 var(--f)}
+.chip{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;border:5px solid var(--ink);border-radius:999px;padding:10px 24px;font:700 30px/1 var(--f);background:#fff;color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.chip.on{background:var(--terra);color:#fff}
+.chip.lav{background:var(--lav)}
+.dot{display:inline-grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;border:5px solid var(--ink);background:var(--lav);color:var(--ink);font:400 28px/1 var(--d)}
+.src{font:500 24px/1.2 var(--f);color:rgba(43,35,80,.72)}
+.phone{--w:300px;box-shadow:0 0 0 6px var(--ink),14px 14px 0 6px var(--ink);background:#15122A}
+.phone>img{background:var(--cream)}
+
+/* ---------- floor strip + walker (the carry device) ---------- */
+.floor{position:absolute;left:0;right:0;top:var(--floor);bottom:0;z-index:1;pointer-events:none;
+  background:radial-gradient(circle,rgba(43,35,80,.22) 2.6px,transparent 3.1px) 0 0/18px 18px,rgba(43,35,80,.2);border-top:6px solid var(--ink)}
+/* the walker box is 230 px; the art's feet sit at 84.3 % of the box */
+.walker{position:absolute;z-index:5;left:var(--wx,120px);top:calc(var(--floor) - 194px + 3px);width:230px;height:230px;pointer-events:none}
+.walker>.bob{width:100%;height:100%}
+.walker svg.pg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 84%;animation:amb-breathe 3.4s ease-in-out infinite}
+@keyframes amb-breathe{50%{transform:scale(1.012,.985)}}
+.slide.play .walker:not(.stay){animation:walk-in 1.05s cubic-bezier(.25,.4,.45,1) backwards}
+.slide.play .walker:not(.stay)>.bob{animation:walk-bob .26s ease-in-out 4 backwards}
+@keyframes walk-in{from{transform:translateX(-150px)}}
+@keyframes walk-bob{50%{transform:translateY(-9px) rotate(-2deg)}}
+/* the dented plate left on the floor from slide 5 on */
+.floorplate{position:absolute;z-index:4;width:150px;top:calc(var(--floor) - 56px);left:var(--px,400px);transform:rotate(7deg)}
+.floorplate svg{display:block;width:100%;height:auto;overflow:visible}
+/* the mynah: hops along the floor once every 36 s, on the one clock */
+.mynah{position:absolute;z-index:2;width:64px;height:64px;top:calc(var(--floor) - 58px);left:1940px;background:url("assets/mynah.svg") 0 0/100% 100% no-repeat;animation:amb-mynah 36s linear infinite}
+@keyframes amb-mynah{0%,62%{transform:translateX(0)}64%{transform:translateX(-60px) translateY(-14px)}66%{transform:translateX(-120px)}68%{transform:translateX(-180px) translateY(-14px)}70%{transform:translateX(-240px)}
+  72%,76%{transform:translateX(-240px) rotate(18deg)}74%{transform:translateX(-240px)}78%{transform:translateX(-240px) scaleX(-1)}80%{transform:translateX(-170px) translateY(-14px) scaleX(-1)}82%{transform:translateX(-100px) scaleX(-1)}
+  84%{transform:translateX(-30px) translateY(-14px) scaleX(-1)}86%,100%{transform:translateX(40px) scaleX(-1)}}
+html.print .mynah{transform:translateX(-200px)}
+
+/* dust puffs */
+.puff{position:absolute;width:var(--s,60px);height:var(--s,60px);border-radius:50%;background:#FBEBDD;border:5px solid var(--ink);opacity:0}

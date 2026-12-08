@@ -1,0 +1,104 @@
+<!-- 0 · Intro "After the bell". Empty on arrival: a dim school corridor at 3:30 pm, a closed classroom door, a blank
+     name plate. First press: the school bell rings, the corridor tubes flicker on (the right one catches late), the
+     name plate lights up as the wordmark, the door swings open a crack with warm light spilling on the terrazzo,
+     and Pango (with the CAN TAHAN plate on his back) walks up to it. ~2.3 s. Print, reduced motion and ← from 1: final.
+     The panorama (lib/school.js) shows the sky and HDB blocks above the eave; the camera glides from here on → . -->
+<section class="slide" id="s0" aria-label="Plus-One">
+  <div class="set" aria-hidden="true">
+    <div class="eave"></div>
+    <div class="wall"></div>
+    <div class="floor"></div>
+    <div class="tube t1"><i></i></div><div class="tube t2"><i></i></div>
+    <div class="bell"><b></b><i class="r r1"></i><i class="r r2"></i><i class="r r3"></i></div>
+    <div class="doorway"><div class="inside"></div><div class="leaf"><span class="vp"></span><span class="kn"></span></div></div>
+    <div class="spill"></div>
+    <div class="dim"></div>
+  </div>
+  <div class="name" role="img" aria-label="Plus-One"><span class="nm">Plus-One</span></div>
+  <div class="pgw"><img data-inline src="../assets/pango-armoured.svg" alt=""></div>
+  <aside class="notes"><b>Say</b>Hi, we're the team behind Plus-One.</aside>
+</section>
+
+<style>
+#s0{padding:0}
+#s0 .set{position:absolute;inset:0;pointer-events:none}
+#s0 .eave{position:absolute;left:0;right:0;top:300px;height:74px;background:#DCCFB6;border:3px solid var(--ink);border-left:0;border-right:0;border-top:16px solid var(--terra);box-shadow:0 18px 0 rgba(43,35,80,.14)}
+#s0 .wall{position:absolute;left:0;right:0;top:374px;height:636px;background:linear-gradient(180deg,#F3DC98 0 76%,var(--ink) 76% calc(76% + 3px),#7BC4A8 calc(76% + 3px))}
+#s0 .floor{position:absolute;left:0;right:0;top:1010px;bottom:0;border-top:10px solid var(--ink);
+  background:radial-gradient(circle,rgba(224,112,58,.55) 0 2px,transparent 3px) 0 0/46px 31px,radial-gradient(circle,rgba(166,168,232,.7) 0 2.4px,transparent 3.4px) 17px 11px/58px 37px,radial-gradient(circle,rgba(255,255,255,.7) 0 1.6px,transparent 2.6px) 9px 5px/27px 23px,#D8C7AE}
+#s0 .tube{position:absolute;top:392px;width:220px;height:18px;border-radius:9px;background:#D9DCD8;border:3px solid var(--ink)}
+#s0 .tube.t1{left:360px}#s0 .tube.t2{left:1340px}
+#s0 .tube i{position:absolute;left:-120px;right:-120px;top:14px;height:430px;background:radial-gradient(60% 100% at 50% 0,rgba(255,252,226,.55),rgba(255,252,226,0) 70%);opacity:var(--on,0)}
+#s0 .tube{box-shadow:0 0 calc(var(--on,0)*26px) calc(var(--on,0)*6px) rgba(255,250,220,.9);background:color-mix(in oklab,#D9DCD8,#FFFFF4 calc(var(--on,0)*100%))}
+#s0 .bell{position:absolute;left:1460px;top:470px;width:84px;height:84px;transform-origin:50% 0}
+#s0 .bell b{position:absolute;inset:0;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 34% 30%,#FF9A8A 0 10px,transparent 11px),#D9443A;border:3px solid var(--ink);box-shadow:var(--sh-hard)}
+#s0 .bell b::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#B9C4CC;border:3px solid var(--ink)}
+#s0 .bell .r{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;border:5px solid transparent;border-left-color:var(--ink);border-right-color:var(--ink);opacity:0}
+#s0 .r1{--s:130px}#s0 .r2{--s:180px}#s0 .r3{--s:230px}
+#s0 .doorway{position:absolute;left:830px;top:640px;width:260px;height:370px;perspective:900px;background:#E9DCC0;border:3px solid var(--ink);border-bottom:0;padding:12px 12px 0}
+#s0 .inside{position:absolute;inset:12px 12px 0;background:radial-gradient(120% 80% at 30% 60%,#FFE6A6,#F2B35E 60%,#B9733E);border:3px solid var(--ink);border-bottom:0}
+#s0 .leaf{position:absolute;inset:12px 12px 0;transform-origin:0 50%;background:#B8774A;border:3px solid var(--ink);border-bottom:0;box-shadow:inset -10px 0 0 rgba(0,0,0,.08)}
+#s0 .leaf .vp{position:absolute;left:22%;right:22%;top:44px;height:92px;border-radius:5px;background:linear-gradient(115deg,#A9D8E4 0 40%,#DFF2F6 40% 55%,#A9D8E4 55%);border:3px solid var(--ink)}
+#s0 .leaf .kn{position:absolute;right:20px;top:52%;width:22px;height:11px;border-radius:6px;background:#C9CED6;border:3px solid var(--ink)}
+#s0 .spill{position:absolute;left:820px;top:1020px;width:560px;height:60px;background:linear-gradient(180deg,rgba(255,214,130,.8),rgba(255,214,130,0));clip-path:polygon(4% 0,48% 0,100% 100%,0 100%);opacity:0}
+#s0 .dim{position:absolute;left:0;right:0;top:300px;bottom:0;background:#1E1A44;opacity:.56}
+#s0 .name{position:absolute;left:0;right:0;top:416px;display:flex;justify-content:center}
+#s0 .nm{position:relative;display:inline-block;font:400 132px/1 var(--d);letter-spacing:-.005em;color:#FFF8EC;padding:30px 70px 38px;border-radius:26px;
+  background:linear-gradient(180deg,#3A3260,#2B2350);border:4px solid #1B1638;box-shadow:10px 12px 0 rgba(43,35,80,.3),inset 0 3px 0 rgba(255,255,255,.18);
+  text-shadow:0 0 calc(var(--lit,1)*18px) rgba(255,214,160,calc(var(--lit,1)*.55))}
+#s0 .nm::before{content:"";position:absolute;inset:14px 16px;pointer-events:none;
+  background:radial-gradient(circle,#8C93AD 0 5px,transparent 6px) 0 0/16px 16px no-repeat,radial-gradient(circle,#8C93AD 0 5px,transparent 6px) 100% 0/16px 16px no-repeat,
+             radial-gradient(circle,#8C93AD 0 5px,transparent 6px) 0 100%/16px 16px no-repeat,radial-gradient(circle,#8C93AD 0 5px,transparent 6px) 100% 100%/16px 16px no-repeat}
+#s0 .pgw{position:absolute;left:470px;top:742px;width:330px}
+#s0 .pgw svg{display:block;width:100%;height:auto}
+</style>
+
+<script>
+;(() => {
+const el = document.getElementById('s0')
+Pack.pan.stop('s0', { x: School.STOPS[0] })
+const q = s => el.querySelector(s)
+const t1 = q('.t1'), t2 = q('.t2'), dim = q('.dim'), bell = q('.bell'), rings = [...el.querySelectorAll('.bell .r')], leaf = q('.leaf'), spill = q('.spill'), nm = q('.nm'), pg = q('.pgw'), pgs = () => pg.querySelector('svg')
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const P = (t, t0, d) => clamp((t - t0) / d)
+const out = p => 1 - Math.pow(1 - p, 3)
+/* a fluorescent tube catching: off, blink, off, on, dip, on */
+const tube = (t, t0) => { const u = t - t0; return u < 0 ? 0 : u < .06 ? 1 : u < .15 ? 0 : u < .2 ? .8 : u < .26 ? .25 : 1 }
+const END = 2.3
+const pose = t => {
+  const ring = P(t, 0, .85)
+  bell.style.transform = t < 0 || ring >= 1 ? 'none' : `rotate(${(Math.sin(t * 62) * 9 * (1 - ring)).toFixed(2)}deg)`
+  rings.forEach((r, i) => { const u = P(t, i * .12, .55); r.style.opacity = u > 0 && u < 1 ? (Math.sin(Math.PI * u) * .8).toFixed(2) : 0; r.style.transform = `scale(${(.7 + u * .5).toFixed(3)})` })
+  const a = tube(t, .55), b = tube(t, .68)
+  t1.style.setProperty('--on', a); t2.style.setProperty('--on', b)
+  dim.style.opacity = (.56 * (1 - (a + b) / 2)).toFixed(3)
+  nm.style.color = a > 0 ? '#FFF8EC' : '#30295A'; nm.style.setProperty('--lit', a)
+  const d = out(P(t, 1.0, .75))
+  leaf.style.transform = `rotateY(${(64 * d).toFixed(2)}deg)`
+  spill.style.opacity = (d * .9).toFixed(3)
+  const w = P(t, 1.15, 1.05)
+  pg.style.opacity = t < 1.15 ? 0 : 1
+  pg.style.transform = `translateX(${(-(1 - out(w)) * 620).toFixed(1)}px)`
+  const s = pgs(); if (s) s.style.transform = w > 0 && w < 1 ? `translateY(${(-Math.abs(Math.sin(w * Math.PI * 5)) * 10).toFixed(1)}px)` : 'none'
+}
+let raf = 0, played = false, anim = false
+const show = mode => {
+  cancelAnimationFrame(raf)
+  played = mode !== 'empty'
+  if (mode !== 'play') { anim = false; return pose(mode === 'done' ? END : -1) }
+  const t0 = performance.now(); anim = true
+  const tick = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < END) raf = requestAnimationFrame(tick); else anim = false }
+  pose(0); raf = requestAnimationFrame(tick)
+}
+pose(-1)
+/* after the reveal, the late tube stutters once every 23 s */
+Deck.clock(el, (t, _, still) => { if (!played || anim || still) return; const u = t % 23; t2.style.setProperty('--on', u < .07 || (u > .14 && u < .18) ? .3 : 1) })
+Deck.on('s0', {
+  steps: 1,
+  set: (n, ctx) => show(n ? (ctx.animate ? 'play' : 'done') : 'empty'),
+  enter: (_, ctx) => { if (ctx.from === 1) show('done') },
+  next: () => { if (!played) { Deck.step('s0', 1); return true } },
+  final: () => show('done'),
+})
+})()
+</script>

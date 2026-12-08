@@ -1,0 +1,47 @@
+<!-- 7 · Existing solutions as the destination: the student-services wing, a row of five doors with name plates. The pair
+     arrives from the walkway; two lines of footprints (terracotta and lavender, side by side) lead to the doors.
+     Arrival: the pair walks in, the footprints appear in step. -->
+<section class="slide" id="s7" aria-label="Services are the door">
+  <h2>Services are the door.<span class="l2">Plus-One is the walk there.</span></h2>
+  <div class="doors">
+    <div class="d"><span class="plate">Form teacher</span><i class="leaf"></i></div>
+    <div class="d"><span class="plate">School counsellor</span><i class="leaf"></i></div>
+    <div class="d"><span class="plate">mindline</span><i class="leaf"></i></div>
+    <div class="d"><span class="plate">CHAT</span><i class="leaf"></i></div>
+    <div class="d"><span class="plate">Parent</span><i class="leaf"></i></div>
+  </div>
+  <div class="steps" aria-hidden="true"></div>
+  <div class="pg" style="--x:60px;--walk:260px"><img data-inline src="../assets/pango-pair.svg" alt="Pango and a friend"></div>
+  <p class="credit plate" data-enter style="--t:1">NYP already suggests bringing a friend to a first session. <b>Plus-One lets you ask.</b></p>
+  <aside class="notes"><b>Say</b>Singapore already has the doors: form teachers, school counsellors, mindline 1771, CHAT. NYP's counselling page already suggests offering to accompany a friend to a first session, and NUS trains peer student supporters. Plus-One doesn't replace any service. It is the walk there, and it lets the person taking the step be the one who asks, and decide what their friend should do.</aside>
+</section>
+
+<style>
+#s7 .doors{position:absolute;left:470px;top:458px;width:1400px;display:flex;justify-content:space-between}
+#s7 .d{position:relative;width:250px;height:447px;display:flex;flex-direction:column;align-items:center}
+#s7 .d .plate{font-size:24px;padding:9px 30px;border-radius:10px;z-index:2}
+#s7 .d .leaf{position:relative;margin-top:18px;width:200px;flex:1;background:#E9DCC0;border:3px solid var(--ink);border-bottom:0;padding:10px}
+#s7 .d .leaf::before{content:"";position:absolute;inset:10px 10px 0;background:linear-gradient(115deg,transparent 0 0),#8A79C8;border:3px solid var(--ink);border-bottom:0}
+#s7 .d .leaf::after{content:"";position:absolute;left:58px;right:58px;top:46px;height:74px;border-radius:5px;background:linear-gradient(115deg,#A9D8E4 0 40%,#DFF2F6 40% 55%,#A9D8E4 55%);border:3px solid var(--ink)}
+#s7 .d:nth-child(1) .leaf::before{background:#B8774A}#s7 .d:nth-child(3) .leaf::before{background:#5FA8B5}#s7 .d:nth-child(4) .leaf::before{background:#E28B5A}#s7 .d:nth-child(5) .leaf::before{background:#6FB394}
+#s7 .steps{position:absolute;left:400px;top:930px;width:1420px;height:80px}
+#s7 .steps i{position:absolute;width:22px;height:13px;border-radius:50%;opacity:.75}
+#s7 .credit{position:absolute;left:470px;bottom:30px;font:500 30px/1.2 var(--f);padding:14px 34px}
+#s7 .credit b{font-weight:700;color:#FFC79F;margin-left:8px}
+#s7 .pg{--pw:360px;--b:44px}
+</style>
+
+<script>
+;(() => {
+  const box = document.querySelector('#s7 .steps')
+  /* two lines of footprints, side by side, toward the doors: Pango's terracotta, the friend's lavender */
+  let h = ''
+  for (let i = 0; i < 16; i++) {
+    const x = i * 88, wob = i % 2 ? 6 : -6, t = (.35 + i * .045).toFixed(3)
+    h += `<i class="pop" style="left:${x}px;top:${18 + wob}px;background:#E0703A;--t:${t};transform:rotate(-8deg)"></i>`
+    h += `<i class="pop" style="left:${x + 30}px;top:${50 - wob}px;background:#A6A8E8;--t:${t};transform:rotate(-8deg)"></i>`
+  }
+  box.innerHTML = h
+  Pack.pan.stop('s7', { x: School.STOPS[7] })
+})()
+</script>

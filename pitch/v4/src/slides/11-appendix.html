@@ -1,0 +1,60 @@
+<!-- Appendix (Q&A backup, never spoken). Digits open cards; each card: one small diagram, ≤ 3 short lines, the reference. -->
+<section class="slide appendix" id="s11">
+  <h2>Appendix</h2>
+  <div class="tiles">
+    <button class="tile-q" data-card="1"><span class="k">1</span><div><b>Sources</b><span>every number, traced</span></div></button>
+    <button class="tile-q" data-card="2"><span class="k">2</span><div><b>Safety gate</b><span>before any model call</span></div></button>
+    <button class="tile-q" data-card="3"><span class="k">3</span><div><b>Privacy</b><span>what the pass carries</span></div></button>
+    <button class="tile-q" data-card="4"><span class="k">4</span><div><b>Where AI helps</b><span>and where it never goes</span></div></button>
+    <button class="tile-q" data-card="5"><span class="k">5</span><div><b>Pilot design</b><span>day-seven measures</span></div></button>
+    <button class="tile-q" data-card="6"><span class="k">6</span><div><b>Why not just text?</b></div></button>
+    <button class="tile-q" data-card="7"><span class="k">7</span><div><b>Friend says no</b></div></button>
+    <button class="tile-q" data-card="8"><span class="k">8</span><div><b>Cost</b><span>10,000 sessions</span></div></button>
+    <button class="tile-q" data-card="9"><span class="k">9</span><div><b>Team</b></div></button>
+  </div>
+  <div class="acard" data-card="1"><h3>Sources</h3>
+    <ul class="srcs"><li><b>35.1%</b> Pang et al. 2017, BMJ Open 7:e016432, Table 4 · n = 940, ages 14–18</li><li><b>94.1%</b> Beyond the Label FY2025, as reported · n = 2,087</li><li><b>70%</b> MOH statement on the National Youth Mental Health Study 2024</li><li><b>86.9%</b> NPHS 2025, tables 8.4–8.5 · ages 18–29</li><li><b>Barriers</b> Chua &amp; Lee 2024 (NUS FASS) · Gulliver et al. 2010, BMC Psychiatry 10:113</li></ul></div>
+  <div class="acard" data-card="2"><h3>Two-beat safety gate</h3>
+    <svg viewBox="0 0 1500 220" class="dg"><rect x="20" y="60" width="300" height="110" rx="14"/><rect x="600" y="60" width="300" height="110" rx="14" class="g"/><rect x="1180" y="60" width="300" height="110" rx="14"/><path class="draw" style="--d:.6s" d="M330 115 H590 M910 115 H1170"/><text x="170" y="128">message</text><text x="750" y="128">gate</text><text x="1330" y="128">model</text></svg>
+    <p>Runs before any model call.</p><p>243/243 safety and red-team tests pass.</p></div>
+  <div class="acard" data-card="3"><h3>Privacy</h3>
+    <svg viewBox="0 0 1500 200" class="dg"><rect x="500" y="30" width="500" height="140" rx="20" class="g"/><text x="750" y="114">+1 Pass</text><path class="draw x" style="--d:.5s" d="M1060 60 L1160 160 M1160 60 L1060 160"/></svg>
+    <p>No accounts, no server database.</p><p>Pass, URL and preview carry no venue, service, reason, names or time.</p><p>Friends' messages never go to a model.</p></div>
+  <div class="acard" data-card="4"><h3>Where AI helps</h3>
+    <svg viewBox="0 0 1500 200" class="dg"><rect x="80" y="40" width="560" height="120" rx="16" class="g"/><text x="360" y="112">pass + Wingman card</text><rect x="860" y="40" width="560" height="120" rx="16" class="o"/><text x="1140" y="112">optional model use</text></svg>
+    <p>The core pass and Wingman card need no AI model.</p><p>Optional model use is budgeted separately, behind the safety gate.</p></div>
+  <div class="acard" data-card="5"><h3>Proposed pilot</h3>
+    <svg viewBox="0 0 1500 160" class="dg"><path class="draw" style="--d:.7s" d="M60 80 H1440"/><circle cx="60" cy="80" r="22"/><circle cx="560" cy="80" r="22"/><circle cx="1440" cy="80" r="22" class="g"/></svg>
+    <p>Week 1: co-review with counsellors + 5–8 youths with lived experience.</p><p>Weeks 2–4: opt-in, adults 18+, vs an ordinary private invite with the same advice and booking link.</p><p>Day 7, asked separately: formal contact · attended · had company · had the conversation; plus pressure, unwanted disclosure, boundary respected.</p></div>
+  <div class="acard" data-card="6"><h3>Why not just text?</h3>
+    <svg viewBox="0 0 1500 180" class="dg"><rect x="160" y="40" width="480" height="100" rx="50"/><text x="400" y="104">ordinary invite</text><text x="750" y="104" class="vs">vs</text><rect x="860" y="40" width="480" height="100" rx="50" class="g"/><text x="1100" y="104">+1 Pass</text></svg>
+    <p>That is the question the pilot tests: same advice, same booking link, different invite.</p></div>
+  <div class="acard" data-card="7"><h3>Friend says no</h3>
+    <svg viewBox="0 0 1500 160" class="dg"><rect x="430" y="30" width="640" height="100" rx="50"/><text x="750" y="94">I can't today</text></svg>
+    <p>“I can't today” needs no explanation.</p><p>Continue on my own stays one tap away.</p></div>
+  <div class="acard" data-card="8"><h3>Cost</h3>
+    <svg viewBox="0 0 1500 180" class="dg"><rect x="100" y="30" width="560" height="120" rx="16" class="g"/><text x="380" y="104">≤ S$400 / year</text><rect x="840" y="30" width="560" height="120" rx="16"/><text x="1120" y="104">S$0.15 / card</text></svg>
+    <p>Core hosting + domain, 10,000-session scenario.</p><p>Pocket card is a placeholder, pending quotes. Optional model use budgeted separately.</p></div>
+  <div class="acard" data-card="9"><h3>Team</h3><p>[team names and roles]</p></div>
+</section>
+<style>
+#s11{--field:var(--f11)}
+#s11 h2{font-size:84px}
+#s11 .tiles{grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px}
+#s11 .tile-q{background:#FFF3EA;border:6px solid var(--ink);box-shadow:10px 10px 0 var(--ink);border-radius:14px;min-height:190px;font-family:var(--f)}
+#s11 .tile-q .k{font:400 26px/1 var(--d);background:var(--sun);border:4px solid var(--ink);box-shadow:none;width:44px;height:44px;border-radius:50%}
+#s11 .tile-q b{font:400 42px/1.05 var(--d);letter-spacing:0;color:var(--ink)}
+#s11 .tile-q span:not(.k){font:600 26px/1.2 var(--f)}
+#s11 .acard{background:#FFF3EA;border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink);border-radius:16px;font-family:var(--f)}
+#s11 .acard h3{font:400 64px/1 var(--d);color:var(--ink);margin-bottom:26px}
+#s11 .acard p{font:600 34px/1.25 var(--f);color:var(--ink);margin-top:16px;text-wrap:pretty}
+#s11 .srcs{margin:0;padding:0;list-style:none;display:grid;gap:18px;font:600 30px/1.2 var(--f)}
+#s11 .srcs b{font-family:var(--d);font-weight:400;color:var(--terra-d);margin-right:12px}
+#s11 .dg{width:100%;height:auto;max-height:220px;margin:6px 0 14px}
+#s11 .dg rect,#s11 .dg circle{fill:#fff;stroke:#2B2350;stroke-width:6}
+#s11 .dg .g{fill:#A6E8C4}#s11 .dg .o{fill:#E3E4FA}
+#s11 .dg path{fill:none;stroke:#2B2350;stroke-width:8;stroke-linecap:round}
+#s11 .dg path.x{stroke:#C2402A;stroke-width:14}
+#s11 .dg text{font:700 36px var(--f);fill:#2B2350;text-anchor:middle}
+#s11 .dg text.vs{font:400 44px var(--d)}
+</style>

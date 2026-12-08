@@ -1,0 +1,39 @@
+<!-- 1 · The tension, two-sided. The stars pull together into a wall with one door-shaped gap; the orange dot stops
+     alone at the threshold. The lavender dot drifts away to the far side, dimmed; a peach line of dots reaches toward
+     it and fades out before it arrives (the ask that never gets sent). Marker on "alone". -->
+<section class="slide" id="s1" aria-label="Walking in alone is hard. Asking a friend feels weak.">
+  <h2 class="hl">Walking in <span class="mk">alone</span> is hard.<br>Asking a friend feels weak.</h2>
+  <div class="stat" data-enter style="--t:.55">
+    <div class="num"><span class="count" data-to="35.1" data-dec="1" data-from="12">35.1</span>%</div>
+    <p class="lab">expected most friends would see them as weak if they thought they had a mental illness</p>
+    <p class="cap">940 Singapore students aged 14–18 · Pang et al. 2017</p>
+  </div>
+  <p class="ans" data-enter style="--t:1.05"><b>Plus-One:</b> invite one friend to your first step.</p>
+  <aside class="notes"><b>Say</b>Picture a student after the last bell, standing outside the form teacher's door. Walking in alone is hard. The obvious fix is to bring a friend, but asking feels weak. In a survey of 940 Singapore students aged 14 to 18, 35.1 percent expected most friends would see them as weak if they thought they had a mental illness. Plus-One lets you invite one friend to your first step.</aside>
+</section>
+
+<style>
+#s1{--field:var(--f1)}
+#s1 .stat{position:absolute;left:1120px;width:760px;top:548px;text-align:center}
+#s1 .num{font:700 168px/1 var(--f);letter-spacing:-.03em;color:var(--friend-hi);font-variant-numeric:tabular-nums}
+#s1 .lab{margin:18px auto 0;width:720px;font:600 31px/1.22 var(--f);color:#fff}
+#s1 .cap{margin-top:16px}
+#s1 .ans{position:absolute;left:0;right:0;top:948px;text-align:center;font:600 46px/1.1 var(--f);color:#fff}
+#s1 .ans b{color:var(--you-hi);font-weight:700}
+</style>
+
+<script>
+const D = { cx: 640, y: 880, w: 200, h: 390 }
+const inDoor = (x, y) => { const r = D.w / 2 + 9, top = D.y - D.h + D.w / 2; if (y > D.y + 6 || Math.abs(x - D.cx) > r) return false; return y >= top || Math.hypot(x - D.cx, y - top) < r }
+TD.slide('s1', {
+  shape: () => [
+    ...TD.rect(380, 372, 520, 508, 15, 0, inDoor),
+    ...TD.door(D.cx, D.y, D.w, D.h, 11, 1),
+    ...TD.seg(290, 894, 990, 894, 13, 2),
+    ...TD.seg(700, 846, 905, 760, 17, 3), ...TD.seg(925, 752, 1065, 694, 21, 4), ...TD.seg(1088, 685, 1160, 655, 26, 5),
+  ],
+  style: g => [{ c: 6, a: .5, r: 2.6 }, { c: 0, a: .95, r: 3.1 }, { c: 6, a: .65, r: 2.4 }, { c: 3, a: .85, r: 3 }, { c: 3, a: .45, r: 2.6 }, { c: 3, a: .2, r: 2.2 }][g],
+  heroes: [[640, 852], [1500, 470, .5, .85]],
+  d: 'wave-x',
+})
+</script>

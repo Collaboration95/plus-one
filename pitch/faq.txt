@@ -4,7 +4,7 @@ Each answer: the one line first, then how it works, then the appendix card to op
 1. What if the user is in crisis?
 One line: Urgent help comes before everything, on both phones, and skips the pass entirely.
 - "Need urgent help now?" sits above sharing and on the friend's card, even after the pass was sent.
-- 995 first for immediate danger, then SOS 1767, SOS CareText WhatsApp 9151 1767, mindline 1771 (call or WhatsApp).
+- 995 first for immediate danger, then SOS 1767, SOS CareText WhatsApp 9151 1767, mindline 1771 (call, or WhatsApp +65 6669 1771).
 - A two-beat safety gate runs before any AI call: clear risk opens human help with Still Pango; ambiguous text gets a calm check-in with help visible. 243 of 243 safety and red-team tests pass.
 - The urgent route skips invitations, rehearsal, sound and celebration.
 Appendix card 2 (Safety gate).
@@ -13,7 +13,7 @@ Appendix card 2 (Safety gate).
 One line: The pass is a text; Plus-One helps you choose the step, put the boundary into words, and give your friend a job.
 - Pick a step, set boundaries like "zero questions", preview exactly what the friend sees, send it yourself.
 - The friend's Wingman card: sit beside or walk to the door, don't peek or quiz, mark the win.
-- Our pilot compares this against an ordinary private invitation with the same advice and booking link, so we find out if it adds anything.
+- Our proposed pilot compares this against an ordinary private invitation with the same advice and booking link, so we find out if it adds anything.
 Appendix card 6.
 
 3. Isn't this just mindline or ChatGPT?
@@ -36,7 +36,7 @@ One line: The evidence gives reasons to test it; we have no pilot result yet, an
 - 35.1% of 940 Singapore students aged 14 to 18 expected friends to see them as weak (Pang et al. 2017).
 - 86.9% of residents aged 18 to 29 would seek informal support (NPHS 2025).
 - NCSS reports social-circle encouragement can influence young adults' help-seeking; Gulliver's review of 22 studies lists encouragement as a facilitator.
-- NYP and MindSG already advise bringing a friend to a first session.
+- NYP already suggests offering to accompany a friend to a first counselling session; MindSG gives similar advice in its addiction guidance.
 - Week one of our plan is review with counsellors and 5 to 8 young people with lived experience.
 Appendix card 1.
 
@@ -49,7 +49,7 @@ Appendix card 7.
 7. Why would youths keep using it after week one?
 One line: It is not a daily app; it is there for the moments that need a first step, and it is light enough to use once.
 - The ladder covers everyday steps too: a proper talk with a friend, telling a tutor or a parent.
-- No account or streak; a printed pocket pass works without a phone.
+- No account or streak; a printed pocket card works without a phone.
 
 8. How will you measure impact?
 One line: Steps taken, counted separately at day seven, for everyone enrolled.
@@ -60,18 +60,18 @@ Appendix card 5.
 
 9. Who pays, and who runs it?
 One line: Running costs are tiny, so a campus or community host can own it.
-- Up to S$400 a year for hosting and domain in a 10,000-session scenario; about S$0.15 per printed pocket pass (planning estimates pending quotes).
+- Up to S$400 a year for hosting and domain in a 10,000-session scenario; about S$0.15 per printed pocket card (planning estimates pending quotes).
 - Optional AI and staff time are budgeted separately.
 - We'd invite CCSS (CareCounselling & Training, CareYouth), one poly or ITE wellness office, and PAYM Sengkang East Youth Network. None is confirmed yet.
 Appendix card 8.
 
 10. What about minors?
-One line: The first pilot is adults 18 and over; minors only after the host's data protection officer and safeguarding lead review consent, assent and guardian involvement.
+One line: Our proposed first pilot is adults 18 and over; minors only after the host's data protection officer and safeguarding lead review consent, assent and guardian involvement.
 
 11. Does the demo prove asking gets easier?
 One line: No. The 8 to 3 is a fictional example and labelled so; real students enter any number, including a higher one, or skip.
 
 12. What did you build during the hack?
 One line: A working phone web app: the help-seeking ladder, the +1 Pass, the friend's Wingman card, the doorway, the clang, the safety sheet on every screen, and a Stage view for two phones side by side.
-- Live at https://56-10-183-89.sslip.io
+- Live at https://plus-one.54-251-104-130.sslip.io/
 Appendix card 9.

@@ -1,0 +1,3 @@
+# Rendered exports (PNGs, motion frames, PDFs) are rebuilt by export.mjs; the submitted PDF lives at media/deck.pdf
+*/out/
+compare/compare.html

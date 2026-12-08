@@ -1,3 +1,4 @@
 {
-  "title": "Plus-One"
+  "title": "Plus-One",
+  "lintAllow": ["24/7", "243/243"]
 }

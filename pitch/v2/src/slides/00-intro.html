@@ -1,79 +1,100 @@
-<!-- 0 · Intro: an empty field. The first → / Space / Enter / click plays the brand reveal on this slide; the next press
-     goes to slide 1. ← from slide 1 keeps the logo up; 0 or #0 shows the empty field again, ready to replay.
-     Reveal (ported from the tftf launch-clip engine): the white tile springs in with a slight turn, the mark draws
-     itself, then the wordmark slides out from behind the tile. ~1.4 s. Reduced motion and print: the final lockup.
-     Brand: --field (slide field), --brand (tile), set on #s0. Ink is automatic: the wordmark uses --ink-auto (readable
-     on --field) and the mark uses --on-brand (readable on the tile), both set by the engine. <path pathLength="1" d="M4 12V4h5"/><path pathLength="1" d="M4 12v8h5"/><path pathLength="1" d="M20 12V4h-5"/><path pathLength="1" d="M20 12v8h-5"/><path pathLength="1" d="M9 15l6-6"/> = stroke paths
-     with pathLength="1" in a 24 × 24 box (use-pack --mark). Long names shrink to fit 1500 px. -->
-<section class="slide" id="s0" aria-label="Product">
-  <div class="row" role="img" aria-label="Product">
-    <div class="brand">
-      <div class="bt"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 12V4h5"/><path pathLength="1" d="M4 12v8h5"/><path pathLength="1" d="M20 12V4h-5"/><path pathLength="1" d="M20 12v8h-5"/><path pathLength="1" d="M9 15l6-6"/></svg></div>
-      <span class="nameclip"><span>Product</span></span>
+<!-- 0 · Reveal "punch-print": an empty terracotta desk with a ticket slot. First press: a +1 Pass prints up out of the
+     slot, a punch rattles across it and the holes spell "Plus-One" (sampled from Titan One, the product's display
+     face), the ticket tears off along its perforation and settles at an angle; the green stub stays in the slot.
+     Pango, armoured with the CAN TAHAN plate, shuffles in at the right edge. ~2.3 s. Print: the final lockup. -->
+<section class="slide" id="s0" aria-label="Plus-One">
+  <div class="slot" aria-hidden="true"><i></i></div>
+  <div class="clip">
+    <div class="tick">
+      <div class="body"><canvas width="1300" height="440"></canvas><div class="band"></div></div>
+      <div class="stub"><span>+1</span></div>
     </div>
   </div>
+  <img class="pango" src="../assets/pango/pango-armoured.svg" alt="">
+  <h1 class="sr">Plus-One</h1>
 </section>
 
 <style>
-#s0{--field:var(--f0);--brand:#FFFFFF;--fs:170px;padding:0}
-#s0 .row{position:absolute;left:0;right:0;top:50%;height:calc(var(--fs) * 1.3);margin-top:calc(var(--fs) * -.65);display:flex;justify-content:center;align-items:center;
-  white-space:nowrap;font-size:var(--fs);font-weight:640;letter-spacing:-.035em;line-height:normal;color:var(--ink-auto,#fff)}
-#s0 .brand{display:flex;align-items:center}
-#s0 .bt{flex:none;position:relative;width:1.12em;height:1.12em;border-radius:.24em;background:var(--brand);
-  box-shadow:0 .14em .34em -.12em rgba(13,19,48,.3),0 .02em .05em rgba(13,19,48,.08),inset 0 0 0 .012em rgba(255,255,255,.18);display:grid;place-items:center;font-size:1em;font-weight:800;color:var(--on-brand,#14161E)}
-#s0 .bt svg{width:78%;height:78%;overflow:visible}
-#s0 .bt path{fill:none;stroke:var(--on-brand,#14161E);stroke-width:1.9;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:1 1}
-#s0 .nameclip{overflow:hidden;display:inline-block;padding:.08em 0 .14em;margin:-.08em 0 -.14em}
-#s0 .nameclip span{display:inline-block;padding-left:.26em}
-#s0 .bt{opacity:0}
-#s0 .nameclip{width:0}
+#s0{--field:var(--f0);padding:0}
+#s0 .sr{position:absolute;left:0;top:0;font-size:40px;opacity:0;pointer-events:none}
+#s0 .slot{position:absolute;left:150px;width:1420px;top:880px;height:70px;border-radius:22px;z-index:3;
+  background:linear-gradient(180deg,#5B2416,#3B150C);box-shadow:inset 0 3px 0 rgba(255,190,150,.18),inset 0 -8px 16px rgba(0,0,0,.4),0 18px 30px -12px rgba(20,4,10,.6)}
+#s0 .slot i{position:absolute;left:30px;right:30px;top:28px;height:14px;border-radius:7px;background:#160604;box-shadow:inset 0 4px 6px rgba(0,0,0,.8)}
+#s0 .clip{position:absolute;left:0;right:0;top:-300px;height:1214px;overflow:hidden;z-index:2;pointer-events:none}
+#s0 .tick{position:absolute;left:210px;width:1300px;top:1214px;filter:var(--sh-tk);will-change:transform}
+#s0 .body{position:relative;height:440px;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#FFFAF1,#FBF1E1 60%,#F3E5CF);
+  -webkit-mask:radial-gradient(circle 22px at 0 100%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 22px at 100% 100%,#0000 97%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 22px at 0 100%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 22px at 100% 100%,#0000 97%,#000) right/51% 100% no-repeat;transform-origin:0 100%}
+#s0 .band{position:absolute;left:0;right:0;top:0;height:22px;border-radius:24px 24px 0 0;background:var(--terra)}
+#s0 .body::after{content:"";position:absolute;left:40px;right:40px;bottom:-3px;height:6px;background:radial-gradient(circle,rgba(43,35,80,.4) 3px,transparent 3.6px) 0 0/18px 6px repeat-x}
+#s0 canvas{position:absolute;left:0;top:0;width:1300px;height:440px}
+#s0 .stub{position:relative;height:150px;border-radius:0 0 18px 18px;background:#7FD8A6;box-shadow:inset 0 0 0 10px #7FD8A6,inset 0 0 0 13px #4FB683;
+  -webkit-mask:radial-gradient(circle 22px at 0 0,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 22px at 100% 0,#0000 97%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 22px at 0 0,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 22px at 100% 0,#0000 97%,#000) right/51% 100% no-repeat;
+  display:flex;justify-content:center;align-items:flex-start;padding-top:22px}
+#s0 .stub span{font:400 76px/1 "Titan One";color:var(--ink-brand)}
+#s0 .pango{position:absolute;right:30px;bottom:110px;width:400px;z-index:4;filter:drop-shadow(0 16px 14px rgba(20,4,10,.35));transform-origin:50% 100%}
 </style>
 
 <script>
 const el = document.getElementById('s0')
-const brand = el.querySelector('.brand'), tile = el.querySelector('.bt'), clip = el.querySelector('.nameclip'), name = clip.firstElementChild
-const paths = [...el.querySelectorAll('.bt path')]
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
-const P = (t, t0, d) => clamp((t - t0) / d)
-const E = {
-  expoOut: p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p),
-  expoInOut: p => p <= 0 ? 0 : p >= 1 ? 1 : p < .5 ? Math.pow(2, 20 * p - 10) / 2 : (2 - Math.pow(2, -20 * p + 10)) / 2,
-  cubicInOut: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+const tick = el.querySelector('.tick'), body = el.querySelector('.body'), cv = el.querySelector('canvas'), pango = el.querySelector('.pango')
+const cx = cv.getContext('2d')
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), P = (t, t0, d) => clamp((t - t0) / d)
+const eo = p => 1 - Math.pow(1 - p, 3), eio = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
+const spring = (s, k = 170, c = 14) => { if (s <= 0) return 0; const w0 = Math.sqrt(k), z = c / (2 * w0), wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * s) * (Math.cos(wd * s) + (z * w0 / wd) * Math.sin(wd * s)) }
+let holes = []
+/* sample "Plus-One" in Titan One onto a punch grid */
+function sample() {
+  const c = document.createElement('canvas'); c.width = 1300; c.height = 440
+  const g = c.getContext('2d'); g.font = '400 250px "Titan One"'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillText('Plus-One', 650, 245)
+  const d = g.getImageData(0, 0, 1300, 440).data, step = 14, out = []
+  for (let y = 60; y < 420; y += step) for (let x = 20; x < 1290; x += step) {
+    const ox = x + ((y / step) % 2 ? step / 2 : 0)
+    if (d[(Math.round(y) * 1300 + Math.round(ox)) * 4 + 3] > 140) out.push([ox, y])
+  }
+  holes = out.sort((a, b) => a[0] - b[0])
 }
-const spring = (s, k = 210, c = 21) => {
-  if (s <= 0) return 0
-  const w0 = Math.sqrt(k), z = c / (2 * w0), wd = w0 * Math.sqrt(1 - z * z)
-  return 1 - Math.exp(-z * w0 * s) * (Math.cos(wd * s) + (z * w0 / wd) * Math.sin(wd * s))
+function paint(k, chadT) {   /* k: share of holes punched (left to right) */
+  cx.clearRect(0, 0, 1300, 440)
+  const n = Math.floor(holes.length * k), fieldCol = '#7A2E1A'
+  for (let i = 0; i < n; i++) {
+    const [x, y] = holes[i]
+    cx.fillStyle = fieldCol; cx.beginPath(); cx.arc(x, y, 5.6, 0, 7); cx.fill()
+    cx.strokeStyle = 'rgba(40,8,4,.55)'; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(x, y, 5.2, Math.PI * 1.05, Math.PI * 1.95); cx.stroke()
+  }
+  /* the punch head: a short burst of chads at the leading edge */
+  if (k > 0 && k < 1) { const x = holes[Math.max(0, n - 1)][0]; cx.fillStyle = 'rgba(43,35,80,.16)'; cx.fillRect(x - 4, 26, 10, 400) }
 }
-const draw = (p, v) => { p.style.strokeDashoffset = 1 - v; p.style.opacity = v > 0.015 ? 1 : 0 }
-const AT = -0.28, TI = 0, NM = 0.46, PUSH = 2, END = 2.2
-let nameW = 0
-const pose = t => {
-  const s = spring(t - TI)
-  tile.style.opacity = P(t, TI, 0.16)
-  tile.style.transform = `scale(${0.55 + 0.45 * s}) rotate(${(1 - s) * -8}deg)`
-  const last = paths.length - 1
-  paths.forEach((p, i) => draw(p, i < last || paths.length === 1 ? E.cubicInOut(P(t, TI + 0.06, 0.42)) : E.expoOut(P(t, TI + 0.42, 0.32))))
-  const pn = E.expoInOut(P(t, NM, 0.7))
-  clip.style.width = pn >= 1 ? 'auto' : (pn * nameW) + 'px'
-  name.style.transform = pn >= 1 ? 'none' : `translateX(${-(1 - pn) * 0.45 * nameW}px)`
-  name.style.opacity = Math.pow(pn, 0.6)
-  brand.style.transform = `scale(${1 + 0.018 * E.cubicInOut(P(t, AT, PUSH))})`
+const END = 2.4
+function pose(t) {
+  /* 0–0.7 s print up out of the slot; 0.62–1.5 punch; 1.55–2.1 tear and settle; Pango 1.7–2.3 */
+  const up = eo(P(t, 0, .7))
+  const tearP = P(t, 1.55, .6), tear = spring(t - 1.55)
+  tick.style.top = (1214 - 594 * up) + 'px'
+  paint(eio(P(t, .62, .88)))
+  const lift = tear * -32, rot = tear * -2.4
+  body.style.transform = `translate(${tear * -8}px,${lift}px) rotate(${rot}deg)`
+  const shake = t > 1.5 && t < 1.62 ? Math.sin(t * 160) * 3 : 0
+  tick.style.marginLeft = shake + 'px'
+  tick.style.opacity = t < 0 ? 0 : 1
+  const pp = P(t, 1.75, .5)
+  pango.style.opacity = pp > 0 ? 1 : 0
+  pango.style.transform = `translateX(${(1 - eo(pp)) * 260}px) rotate(${Math.sin(pp * 9) * 4 * (1 - pp)}deg)`
 }
 let raf = 0, played = false
-const fitName = () => { const max = 1500, w = brand.scrollWidth; if (w > max) el.style.setProperty('--fs', (170 * max / w).toFixed(1) + 'px') }
 const show = mode => {
-  cancelAnimationFrame(raf)
-  played = mode !== 'empty'
+  cancelAnimationFrame(raf); played = mode !== 'empty'
+  if (!holes.length) sample()
   if (mode !== 'play') return pose(mode === 'done' ? END : -1)
-  nameW = name.offsetWidth
   const t0 = performance.now()
-  const tick = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < END) raf = requestAnimationFrame(tick) }
-  pose(0); raf = requestAnimationFrame(tick)
+  const tk = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < END) raf = requestAnimationFrame(tk) }
+  pose(0); raf = requestAnimationFrame(tk)
 }
 pose(-1)
-clip.style.width = 'auto'; fitName(); clip.style.width = ''
-document.fonts?.ready.then(() => { clip.style.width = 'auto'; el.style.removeProperty('--fs'); fitName(); clip.style.width = ''; if (played) pose(END) })
+document.fonts?.ready.then(() => { sample(); if (played) pose(END) })
+Pack.pass.spot('s0', { ghost: true, x: 960, y: 360, r: -2.4, s: 2.6 })
 Deck.on('s0', {
   steps: 1,
   set: (n, ctx) => show(n ? (ctx.animate ? 'play' : 'done') : 'empty'),

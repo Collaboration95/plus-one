@@ -1,0 +1,36 @@
+<!-- 7 · Existing solutions as the destination: a row of doors, each opening a crack; Plus-One is the footpath to them. -->
+<section class="slide" id="s7">
+  <h2>Services are the door.<br>Plus-One is the walk there.</h2>
+  <div class="doors">
+    <div class="d" style="--c:#3F8F9C;--t:.1"><span class="plate-n">Form teacher</span><i class="leaf"></i></div>
+    <div class="d" style="--c:#5B6FC0;--t:.22"><span class="plate-n">School counsellor</span><i class="leaf"></i></div>
+    <div class="d" style="--c:#8E5FB0;--t:.34"><span class="plate-n">mindline</span><i class="leaf"></i></div>
+    <div class="d" style="--c:#D96B4A;--t:.46"><span class="plate-n">CHAT</span><i class="leaf"></i></div>
+    <div class="d" style="--c:#C99A2E;--t:.58"><span class="plate-n">Parent</span><i class="leaf"></i></div>
+  </div>
+  <p class="credit cap" data-enter style="--t:.8">NYP and MindSG already suggest bringing a friend. <b>Plus-One lets you ask.</b></p>
+  <div class="floor"></div><div class="mynah"></div>
+  <svg class="prints" viewBox="0 0 1920 60" aria-hidden="true">
+    <g fill="#2B2350" opacity=".35"><ellipse cx="200" cy="22" rx="13" ry="7"/><ellipse cx="260" cy="40" rx="13" ry="7"/><ellipse cx="320" cy="22" rx="13" ry="7"/><ellipse cx="380" cy="40" rx="13" ry="7"/><ellipse cx="440" cy="22" rx="13" ry="7"/><ellipse cx="500" cy="40" rx="13" ry="7"/><ellipse cx="560" cy="22" rx="13" ry="7"/><ellipse cx="620" cy="40" rx="13" ry="7"/><ellipse cx="680" cy="22" rx="13" ry="7"/><ellipse cx="740" cy="40" rx="13" ry="7"/></g>
+    <g fill="#A6A8E8" stroke="#2B2350" stroke-width="2" opacity=".8"><ellipse cx="230" cy="50" rx="11" ry="6"/><ellipse cx="290" cy="30" rx="11" ry="6"/><ellipse cx="350" cy="50" rx="11" ry="6"/><ellipse cx="410" cy="30" rx="11" ry="6"/><ellipse cx="470" cy="50" rx="11" ry="6"/><ellipse cx="530" cy="30" rx="11" ry="6"/><ellipse cx="590" cy="50" rx="11" ry="6"/><ellipse cx="650" cy="30" rx="11" ry="6"/><ellipse cx="710" cy="50" rx="11" ry="6"/><ellipse cx="770" cy="30" rx="11" ry="6"/></g>
+  </svg>
+  <div class="floorplate" style="--px:-40px"><img data-inline src="../assets/plate-dented.svg"></div>
+  <div class="walker" style="--wx:1460px"><div class="bob"><img data-inline src="../assets/pango/pango-pair.svg" class="pg"></div></div>
+  <aside class="notes"><b>Say</b>Singapore already has the doors: form teachers, school counsellors, mindline 1771, CHAT. NYP's counselling page and MindSG already suggest bringing a friend to a first session. Plus-One doesn't replace any service. It is the walk there, and it lets the person taking the step be the one who asks, and decide what their friend should do.</aside>
+</section>
+<style>
+#s7{--field:var(--f7)}
+#s7 .doors{position:absolute;left:96px;right:96px;top:300px;display:grid;grid-template-columns:repeat(5,1fr);gap:36px}
+#s7 .d{position:relative;height:440px;background:#2B2350;border:7px solid var(--ink);border-radius:8px 8px 0 0;box-shadow:10px 10px 0 var(--ink);
+  background:linear-gradient(90deg,#FFE7A8,#FFD447)}
+#s7 .leaf{position:absolute;inset:0;background:var(--c);border-right:7px solid var(--ink);transform-origin:0 50%;transform:perspective(900px) rotateY(26deg);
+  box-shadow:inset 0 0 0 0 transparent}
+#s7 .leaf::before{content:"";position:absolute;left:30px;top:120px;width:90px;height:120px;border:5px solid var(--ink);border-radius:6px;background:rgba(255,255,255,.55)}
+#s7 .leaf::after{content:"";position:absolute;right:26px;top:250px;width:24px;height:24px;border-radius:50%;background:#FFD447;border:5px solid var(--ink)}
+#s7 .plate-n{position:absolute;z-index:2;left:50%;top:34px;transform:translateX(-50%);white-space:nowrap;background:#FFF8EC;color:var(--ink);border:5px solid var(--ink);border-radius:8px;padding:8px 14px;font:700 26px/1 var(--f);box-shadow:4px 4px 0 var(--ink)}
+#s7.play .leaf{animation:crack .5s cubic-bezier(.3,1.4,.5,1) calc(var(--t)*1s) backwards}
+@keyframes crack{from{transform:perspective(900px) rotateY(0)}}
+#s7 .credit{position:absolute;left:96px;top:826px;font-size:32px;font-weight:600;z-index:4}
+#s7 .credit b{color:#2F8A74}
+#s7 .prints{position:absolute;left:0;top:calc(var(--floor) + 14px);width:1920px;height:60px;z-index:2}
+</style>

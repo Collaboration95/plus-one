@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Singapore mynah, flat comic style, facing left -->
+  <path d="M30 52 L27 60 M38 52 L40 60" stroke="#F2B83A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50 34 C60 32 62 40 58 44 C54 42 52 40 48 40 Z" fill="#3A2E3A" stroke="#2B2350" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="34" cy="38" rx="19" ry="15" fill="#5A4652" stroke="#2B2350" stroke-width="3.4"/>
+  <path d="M36 34 C42 32 48 36 48 42 C42 42 38 40 36 34 Z" fill="#FFF8EC" stroke="#2B2350" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="22" cy="24" r="11" fill="#3A2E3A" stroke="#2B2350" stroke-width="3.4"/>
+  <path d="M12 23 L3 26 L12 28 Z" fill="#F2B83A" stroke="#2B2350" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="18" cy="22" r="3.6" fill="#F2B83A"/><circle cx="18" cy="22" r="1.6" fill="#2B2350"/>
+</svg>

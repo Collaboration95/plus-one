@@ -34,7 +34,7 @@ Project (call it `<project>`): `/Users/speedpowermac/Documents/projects/CODE_MAI
   equivalent) 1–3 times.
 - The required honesty labels: "Dramatised demo" and "Fictional example: 8 → 3" on slide 5 only.
 - Safety numbers exactly: 995 · SOS 1767 · SOS CareText 9151 1767 · mindline 1771. Never 6389 2222.
-- A big QR (≥ 420 px) to https://56-10-183-89.sslip.io on slide 10. Generate it offline (e.g. `npx qrcode`
+- A big QR (≥ 420 px) to https://plus-one.54-251-104-130.sslip.io/ on slide 10. Generate it offline (e.g. `npx qrcode`
   into an SVG in `src/assets/`), no network request at runtime.
 - `<aside class="notes">` with `<b>Say</b>` lines on every spoken slide. Total spoken words across slides
   1–10 ≈ 600–680 (5-minute slot). Plain spoken sentences, "we", no analogies.

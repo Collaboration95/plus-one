@@ -1,0 +1,28 @@
+<!-- 4 · Requester flow: pick a step (the real ladder) → set the boundary (the real chips, two picked) → send it yourself.
+     Arrival: phone 1 rises, the two boundary chips click on, phone 3 rises with the sent pass. -->
+<section class="slide" id="s4">
+  <h2>Pick a step. Set the boundary.<br>Send it yourself.</h2>
+  <div class="phone p1 rise" style="--t:0;--r:-2deg"><img src="../assets/screens/01-choose-step.png" alt="Choose your step"></div>
+  <svg class="ar a1" viewBox="0 0 90 60" aria-hidden="true"><path d="M6 30 H70 M50 10 L74 30 L50 50" fill="none" stroke="#2B2350" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 30 H70 M50 10 L74 30 L50 50" fill="none" stroke="#FFF8EC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="panel bnd rise" style="--t:.2">
+    <span class="chip on pop" style="--t:.55">Zero questions</span>
+    <span class="chip">Don't read my screen</span>
+    <span class="chip">Kopi after</span>
+    <span class="chip on pop" style="--t:.75">Just walk me to the door</span>
+  </div>
+  <svg class="ar a2" viewBox="0 0 90 60" aria-hidden="true"><path d="M6 30 H70 M50 10 L74 30 L50 50" fill="none" stroke="#2B2350" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 30 H70 M50 10 L74 30 L50 50" fill="none" stroke="#FFF8EC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="phone p3 wiggle" style="--t:.95;--r:2deg"><img src="../assets/screens/03-pass-sent.png" alt="Pass sent"></div>
+  <div class="floor"></div><div class="mynah"></div>
+  <div class="walker" style="--wx:1240px"><div class="bob"><img data-inline src="../assets/pango/pango-wingman.svg" class="pg"></div></div>
+  <aside class="notes"><b>Say</b>Here's the flow. Pick your step on the ladder: a proper talk with a friend, your tutor, the school counsellor, mindline, CHAT, or a parent. Rate how awkward asking feels. Pick your boundaries, like zero questions or kopi after. Preview exactly what your friend will see, and send it yourself on WhatsApp or Telegram. The pass never says where you're going or why.</aside>
+</section>
+<style>
+#s4{--field:var(--f4)}
+#s4 .phone{position:absolute;top:300px;--w:300px}
+#s4 .p1{left:150px;transform:rotate(-2deg)}
+#s4 .p3{left:1440px;transform:rotate(2deg)}
+#s4 .ar{position:absolute;top:560px;width:80px}
+#s4 .a1{left:520px}#s4 .a2{left:1320px}
+#s4 .bnd{position:absolute;left:640px;top:350px;width:640px;--pf:#FFE9DC;padding:40px 40px;display:flex;flex-wrap:wrap;gap:22px 18px;align-content:flex-start}
+#s4 .bnd .chip{font-size:31px}
+</style>

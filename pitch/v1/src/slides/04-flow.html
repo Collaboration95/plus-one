@@ -1,0 +1,31 @@
+<!-- 4 · Demo flow, the requester's side: the six steps as a ladder of door plates (the picked one lit terracotta), then
+     three real screens: choose a step, build the pass, the friend's card. Corridor ends, the covered walkway begins.
+     Arrival: the ladder plates slide in bottom-up, the picked rung stamps, the phones rise one by one. -->
+<section class="slide" id="s4" aria-label="Pick a step, set the boundary, send it yourself">
+  <h2>Pick a step. Set the boundary.<span class="l2">Send it yourself.</span></h2>
+  <div class="ladder">
+    <span class="plate" data-enter style="--t:.05">a friend</span>
+    <span class="plate on stamp" style="--t:.5">form teacher</span>
+    <span class="plate" data-enter style="--t:.15">counsellor</span>
+    <span class="plate" data-enter style="--t:.2">mindline</span>
+    <span class="plate" data-enter style="--t:.25">CHAT</span>
+    <span class="plate" data-enter style="--t:.3">parent</span>
+  </div>
+  <div class="ph p1"><div class="phone rise" style="--w:300px;--r:-2deg;--t:.2"><img src="../assets/screens/01-choose-step.png" alt="Choose a step"></div><span class="tag">6 steps</span></div>
+  <div class="ph p2"><div class="phone rise" style="--w:300px;--r:0deg;--t:.4"><img src="../assets/screens/02-build-pass.png" alt="Build the pass"></div><span class="tag">Zero questions</span></div>
+  <div class="ph p3"><div class="phone wiggle" style="--w:300px;--r:2deg;--t:.6"><img src="../assets/screens/04-friend-card.png" alt="The friend's card"></div><span class="tag">3 wingman moves</span></div>
+  <div class="pg" style="--x:1590px;--walk:280px"><img data-inline src="../assets/pango-wingman.svg" alt=""></div>
+  <aside class="notes"><b>Say</b>Here is the flow. You pick your step, from a friend up to a form teacher, counsellor, mindline, CHAT or a parent. You set the boundary with chips like zero questions or just walk me to the door. Then you send it yourself, from your own chat. Your friend sees a card with their three moves. Nothing is sent for you.<b>Do</b>Live demo can replace slides 4 and 5.</aside>
+</section>
+
+<style>
+#s4 .ladder{position:absolute;left:100px;top:360px;width:330px;display:flex;flex-direction:column;gap:14px}
+#s4 .ladder .plate{justify-content:center;font-size:28px;padding:12px 20px}
+#s4 .ladder .plate.on{background:linear-gradient(180deg,#EE8450,#E0703A);border-color:var(--ink);color:#fff;transform:translateX(18px)}
+#s4 .ph{position:absolute;top:322px;display:flex;flex-direction:column;align-items:center;gap:0}
+#s4 .ph .tag{margin-top:-30px;position:relative;z-index:3}
+#s4 .p1{left:500px}#s4 .p2{left:850px}#s4 .p3{left:1200px}
+#s4 .pg{--pw:330px;--b:30px}
+</style>
+
+<script>Pack.pan.stop('s4', { x: School.STOPS[4] })</script>

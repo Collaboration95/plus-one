@@ -1,0 +1,5 @@
+.amb{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.amb .fan{position:absolute;left:1440px;top:-560px;width:1100px;height:1100px;opacity:.16;will-change:transform}
+.amb .sun{position:absolute;left:calc(-200px + var(--k) * 900px);top:calc(560px - var(--k) * 120px);width:1100px;height:520px;transform:skewX(-28deg) rotate(-6deg);
+  background:linear-gradient(90deg,transparent,rgba(255,214,150,.10) 18%,rgba(255,214,150,.13) 50%,rgba(255,214,150,.10) 82%,transparent);filter:blur(18px);mix-blend-mode:screen}
+.amb .leaf{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}

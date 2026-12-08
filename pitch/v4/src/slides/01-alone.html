@@ -1,0 +1,51 @@
+<!-- 1 · The felt tension, two-sided: the door you'd walk up to alone | the 35.1% who expect friends to see them as weak.
+     Arrival: the footprints step up and stop short of the door; the number pops; the SFX burst lands on "alone". -->
+<section class="slide" id="s1">
+  <h2>Walking in <span class="burst" style="--t:.55">alone</span> is hard.<br>Asking a friend feels weak.</h2>
+  <div class="panel door-p rise" style="--t:.05">
+    <svg viewBox="0 0 860 520" class="scene" aria-hidden="true">
+      <rect x="0" y="0" width="860" height="400" fill="#F7D9C2"/>
+      <rect x="0" y="400" width="860" height="120" fill="#E9C3A6"/>
+      <g fill="#D8A988"><circle cx="60" cy="440" r="5"/><circle cx="190" cy="470" r="4"/><circle cx="310" cy="430" r="6"/><circle cx="470" cy="485" r="4"/><circle cx="620" cy="450" r="5"/><circle cx="760" cy="490" r="4"/><circle cx="120" cy="500" r="3"/><circle cx="700" cy="425" r="3"/></g>
+      <line x1="0" y1="400" x2="860" y2="400" stroke="#2B2350" stroke-width="6"/>
+      <!-- wall clock: the bell has gone -->
+      <circle cx="150" cy="120" r="54" fill="#FFF8EC" stroke="#2B2350" stroke-width="6"/>
+      <path d="M150 120 L150 76" stroke="#2B2350" stroke-width="6" stroke-linecap="round" transform="rotate(180 150 120)"/><path d="M150 120 L150 92" stroke="#2B2350" stroke-width="8" stroke-linecap="round" transform="rotate(105 150 120)"/><circle cx="150" cy="120" r="6" fill="#2B2350"/>
+      <!-- the closed door -->
+      <rect x="470" y="70" width="250" height="334" rx="6" fill="#3F8F9C" stroke="#2B2350" stroke-width="7"/>
+      <rect x="505" y="110" width="80" height="110" rx="4" fill="#BFE4EA" stroke="#2B2350" stroke-width="5"/>
+      <rect x="600" y="122" width="90" height="34" rx="5" fill="#FFF8EC" stroke="#2B2350" stroke-width="4"/>
+      <path d="M612 134 H676 M612 145 H654" stroke="#2B2350" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+      <circle cx="690" cy="250" r="11" fill="#FFD447" stroke="#2B2350" stroke-width="4"/>
+      <!-- one set of footprints that stops short -->
+      <g class="steps" fill="#2B2350" opacity=".55">
+        <ellipse cx="110" cy="470" rx="16" ry="9" style="--t:.15"/><ellipse cx="180" cy="448" rx="16" ry="9" style="--t:.25"/>
+        <ellipse cx="250" cy="472" rx="16" ry="9" style="--t:.35"/><ellipse cx="318" cy="450" rx="16" ry="9" style="--t:.45"/>
+        <ellipse cx="380" cy="470" rx="16" ry="9" style="--t:.55"/>
+      </g>
+      <text x="420" y="300" class="dots" font-family="Titan One" font-size="56" fill="#2B2350">?</text>
+    </svg>
+  </div>
+  <div class="panel stat-p rise" style="--t:.15">
+    <div class="big num"><span class="count" data-to="35.1" data-dec="1" data-suf="%">35.1%</span></div>
+    <p class="what">expected most friends would see them as weak</p>
+    <p class="src">if they had a mental illness · 940 students aged 14–18 · Pang et al. 2017</p>
+  </div>
+  <p class="answer cap" data-enter style="--t:.9"><b>Plus-One:</b> invite one friend to your first step.</p>
+  <div class="floor"></div><div class="mynah"></div>
+  <div class="walker" style="--wx:96px"><div class="bob"><img data-inline src="../assets/pango/pango-armoured.svg" class="pg"></div></div>
+  <aside class="notes"><b>Say</b>Picture the bell going after class. You've decided to tell your form teacher you're struggling. The door is right there, but walking up alone is hard. And asking a friend to come with you? In a survey of 940 Singapore students aged 14 to 18, 35.1% expected most of their friends would see them as weak if they had a mental illness. So Plus-One lets you invite one friend to your first step.</aside>
+</section>
+<style>
+#s1{--field:var(--f1)}
+#s1 .door-p{position:absolute;left:96px;top:300px;width:860px;height:520px;overflow:hidden;--pf:#F7D9C2}
+#s1 .scene{display:block;width:100%;height:100%}
+#s1 .stat-p{position:absolute;left:1010px;top:300px;width:814px;height:520px;--pf:#FFE9DC;padding:56px 60px}
+#s1 .big{font-size:210px;color:var(--terra);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;text-shadow:9px 10px 0 var(--ink)}
+#s1 .what{margin-top:26px;font:700 42px/1.15 var(--f);color:var(--ink)}
+#s1 .src{margin-top:22px}
+#s1 .answer{position:absolute;right:96px;top:868px;font-size:36px;font-weight:600;z-index:4}
+#s1 .answer b{font-weight:700;color:var(--terra-d)}
+#s1.play .steps ellipse{animation:enter .2s ease calc(var(--t)*1s) backwards}
+#s1.play .dots{animation:pop .3s var(--spring) .7s backwards;transform-box:fill-box;transform-origin:50% 100%}
+</style>

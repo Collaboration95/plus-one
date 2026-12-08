@@ -46,7 +46,7 @@ Line 2 lives on as the outcome-③ phrasing on slide 8.
 | C15 | Day-seven measures, each asked separately of all enrolled requesters: formal contact · attended a visit · had company · had the conversation they wanted; plus pressure, unwanted disclosure, boundary respected. Optional GHSQ. | 9 | PACK.md §8 |
 | C16 | Proposed hosts (unconfirmed): CCSS CareCounselling & CareYouth, one poly/ITE wellness office, PAYM Sengkang East Youth Network (pocket cards). | 9 (as "who we'll invite") | PACK.md §8 |
 | C17 | Fictional example: awkwardness 8 → 3. | 5 | Demo script; must be labelled |
-| C18 | Live app: https://56-10-183-89.sslip.io | 10 (QR) | docs/LOOP.md |
+| C18 | Live app: https://plus-one.54-251-104-130.sslip.io/ | 10 (QR) | docs/LOOP.md |
 
 Each number appears on one slide only.
 
@@ -56,14 +56,14 @@ Each number appears on one slide only.
 |---|---|---|---|
 | 0 | (empty → reveal) **Plus-One** wordmark + Pango with the CAN TAHAN plate | brand moment while greeting | the lane's own reveal |
 | 1 | **Walking in alone is hard. Asking a friend feels weak.** | felt two-sided tension + what it is | one student at a closed door after the bell; **35.1%** (C1); marker on "alone"; answer line: **"Plus-One: invite one friend to your first step."** |
-| 2 | **Young people know help exists. Most don't walk in.** | needs assessment | a 3-number row: **94.1%** aware (C2) → **70%** didn't seek professional support (C3) · **86.9%** would turn to people close (C4); barrier chips: *stigma · self-reliance · not knowing what to say* (C6, C7); short source captions |
+| 2 | **Awareness is high. Taking the step is the gap.** | needs assessment | three separate stat cards (different populations, no funnel arrow): **94.1%** of programme participants aware of support (C2, caption "Beyond the Label FY2025 · as reported") · **70%** of young persons with symptoms didn't seek professional support (C3, "MOH 2026") · **86.9%** of 18–29s would seek informal support (C4, "NPHS 2025"); barrier chips: *stigma · self-reliance · uncertainty* (C6, C7, PS) |
 | 3 | **Send one friend a +1 Pass.** | the idea in one picture | the pass as a chat bubble going from phone A to phone B: *"Can you come with me somewhere? Zero questions. Just walk me to the door."* + Wingman card's 3 moves |
 | 4 | **Pick a step. Set the boundary. Send it yourself.** | demo flow 1 (requester) | 3 framed phones: 01 choose step · 02 build pass · 04 friend card; the ladder rungs as keywords |
 | 5 | **Walk to the door together. Drop the plate.** | the demo moment | two phones (friend "I can come" 05 → clang 07) + the CAN TAHAN plate falling; **"Dramatised demo"** tag; **"Fictional example: 8 → 3"** beside the ratings |
-| 6 | **Urgent help comes first, on both phones.** | safety + privacy | the safety sheet (10) in a phone + 995 · SOS 1767 · CareText 9151 1767 · mindline 1771; Still Pango; privacy keywords: *no accounts · no destination in the pass · friends' messages never reach AI* |
-| 7 | **Services are the door. Plus-One is the walk there.** | existing solutions + innovation | a row of doors (form teacher · school counsellor · mindline 1771 · CHAT · parent) with the two-pangolin path leading to them; credit line: *NYP and MindSG already suggest bringing a friend. Plus-One lets you ask.* |
-| 8 | **One pass moves all three outcomes.** | PS-outcome mapping | three columns: ③ **Help-seeking as strength** → you ask, the plate drops · ① **Respectful action** → the friend gets three moves · ② **Inclusive spaces** → no reason needed, "I can't today" is fine |
-| 9 | **A one-month campus pilot, counted in steps taken.** | feasibility + impact + sustainability | a timeline: week 1 co-review → weeks 2–4 pilot vs ordinary invite → day 7: contact · visit · company · conversation; cost cards **≤ S$400 / year** and **S$0.15 / pocket card**; "We'll invite: CCSS · a poly/ITE wellness office · PAYM Sengkang East" |
+| 6 | **Urgent help comes first, on both phones.** | safety + privacy | the safety sheet (10) in a phone + 995 emergency · SOS 1767 · SOS CareText WhatsApp 9151 1767 · mindline 1771 call or WhatsApp; Still Pango; privacy keywords: *no accounts · no destination in the pass · friends' messages never reach AI* |
+| 7 | **Services are the door. Plus-One is the walk there.** | existing solutions + innovation | a row of doors (form teacher · school counsellor · mindline 1771 · CHAT · parent) with the two-pangolin path leading to them; credit line: *NYP already suggests bringing a friend to a first session. Plus-One lets you ask.* (MindSG's advice is in its addiction guidance only: notes/appendix, not the slide) |
+| 8 | **One pass, built for all three outcomes.** | PS-outcome mapping | three columns: ③ **Help-seeking as strength** → you ask, the plate drops · ① **Respectful action** → the friend gets three moves · ② **Inclusive spaces** → no reason needed, "I can't today" is fine |
+| 9 | **Our proposed pilot counts steps taken, not downloads.** | feasibility + impact + sustainability | a timeline: week 1 co-review → weeks 2–4 opt-in campus pilot, 18+, vs an ordinary invite → day 7: contact · visit · company · conversation; cost cards **≤ S$400 / year** hosting and **S$0.15 / pocket card**, captioned "planning estimates"; "We'll invite: CCSS CareCounselling & Training · a poly/ITE wellness office · PAYM Sengkang East" |
 | 10 | **Want company for the first step?** | close / bookend | Pango win (two iced Milos, plate on the floor) + big QR to the live app + "Send one friend a +1 Pass." |
 | A | **Appendix** | Q&A tiles | 1 Sources · 2 Safety gate · 3 Privacy · 4 Where AI helps · 5 Pilot design · 6 "Why not just text?" · 7 Friend says no · 8 Cost · 9 What we built (app + live link) |
 
@@ -93,16 +93,28 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 ## Assets
 - Real app screens at 3x (1170 × 2532): `pitch/shared/screens/01…11` (live capture; `node pitch/tools/capture.mjs` re-captures). Pango in these screens is still a placeholder circle; the build thread is merging the art, and screens will be re-captured under the same names.
 - Pango art: `pitch/shared/pango-b1/*.svg|png`, `pitch/shared/pango-b2/*.svg|png` (armoured, wingman, win, still, hero, sheet).
-- Live app (QR target): https://56-10-183-89.sslip.io
+- Live app (QR target): https://plus-one.54-251-104-130.sslip.io/
 
 ## Links
 - Deck: `pitch/final/index.html` (after converge) · PDF: `pitch/final/out/deck.pdf` → `media/deck.pdf`
 - Script: `pitch/script.txt` · FAQ: `pitch/faq.txt` · Handoff: `pitch/HANDOFF.md`
 
+## Fact-check R0 (pitch/audits/factcheck-r0.md), applied
+- Slide 2 headline was WRONG ("Most don't walk in" over-generalised the 70%): now "Awareness is high. Taking the step is the gap."; no funnel arrow across different populations; "uncertainty" replaces the untraceable "not knowing what to say".
+- Slide 6 numbers carry their channel (WhatsApp) and 995 its "emergency" label. Slide 7 credits NYP only on the slide (MindSG advice is addiction-specific). Slide 8 "built for" not "moves". Slide 9 says "proposed", 18+, "planning estimates".
+
 ## Feedback tracker
 | # | Item | Status |
 |---|---|---|
-| — | none yet | |
+| F1 | Fact-check R0 fixes on slides 1, 2, 6, 7, 8, 9 (BRIEF "Fact-check R0") | done R2 |
+| F2 | Live URL moved; QR must target plus-one.54-251-104-130.sslip.io | done R2 (decoded) |
+| F3 | Critic R1 v1 fixes + transplants (critic-r1.md) | done R2 |
+| F4 | Neon legibility + copy MUSTs (FIX_R3.md) | R3 in progress |
 
 ## Rounds
 - R0 (21:35 SGT 8 Dec): brief, claims, spine, world bible, 4-lane matrix; screens captured from the live app.
+- R0 fact check (Neon): slide 2 headline rewritten, captions scoped, NYP-only credit, "built for", "proposed" (see section above).
+- R1 (21:55): 4 Opus lanes returned lint-clean (v1 After the bell, v2 +1 Pass, v3 Two dots, v4 Pango comic); filmstrip pitch/compare/compare.png. Live URL moved to plus-one.54-251-104-130.sslip.io. Pango B1 merged in the app (D4); screens re-captured with real Pango; Stage view frames in pitch/shared/stage/. Fable critic: v1 8.5 > v4 7.5 > v3 6.5 > v2 5.5 (v2 fails re-skin test) (pitch/audits/critic-r1.md).
+- R2 (22:05): pick v1 → pitch/final; merge per pitch/MERGE_R2.md (copy sync, real screens, v4 slides 4/5/8 ideas, v3 dot blocks, less tftf sky, QR to new host) by the v1 lane.
+- R2 done (22:20): pitch/final lint clean, PDF 2.3 MB, QR decodes to the new host. Neon audits: copy (neon-copy-r2.md) clean on headlines/numbers/safety/labels; legibility (neon-legibility-r2.md) 10 MUSTs. Script/FAQ fixed by lead (opener without [team], Pang wording, "proposed", pocket card).
+- R3 (22:25): 14 fixes per pitch/FIX_R3.md sent to the v1 lane.

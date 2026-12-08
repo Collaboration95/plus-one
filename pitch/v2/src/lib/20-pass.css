@@ -1,0 +1,15 @@
+/* carry "punch-pass" */
+.pp{position:absolute;left:0;top:0;width:460px;height:200px;transform-origin:230px 100px;pointer-events:none;filter:drop-shadow(0 14px 16px rgba(20,4,20,.4)) drop-shadow(0 2px 2px rgba(20,4,20,.3))}
+.pp svg{display:block}
+.pp .pp-stubg.torn{transform:translate(-26px,10px) rotate(-7deg);transform-origin:120px 200px;transform-box:view-box}
+.slide.play .pp .nw .pp-chad,.slide.play .pp .pp-hole.nw .pp-chad{animation:pp-chad .7s cubic-bezier(.5,0,.8,.6) var(--pp-d,1s) both}
+.pp .pp-chad{opacity:0}
+.slide.play .pp .pp-hole.nw>circle:first-child{animation:pp-hole .12s linear var(--pp-d,1s) backwards}
+.slide.play .pp .pp-st.nw{animation:pp-st .32s cubic-bezier(.3,1.6,.5,1) var(--pp-d,1s) backwards;transform-box:fill-box;transform-origin:50% 50%}
+.slide.play .pp .pp-tag.nw{animation:pp-tag .4s var(--ease) var(--pp-d,1s) backwards}
+.slide.play .pp .pp-stubg.torn.nw{animation:pp-tear .45s cubic-bezier(.3,1.4,.5,1) var(--pp-d,1s) backwards}
+@keyframes pp-chad{from{opacity:1;transform:none}to{opacity:0;transform:translate(14px,120px) rotate(40deg)}}
+@keyframes pp-hole{from{opacity:0}}
+@keyframes pp-st{from{opacity:0;scale:1.8}}
+@keyframes pp-tag{from{opacity:0}}
+@keyframes pp-tear{from{transform:none}}

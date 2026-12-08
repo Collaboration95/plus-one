@@ -1,0 +1,25 @@
+<section class="slide" id="s8" style="--pass-ink:#5F59B0">
+  <div class="hd"><h2>One pass moves all three outcomes.</h2><i class="perf"></i></div>
+  <div class="cols">
+    <div class="tkw c c3" style="--r:-1.6deg"><div class="tk stamp" style="--t:.15"><div class="top"><i>3</i><b>Help-seeking as strength</b></div><p>you ask, the plate drops</p></div></div>
+    <div class="tkw c c1" style="--r:1deg"><div class="tk stamp" style="--t:.35"><div class="top"><i>1</i><b>Respectful action</b></div><p>the friend gets three moves</p></div></div>
+    <div class="tkw c c2" style="--r:-.6deg"><div class="tk stamp" style="--t:.55"><div class="top"><i>2</i><b>Inclusive spaces</b></div><p>no reason needed, “I can't today” is fine</p></div></div>
+  </div>
+  <aside class="notes"><b>Say</b>This one pass moves all three outcomes in the problem statement. Help-seeking as strength: you are the one who asks, and the plate drops. Respectful action: the friend gets three clear moves, so they help without prying. Inclusive spaces: nobody has to give a reason, and I can't today is a fine answer. Asking for company becomes a strong move, not a weak one.</aside>
+</section>
+<style>
+#s8{--field:var(--f8)}
+#s8 .cols{position:absolute;left:100px;right:100px;top:400px;display:grid;grid-template-columns:repeat(3,1fr);gap:50px}
+#s8 .c{position:relative}
+#s8 .tk{height:500px;-webkit-mask:radial-gradient(circle 16px at 0 58%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 16px at 100% 58%,#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 16px at 0 58%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 16px at 100% 58%,#0000 97%,#000) right/51% 100% no-repeat}
+#s8 .tk::before{left:20px;right:20px;width:auto;top:58%;bottom:auto;height:4px;background:radial-gradient(circle,rgba(43,35,80,.38) 2px,transparent 2.6px) 0 50%/12px 4px repeat-x}
+#s8 .top{height:58%;padding:40px 40px 0;display:flex;flex-direction:column;gap:26px;border-top:18px solid var(--bc);border-radius:16px 16px 0 0}
+#s8 .c3{--bc:var(--terra)}#s8 .c1{--bc:var(--lav)}#s8 .c2{--bc:var(--mint)}
+#s8 .top i{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font:400 44px/1 var(--d);font-style:normal;color:#fff;background:#3A2D6B;box-shadow:inset 0 4px 0 rgba(0,0,0,.35)}
+#s8 .top b{font:400 64px/1.02 var(--d);color:var(--ink-brand)}
+#s8 .tk p{padding:34px 40px;font:600 34px/1.2 var(--f)}
+</style>
+<script>
+Pack.pass.spot('s8', { x: 1680, y: 318, r: 5, s: .55, add: [{ k: 'punch', at: [300, 36], rad: 9 }, { k: 'punch', at: [336, 36], rad: 9 }, { k: 'punch', at: [372, 36], rad: 9 }] })
+</script>

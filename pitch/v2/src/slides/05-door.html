@@ -1,0 +1,52 @@
+<section class="slide" id="s5" style="--pass-ink:#8E4170">
+  <div class="hd"><h2>Walk to the door together.<br>Drop the plate.</h2><i class="perf"></i></div>
+  <div class="ph q1 wiggle" style="--r:-4deg"><div class="phone" style="--w:340px"><img src="../assets/screens/05-friend-yes.jpg" alt="Friend says I can come"></div></div>
+  <svg class="steps" viewBox="0 0 220 60" aria-hidden="true"><g class="draw" style="--d:.5s;--t:.3"></g>
+    <circle cx="20" cy="38" r="9" fill="#E0703A"/><circle cx="62" cy="22" r="9" fill="#A6A8E8"/><circle cx="104" cy="38" r="9" fill="#E0703A"/><circle cx="146" cy="22" r="9" fill="#A6A8E8"/>
+    <path d="M176 30h30m-12-12 12 12-12 12" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="ph q2 wiggle" style="--r:3deg;--t:.25"><div class="phone" style="--w:340px"><img src="../assets/screens/07-clang.jpg" alt="Drop the plate"></div></div>
+  <div class="tagw" aria-label="Dramatised demo"><i class="str"></i><span class="dtag">Dramatised demo</span></div>
+  <div class="tkw score" style="--r:2deg"><div class="tk" data-enter style="--t:.9;--perf:0%"><span class="lbl">Fictional example:</span> <b class="big"><s>8</s> → 3</b></div></div>
+  <div class="platew" aria-hidden="true">
+    <div class="dent"></div>
+    <div class="plate"><i></i><i></i><i></i><i></i><b>CAN TAHAN</b></div>
+    <div class="dust"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <aside class="notes"><b>Say</b>Here is the moment. This is a dramatised demo. The friend taps I can come. They walk to the door together, and the friend waits outside. When the student walks in, they drop the plate: Pango's CAN TAHAN armour falls with a clang. Then one question: how awkward was asking, really? In this fictional example, eight before, three after. Asking is usually less awkward than we fear.</aside>
+</section>
+<style>
+#s5{--field:var(--f5)}
+#s5 .ph{position:absolute;top:300px}
+#s5 .q1{left:110px}
+#s5 .q2{left:690px}
+#s5 .steps{position:absolute;left:460px;top:600px;width:220px;height:60px}
+#s5 .tagw{position:absolute;left:300px;top:930px;transform:rotate(-5deg);transform-origin:0 50%}
+#s5 .dtag{display:inline-block;font:600 26px/1 var(--f);padding:12px 20px 12px 40px;border-radius:8px 20px 20px 8px;background:var(--paper);color:var(--ink-brand);position:relative;filter:drop-shadow(0 6px 8px rgba(20,4,10,.35))}
+#s5 .dtag::before{content:"";position:absolute;left:12px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#4A285F;box-shadow:0 0 0 3px #C9A86A}
+#s5 .str{position:absolute;left:-60px;top:24px;width:80px;height:3px;background:#E9D6A8;transform:rotate(-20deg);transform-origin:100% 50%}
+#s5 .score{left:1180px;top:340px}
+#s5 .score .tk{width:600px;height:240px;padding:30px 44px;display:flex;flex-direction:column;justify-content:center;-webkit-mask:none;mask:none;border-left:16px solid var(--mint)}
+#s5 .score .tk::before{display:none}
+#s5 .lbl{font:600 30px/1 var(--f);color:rgba(43,35,80,.7)}
+#s5 .score .big{font-size:150px;margin-top:10px;color:var(--ink-brand)}
+#s5 .score s{text-decoration-thickness:10px;text-decoration-color:var(--terra);opacity:.55}
+#s5 .platew{position:absolute;left:1160px;top:730px;width:620px;height:280px}
+#s5 .plate{position:absolute;left:30px;top:20px;width:560px;height:190px;border-radius:26px;transform:rotate(-4deg);
+  background:linear-gradient(180deg,#4B5163,#363B4A);box-shadow:inset 0 0 0 6px #2B2350,inset 0 10px 0 rgba(255,255,255,.12),0 24px 30px -10px rgba(10,2,20,.6);display:grid;place-items:center}
+#s5 .plate b{font:400 74px/1 "Titan One";color:#F4ECDD;letter-spacing:.02em}
+#s5 .plate i{position:absolute;width:22px;height:22px;border-radius:50%;background:#8A90A2;box-shadow:inset -3px -3px 0 #50566A,0 0 0 3px #2B2350}
+#s5 .plate i:nth-child(1){left:22px;top:22px}#s5 .plate i:nth-child(2){right:22px;top:22px}#s5 .plate i:nth-child(3){left:22px;bottom:22px}#s5 .plate i:nth-child(4){right:22px;bottom:22px}
+#s5 .dent{position:absolute;left:40px;top:200px;width:540px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(10,2,20,.5),transparent)}
+#s5 .dust i{position:absolute;width:22px;height:22px;border-radius:50%;background:rgba(255,236,214,.35)}
+#s5 .dust i:nth-child(1){left:0;top:200px}#s5 .dust i:nth-child(2){left:-20px;top:170px;width:14px;height:14px}#s5 .dust i:nth-child(3){right:0;top:196px}#s5 .dust i:nth-child(4){right:-16px;top:166px;width:14px;height:14px}
+#s5 .dust{opacity:0}
+#s5.play .plate{animation:plate-drop .42s cubic-bezier(.55,0,1,.6) .45s backwards}
+#s5.play .platew{animation:shake .2s linear .87s}
+#s5.play .dust{animation:dust .6s ease-out .87s both}
+#s5.play .dent{animation:enter .2s linear .87s backwards}
+@keyframes plate-drop{from{transform:translateY(-760px) rotate(8deg)}}
+@keyframes dust{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.5) translateY(-20px)}}
+</style>
+<script>
+Pack.pass.spot('s5', { x: 1700, y: 660, r: -6, s: .7, add: [{ k: 'stamp', text: 'WALKED IN', c: '#23915C', at: [352, 140], r: -9, fs: 40 }] })
+</script>

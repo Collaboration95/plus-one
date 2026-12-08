@@ -1,79 +1,120 @@
-<!-- 0 · Intro: an empty field. The first → / Space / Enter / click plays the brand reveal on this slide; the next press
-     goes to slide 1. ← from slide 1 keeps the logo up; 0 or #0 shows the empty field again, ready to replay.
-     Reveal (ported from the tftf launch-clip engine): the white tile springs in with a slight turn, the mark draws
-     itself, then the wordmark slides out from behind the tile. ~1.4 s. Reduced motion and print: the final lockup.
-     Brand: --field (slide field), --brand (tile), set on #s0. Ink is automatic: the wordmark uses --ink-auto (readable
-     on --field) and the mark uses --on-brand (readable on the tile), both set by the engine. <path pathLength="1" d="M4 12V4h5"/><path pathLength="1" d="M4 12v8h5"/><path pathLength="1" d="M20 12V4h-5"/><path pathLength="1" d="M20 12v8h-5"/><path pathLength="1" d="M9 15l6-6"/> = stroke paths
-     with pathLength="1" in a 24 × 24 box (use-pack --mark). Long names shrink to fit 1500 px. -->
-<section class="slide" id="s0" aria-label="Product">
-  <div class="row" role="img" aria-label="Product">
-    <div class="brand">
-      <div class="bt"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 12V4h5"/><path pathLength="1" d="M4 12v8h5"/><path pathLength="1" d="M20 12V4h-5"/><path pathLength="1" d="M20 12v8h-5"/><path pathLength="1" d="M9 15l6-6"/></svg></div>
-      <span class="nameclip"><span>Product</span></span>
-    </div>
-  </div>
+<!-- 0 · Reveal "two dots". An empty night field of faint stars (the same 1,700 points the deck's figures are made of).
+     First press: an orange dot pings in and asks "Can you come with me somewhere?"; a lavender dot pings in and
+     answers "I can come". The bubbles fold back into their dots, the dots meet in the middle and a "+1" lights up
+     between them; then the stars swarm into "Plus" and "One", and the two dots settle side by side as the hyphen.
+     Armoured Pango (plate on his back) rises underneath: the bookend. ~2.4 s. Print, reduced motion, back: final. -->
+<section class="slide" id="s0" aria-label="Plus-One">
+  <canvas class="rv" width="1920" height="1080" aria-hidden="true"></canvas>
+  <div class="bub you b1" aria-hidden="true">Can you come with me somewhere?<span class="ticks">✓✓</span></div>
+  <div class="bub fr b2" aria-hidden="true">I can come</div>
+  <div class="plus" aria-hidden="true">+1</div>
+  <h1 class="sr">Plus-One</h1>
+  <img class="pango" src="../assets/pango/pango-armoured.svg" alt="">
+  <aside class="notes"><b>Say</b>Hi, we're Plus-One.</aside>
 </section>
 
 <style>
-#s0{--field:var(--f0);--brand:#FFFFFF;--fs:170px;padding:0}
-#s0 .row{position:absolute;left:0;right:0;top:50%;height:calc(var(--fs) * 1.3);margin-top:calc(var(--fs) * -.65);display:flex;justify-content:center;align-items:center;
-  white-space:nowrap;font-size:var(--fs);font-weight:640;letter-spacing:-.035em;line-height:normal;color:var(--ink-auto,#fff)}
-#s0 .brand{display:flex;align-items:center}
-#s0 .bt{flex:none;position:relative;width:1.12em;height:1.12em;border-radius:.24em;background:var(--brand);
-  box-shadow:0 .14em .34em -.12em rgba(13,19,48,.3),0 .02em .05em rgba(13,19,48,.08),inset 0 0 0 .012em rgba(255,255,255,.18);display:grid;place-items:center;font-size:1em;font-weight:800;color:var(--on-brand,#14161E)}
-#s0 .bt svg{width:78%;height:78%;overflow:visible}
-#s0 .bt path{fill:none;stroke:var(--on-brand,#14161E);stroke-width:1.9;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:1 1}
-#s0 .nameclip{overflow:hidden;display:inline-block;padding:.08em 0 .14em;margin:-.08em 0 -.14em}
-#s0 .nameclip span{display:inline-block;padding-left:.26em}
-#s0 .bt{opacity:0}
-#s0 .nameclip{width:0}
+#s0{--field:var(--f0);padding:0}
+#s0 canvas.rv{position:absolute;inset:0;width:1920px;height:1080px}
+#s0 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#s0 .bub{opacity:0;will-change:transform,opacity}
+#s0 .b1{right:calc(1920px - 670px);bottom:calc(1080px - 548px);transform-origin:100% 100%}
+#s0 .b2{left:1250px;bottom:calc(1080px - 548px);transform-origin:0 100%}
+#s0 .plus{position:absolute;left:0;right:0;top:330px;text-align:center;font:700 220px/1 var(--f);letter-spacing:-.02em;opacity:0;
+  background:linear-gradient(90deg,#FF9A62 30%,#C9CBFF 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#s0 .pango{position:absolute;left:calc(50% - 160px);top:700px;width:320px;height:320px;opacity:0}
 </style>
 
 <script>
-const el = document.getElementById('s0')
-const brand = el.querySelector('.brand'), tile = el.querySelector('.bt'), clip = el.querySelector('.nameclip'), name = clip.firstElementChild
-const paths = [...el.querySelectorAll('.bt path')]
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const el = document.getElementById('s0'), cv = el.querySelector('canvas.rv'), g = cv.getContext('2d')
+const b1 = el.querySelector('.b1'), b2 = el.querySelector('.b2'), plus = el.querySelector('.plus'), pango = el.querySelector('.pango')
+const PF = Pack['point-field'], TAU = Math.PI * 2
+const { clamp, ease, easeOut, hero } = TD
 const P = (t, t0, d) => clamp((t - t0) / d)
-const E = {
-  expoOut: p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p),
-  expoInOut: p => p <= 0 ? 0 : p >= 1 ? 1 : p < .5 ? Math.pow(2, 20 * p - 10) / 2 : (2 - Math.pow(2, -20 * p + 10)) / 2,
-  cubicInOut: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+const back = p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2) }
+const A = [640, 600], B = [1280, 600], MID = [[925, 600], [995, 600]]
+const FS = 270, BASE = 560, END = 2.4
+let W = null
+/* sample "Plus" and "One" into dots on a 1:1 canvas; the hyphen is left empty for the two hero dots */
+function word() {
+  if (W) return W
+  const c = document.createElement('canvas'); c.width = 1920; c.height = 1080
+  const q = c.getContext('2d', { willReadFrequently: true })
+  q.font = `700 ${FS}px Fredoka`
+  const wp = q.measureText('Plus').width, wo = q.measureText('One').width, gap = 150, tot = wp + gap + wo, x0 = (1920 - tot) / 2
+  q.fillStyle = '#000'; q.fillText('Plus', x0, BASE); q.fillText('One', x0 + wp + gap, BASE)
+  const D = q.getImageData(0, 0, 1920, 1080).data, pts = [], pitch = 8.4
+  let row = 0
+  for (let y = BASE - FS; y < BASE + FS * .3; y += pitch * .866, row++) for (let x = x0 - 10 + (row % 2 ? pitch / 2 : 0); x < x0 + tot + 10; x += pitch) {
+    const i = ((y | 0) * 1920 + (x | 0)) * 4 + 3
+    if (D[i] > 120) pts.push([x, y, x < x0 + wp + gap / 2 ? 0 : 1])
+  }
+  const hx = x0 + wp + gap / 2, hy = BASE - FS * .3
+  const stars = PF.points().map(p => PF.home(p))
+  const R = i => PF.hash(i * 7 + 3)
+  W = { pts: pts.map((p, i) => { const s = stars[Math.floor(R(i) * stars.length)]; return { x: p[0], y: p[1], k: p[2], sx: s[0] + (R(i + 99) - .5) * 30, sy: s[1] + (R(i + 199) - .5) * 30, d: 1.38 + .36 * (p[0] - x0) / tot + R(i + 5) * .06, h: R(i + 11) } }), hyph: [[hx - 30, hy], [hx + 30, hy]], stars }
+  return W
 }
-const spring = (s, k = 210, c = 21) => {
-  if (s <= 0) return 0
-  const w0 = Math.sqrt(k), z = c / (2 * w0), wd = w0 * Math.sqrt(1 - z * z)
-  return 1 - Math.exp(-z * w0 * s) * (Math.cos(wd * s) + (z * w0 / wd) * Math.sin(wd * s))
+function draw(t, clk) {
+  const w = word()
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1920, 1080)
+  /* stars: faint, twinkling out of step */
+  g.fillStyle = '#CFCBFA'
+  for (let i = 0; i < w.stars.length; i += 1) {
+    const s = w.stars[i], tw = .16 + .07 * Math.sin(clk * (.5 + PF.hash(i) * .9) + i)
+    g.globalAlpha = tw; g.beginPath(); g.arc(s[0], s[1], 1.5, 0, TAU); g.fill()
+  }
+  /* word dots: from their star, on a bowed path, left to right, a hair of overshoot */
+  if (t > 1.4) for (const p of w.pts) {
+    const q = t >= END ? 1 : clamp((t - p.d) / .58); if (q <= 0) continue
+    const e = q >= 1 ? 1 : back(q) , bow = (p.h - .5) * .5 * Math.sin(Math.PI * Math.min(1, q))
+    const dx = p.x - p.sx, dy = p.y - p.sy
+    const x = p.sx + dx * e - dy * bow, y = p.sy + dy * e + dx * bow + (q >= 1 ? .5 * Math.sin(clk * 1.4 + p.h * 9) : 0)
+    g.globalAlpha = .25 + .75 * q; g.fillStyle = p.k ? '#DCDDFF' : '#FFE2D2'
+    g.beginPath(); g.arc(x, y, q < 1 ? 2.4 : 3.25, 0, TAU); g.fill()
+  }
+  g.globalAlpha = 1
+  /* the two dots: ping in, meet, then become the hyphen */
+  const ya = easeOut(P(t, 0, .3)), fa = easeOut(P(t, .55, .3))
+  const meet = ease(P(t, .98, .42)), toH = ease(P(t, 1.5, .8))
+  const pos = (k, base, s) => {
+    let x = base[0] + (MID[k][0] - base[0]) * meet, y = base[1] + (MID[k][1] - base[1]) * meet
+    x += (w.hyph[k][0] - x) * toH; y += (w.hyph[k][1] - y) * toH
+    return [x, y, s]
+  }
+  const sY = ya ? back(P(t, 0, .3)) : 0, sF = fa ? back(P(t, .55, .3)) : 0
+  const Y = pos(0, A, sY * (1 + .2 * toH)), F = pos(1, B, sF * (1 + .2 * toH))
+  /* ping rings when each dot lands */
+  for (const [c, t0, p] of [['224,112,58', 0, A], ['166,168,232', .55, B]]) {
+    const q = P(t, t0, .7); if (q <= 0 || q >= 1) continue
+    g.strokeStyle = `rgba(${c},${.6 * (1 - q)})`; g.lineWidth = 3; g.beginPath(); g.arc(p[0], p[1], 18 + 80 * easeOut(q), 0, TAU); g.stroke()
+  }
+  if (Y[2] > 0) hero(g, Y[0], Y[1], [224, 112, 58], '#FF9A62', Math.min(1, ya * 1.4), Y[2], clk, 0)
+  if (F[2] > 0) hero(g, F[0], F[1], [166, 168, 232], '#D4D5FF', Math.min(1, fa * 1.4), F[2], clk, 1)
+  /* DOM: bubbles pop out of their dots and fold back in; +1 lights between the dots; Pango rises */
+  const p1 = P(t, .1, .3), p2 = P(t, .62, .3), fold = ease(P(t, .95, .35))
+  b1.style.opacity = Math.min(p1 * 2, 1) * (1 - fold); b1.style.transform = `scale(${(p1 ? back(p1) : 0) * (1 - .8 * fold)})`
+  b2.style.opacity = Math.min(p2 * 2, 1) * (1 - fold); b2.style.transform = `scale(${(p2 ? back(p2) : 0) * (1 - .8 * fold)})`
+  const pin = P(t, 1.18, .25), pout = P(t, 1.5, .22)
+  plus.style.opacity = easeOut(pin) * (1 - pout); plus.style.transform = `scale(${.6 + .4 * back(pin)}) translateY(${-20 * pout}px)`
+  const pg = P(t, 1.95, .45)
+  pango.style.opacity = easeOut(pg); pango.style.transform = `translateY(${36 * (1 - easeOut(pg))}px)`
+  if (t >= END) TD.cur = [[Y[0], Y[1], 1, Y[2]], [F[0], F[1], 1, F[2]]]
 }
-const draw = (p, v) => { p.style.strokeDashoffset = 1 - v; p.style.opacity = v > 0.015 ? 1 : 0 }
-const AT = -0.28, TI = 0, NM = 0.46, PUSH = 2, END = 2.2
-let nameW = 0
-const pose = t => {
-  const s = spring(t - TI)
-  tile.style.opacity = P(t, TI, 0.16)
-  tile.style.transform = `scale(${0.55 + 0.45 * s}) rotate(${(1 - s) * -8}deg)`
-  const last = paths.length - 1
-  paths.forEach((p, i) => draw(p, i < last || paths.length === 1 ? E.cubicInOut(P(t, TI + 0.06, 0.42)) : E.expoOut(P(t, TI + 0.42, 0.32))))
-  const pn = E.expoInOut(P(t, NM, 0.7))
-  clip.style.width = pn >= 1 ? 'auto' : (pn * nameW) + 'px'
-  name.style.transform = pn >= 1 ? 'none' : `translateX(${-(1 - pn) * 0.45 * nameW}px)`
-  name.style.opacity = Math.pow(pn, 0.6)
-  brand.style.transform = `scale(${1 + 0.018 * E.cubicInOut(P(t, AT, PUSH))})`
-}
-let raf = 0, played = false
-const fitName = () => { const max = 1500, w = brand.scrollWidth; if (w > max) el.style.setProperty('--fs', (170 * max / w).toFixed(1) + 'px') }
+let raf = 0, played = false, T = -1, t0 = 0
 const show = mode => {
   cancelAnimationFrame(raf)
   played = mode !== 'empty'
-  if (mode !== 'play') return pose(mode === 'done' ? END : -1)
-  nameW = name.offsetWidth
-  const t0 = performance.now()
-  const tick = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < END) raf = requestAnimationFrame(tick) }
-  pose(0); raf = requestAnimationFrame(tick)
+  if (mode !== 'play') { T = mode === 'done' ? END : -1; draw(T, performance.now() / 1000); return }
+  t0 = performance.now()
+  const tick = () => { T = (performance.now() - t0) / 1000; draw(Math.min(T, END), performance.now() / 1000); if (T < END) raf = requestAnimationFrame(tick) }
+  tick()
 }
-pose(-1)
-clip.style.width = 'auto'; fitName(); clip.style.width = ''
-document.fonts?.ready.then(() => { clip.style.width = 'auto'; el.style.removeProperty('--fs'); fitName(); clip.style.width = ''; if (played) pose(END) })
+document.fonts?.ready.then(() => { W = null; draw(T, performance.now() / 1000) })
+Deck.clock(cv, (clk, _, still) => {
+  if (still) return draw(played ? END : -1, 12)
+  if (T < 0 || T >= END) draw(T, clk)   /* idle twinkle; during the reveal its own rAF draws */
+}, { printT: 12 })
 Deck.on('s0', {
   steps: 1,
   set: (n, ctx) => show(n ? (ctx.animate ? 'play' : 'done') : 'empty'),

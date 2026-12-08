@@ -1,0 +1,83 @@
+<!-- Appendix (Q&A, never spoken) · after dusk, the school's notice board: nine papers, each opens a card with one small
+     diagram, at most three short lines, and where it comes from. Keys 1–9 open cards; Esc closes. -->
+<section class="slide appendix" id="s11" aria-label="Appendix">
+  <h2>Appendix</h2>
+  <div class="tiles">
+    <button class="tile-q" data-card="1"><span class="k">1</span><div><b>Sources</b><span>every number on the slides</span></div></button>
+    <button class="tile-q" data-card="2"><span class="k">2</span><div><b>Safety gate</b><span>before any model call</span></div></button>
+    <button class="tile-q" data-card="3"><span class="k">3</span><div><b>Privacy</b><span>what the pass carries</span></div></button>
+    <button class="tile-q" data-card="4"><span class="k">4</span><div><b>Where AI helps</b><span>and where it never does</span></div></button>
+    <button class="tile-q" data-card="5"><span class="k">5</span><div><b>Pilot design</b><span>what we count on day 7</span></div></button>
+    <button class="tile-q" data-card="6"><span class="k">6</span><div><b>Why not just text?</b></div></button>
+    <button class="tile-q" data-card="7"><span class="k">7</span><div><b>Friend says no</b></div></button>
+    <button class="tile-q" data-card="8"><span class="k">8</span><div><b>Cost</b><span>core vs optional</span></div></button>
+    <button class="tile-q" data-card="9"><span class="k">9</span><div><b>What we built</b><span>the app, Stage view, live link</span></div></button>
+  </div>
+
+  <div class="acard" data-card="1"><h3>Sources</h3>
+    <svg class="dg" viewBox="0 0 1500 160"><g class="pp"><rect x="20" y="20" width="300" height="120" rx="10"/><rect x="390" y="20" width="300" height="120" rx="10"/><rect x="760" y="20" width="300" height="120" rx="10"/><rect x="1130" y="20" width="300" height="120" rx="10"/></g>
+      <g class="tx"><text x="170" y="92">35.1%</text><text x="540" y="92">94.1%</text><text x="910" y="92">70%</text><text x="1280" y="92">86.9%</text></g></svg>
+    <ul><li>35.1%: Pang et al. 2017, BMJ Open 7:e016432, Table 4 (2016 survey, n = 940 SG students, ages 14–18). 94.1%: Beyond the Label FY2025 (n = 2,087 programme participants, secondary press; primary report unavailable)</li><li>70%: MOH 2026, National Youth Mental Health Study 2024. 86.9%: NPHS 2025, ages 18–29. Barriers: YIH 2026 problem statement, NUS FASS (Chua &amp; Lee 2024), Gulliver et al. 2010, BMC Psychiatry 10:113</li><li>Bringing a friend: NYP counselling FAQ Q3; MindSG addiction guidance; NUS Peer Student Supporters</li></ul></div>
+
+  <div class="acard" data-card="2"><h3>Two-beat safety gate</h3>
+    <svg class="dg" viewBox="0 0 1500 160"><g class="pp"><rect x="20" y="40" width="300" height="80" rx="40"/><rect x="460" y="20" width="260" height="120" rx="14" class="hot"/><rect x="780" y="20" width="260" height="120" rx="14" class="hot"/><rect x="1180" y="40" width="300" height="80" rx="40"/></g>
+      <path class="draw" pathLength="100" style="--len:100;--d:.8s" d="M330 80H450M730 80H770M1050 80H1170"/><g class="tx"><text x="170" y="92">message</text><text x="590" y="92">beat 1</text><text x="910" y="92">beat 2</text><text x="1330" y="92">model</text></g></svg>
+    <ul><li>The gate runs before any model call.</li><li>243 of 243 safety and red-team tests pass.</li></ul></div>
+
+  <div class="acard" data-card="3"><h3>What the pass carries</h3>
+    <svg class="dg" viewBox="0 0 1500 160"><g class="pp"><rect x="20" y="20" width="420" height="120" rx="16"/><rect x="1060" y="20" width="420" height="120" rx="16"/></g><path class="draw" pathLength="100" style="--len:100;--d:.7s" d="M450 80H1050"/>
+      <g class="tx"><text x="230" y="92">your phone</text><text x="1270" y="92">friend's phone</text><text x="750" y="60" class="sm">no venue · no service · no reason</text><text x="750" y="128" class="sm">no names · no time</text></g></svg>
+    <ul><li>Core pass and Wingman card: no AI model, no accounts, no server database.</li><li>Friends' messages never go to a model.</li></ul></div>
+
+  <div class="acard" data-card="4"><h3>Where AI helps</h3>
+    <svg class="dg" viewBox="0 0 1500 160"><g class="pp"><rect x="20" y="20" width="680" height="120" rx="16"/><rect x="800" y="20" width="680" height="120" rx="16" class="hot"/></g>
+      <g class="tx"><text x="360" y="92">core: works with no model</text><text x="1140" y="92">optional, after the gate</text></g></svg>
+    <ul><li>Every core step works with no AI at all.</li><li>Optional model use runs only after the safety gate, never on friends' messages.</li><li>Budgeted separately from core hosting.</li></ul></div>
+
+  <div class="acard" data-card="5"><h3>Proposed pilot</h3>
+    <svg class="dg" viewBox="0 0 1500 160"><path class="draw" pathLength="100" style="--len:100;--d:.8s" d="M40 80H1460"/><g class="pp"><circle cx="160" cy="80" r="26"/><circle cx="740" cy="80" r="26"/><circle cx="1320" cy="80" r="26" class="hot"/></g>
+      <g class="tx"><text x="160" y="140" class="sm">week 1 · co-review</text><text x="740" y="140" class="sm">weeks 2–4 · pilot vs ordinary invite</text><text x="1320" y="140" class="sm">day 7 · four questions</text></g></svg>
+    <ul><li>Week 1: counsellors + 5–8 youths with lived experience. Weeks 2–4: opt-in, adults 18+, Plus-One vs an ordinary private invite with the same advice and booking link.</li><li>Day 7, asked separately of all enrolled requesters: formal contact · attended a visit · had company · had the conversation they wanted.</li><li>Also: pressure, unwanted disclosure, boundary respected; optional GHSQ.</li></ul></div>
+
+  <div class="acard" data-card="6"><h3>Why not just text?</h3>
+    <svg class="dg" viewBox="0 0 1500 160"><g class="pp"><rect x="20" y="30" width="640" height="100" rx="50" class="dim"/><rect x="840" y="30" width="640" height="100" rx="50" class="hot"/></g>
+      <g class="tx"><text x="340" y="92">a plain text: guess what to do</text><text x="1160" y="92">a pass: a boundary + 3 moves</text></g></svg>
+    <ul><li>The pass sets the boundary for you: zero questions, just the door.</li><li>The friend gets three moves instead of guessing.</li><li>Our proposed pilot would test this against an ordinary private invite.</li></ul></div>
+
+  <div class="acard" data-card="7"><h3>If the friend says no</h3>
+    <svg class="dg" viewBox="0 0 1500 160"><g class="pp"><rect x="20" y="30" width="440" height="100" rx="50"/><rect x="1040" y="30" width="440" height="100" rx="50" class="hot"/></g><path class="draw" pathLength="100" style="--len:100;--d:.7s" d="M470 80H1030"/>
+      <g class="tx"><text x="240" y="92">"I can't today"</text><text x="1260" y="92">on my own, or ask another</text></g></svg>
+    <ul><li>"I can't today" needs no explanation.</li><li>You can still go on your own, or ask someone else.</li></ul></div>
+
+  <div class="acard" data-card="8"><h3>Cost</h3>
+    <svg class="dg" viewBox="0 0 1500 160"><g class="pp"><rect x="20" y="20" width="700" height="120" rx="16"/><rect x="780" y="20" width="700" height="120" rx="16"/></g>
+      <g class="tx"><text x="370" y="92">≤ S$400 a year · core</text><text x="1130" y="92">S$0.15 a pocket card</text></g></svg>
+    <ul><li>Planning estimates: core hosting + domain for a 10,000-session scenario.</li><li>Hosting and print quotes are pending.</li><li>Optional model use and staff time are budgeted separately.</li></ul></div>
+
+  <div class="acard" data-card="9"><h3>What we built</h3>
+    <svg class="dg" viewBox="0 0 1500 160"><g class="pp"><rect x="20" y="20" width="440" height="120" rx="16" class="hot"/><rect x="530" y="20" width="440" height="120" rx="16"/><rect x="1040" y="20" width="440" height="120" rx="16"/></g>
+      <g class="tx"><text x="240" y="92">the Plus-One web app</text><text x="750" y="92">Stage view: two phones</text><text x="1260" y="92">safety sheet</text></g></svg>
+    <ul><li>A working web app: pick a step, build and send the +1 Pass, the friend's Wingman card, the door and the plate.</li><li>Stage view shows both phones side by side for a live demo.</li><li>Live at plus-one.54-251-104-130.sslip.io</li></ul></div>
+  <aside class="notes"><b>Do</b>Q&amp;A only. Number keys open the papers; Esc closes.</aside>
+</section>
+
+<style>
+#s11{background:linear-gradient(180deg,#5E56A8 0%,#3B3478 60%,#2B2350 100%)}
+#s11 h2{color:#fff}
+#s11 .tiles{grid-template-columns:repeat(3,1fr);gap:34px 40px;margin-top:44px}
+#s11 .tile-q{background:#FFF1C9;border:3px solid var(--ink);border-radius:8px;box-shadow:var(--sh-hard);min-height:196px;position:relative}
+#s11 .tile-q:nth-child(3n+2){background:#D9F4E6;transform:rotate(1deg)}#s11 .tile-q:nth-child(3n){background:#E6E6FB;transform:rotate(-1deg)}#s11 .tile-q:nth-child(4){background:#FFE1CF}
+#s11 .tile-q::before{content:"";position:absolute;left:50%;top:-15px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--terra);border:3px solid var(--ink)}
+#s11 .tile-q b{font:400 44px/1.05 var(--d);letter-spacing:0}
+#s11 .tile-q span:not(.k){font:600 26px/1.2 var(--f)}
+#s11 .acard{border:4px solid var(--ink);box-shadow:10px 12px 0 rgba(0,0,0,.3)}
+#s11 .acard h3{font:400 60px/1 var(--d);margin-bottom:26px;color:var(--ink)}
+#s11 .dg{width:100%;height:200px;overflow:visible}
+#s11 .dg .pp>*{fill:#F3EFFA;stroke:var(--ink);stroke-width:4}
+#s11 .dg .pp .hot{fill:#FFE1CF}#s11 .dg .pp .dim{fill:#EEE;stroke-dasharray:10 8}
+#s11 .dg path{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+#s11 .dg text{font:600 32px var(--f);fill:var(--ink);text-anchor:middle}
+#s11 .dg text.sm{font-size:26px}
+#s11 .acard ul{margin:26px 0 0;padding-left:30px;font:500 30px/1.35 var(--f);color:var(--ink-2)}
+#s11 .acard li+li{margin-top:12px}
+</style>
