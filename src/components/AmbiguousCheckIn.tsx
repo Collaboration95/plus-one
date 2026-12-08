@@ -8,21 +8,24 @@ interface AmbiguousCheckInProps {
 }
 
 export function AmbiguousCheckIn({ onOpenSafety, onDismiss }: AmbiguousCheckInProps) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
-    titleRef.current?.focus();
+    titleRef.current?.focus({ preventScroll: true });
+    cardRef.current?.scrollIntoView({ block: 'nearest' });
   }, []);
 
   return (
     <div
+      ref={cardRef}
       className="checkin-card"
       data-testid="ambiguous-checkin"
       role="region"
       aria-labelledby="checkin-title"
     >
       <div className="checkin-head">
-        <Pango pose="still" size={48} />
+        <Pango pose="still" size={40} />
         <h3 id="checkin-title" ref={titleRef} tabIndex={-1} className="checkin-title">
           Are you safe right now?
         </h3>
@@ -43,7 +46,7 @@ export function AmbiguousCheckIn({ onOpenSafety, onDismiss }: AmbiguousCheckInPr
                 target={c.external ? '_blank' : undefined}
                 rel={c.external ? 'noopener noreferrer' : undefined}
               >
-                {c.urgent ? 'Call 995' : c.actionLabel}
+                {c.actionLabel}
               </a>
               {c.secondaryHref && (
                 <a

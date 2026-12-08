@@ -1,3 +1,4 @@
+import type { StepId } from '../llm';
 import { Pango } from '../pango/Pango';
 import { CheckIcon } from '../components/CheckIcon';
 import {
@@ -12,6 +13,7 @@ import {
 export type PassStage = 'edit' | 'confirm' | 'sent';
 
 interface BuildPassScreenProps {
+  step: StepId;
   chips: ChipId[];
   includeLink: boolean;
   stage: PassStage;
@@ -20,6 +22,7 @@ interface BuildPassScreenProps {
   onToggleChip: (chip: ChipId) => void;
   onToggleIncludeLink: () => void;
   onOpenShare: () => void;
+  onOpenSafety: () => void;
   onConfirmSent: () => void;
   onBackToPass: () => void;
   onFriendComing: () => void;
@@ -29,6 +32,7 @@ interface BuildPassScreenProps {
 }
 
 export function BuildPassScreen({
+  step,
   chips,
   includeLink,
   stage,
@@ -37,6 +41,7 @@ export function BuildPassScreen({
   onToggleChip,
   onToggleIncludeLink,
   onOpenShare,
+  onOpenSafety,
   onConfirmSent,
   onBackToPass,
   onFriendComing,
@@ -44,7 +49,7 @@ export function BuildPassScreen({
   onAskAnother,
   onCancel,
 }: BuildPassScreenProps) {
-  const message = buildPassMessage(chips);
+  const message = buildPassMessage(chips, step);
   const waUrl = buildWhatsAppShareUrl(message, includeLink);
   const tgUrl = buildTelegramShareUrl(message, includeLink);
 
@@ -72,7 +77,7 @@ export function BuildPassScreen({
           </div>
         </div>
 
-        <div className="actions-stack">
+        <div className="actions-stack pass-sent-actions">
           <button
             type="button"
             className="btn btn-primary"
@@ -125,7 +130,7 @@ export function BuildPassScreen({
           </div>
         </div>
 
-        <div className="actions-stack">
+        <div className="actions-stack pass-sent-actions">
           {declined ? (
             <>
               <button
@@ -172,7 +177,15 @@ export function BuildPassScreen({
 
   return (
     <section className="screen-body is-spaced" aria-label="Your +1 Pass">
-      <div className="screen-head">
+      <div className="screen-head pass-edit-head">
+        <button
+          type="button"
+          className="urgent-link"
+          data-testid="urgent-help"
+          onClick={onOpenSafety}
+        >
+          Need urgent help now?
+        </button>
         <h1 className="screen-title">Your +1 Pass</h1>
       </div>
 

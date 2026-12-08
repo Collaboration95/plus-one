@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { isDemo, type StepId } from './llm';
 import {
   buildPassMessage,
+  defaultChipsForStep,
   DEMO_DEFAULT_AWKWARD,
   DEMO_DEFAULT_CHIPS,
   DEMO_DEFAULT_STEP,
@@ -22,7 +23,7 @@ import { ChooseStepScreen } from './screens/ChooseStepScreen';
 import { BuildPassScreen, type PassStage } from './screens/BuildPassScreen';
 import { WingmanCardScreen } from './screens/WingmanCardScreen';
 import { DoorwayScreen } from './screens/DoorwayScreen';
-import { ClangScreen } from './screens/ClangScreen';
+import { ClangScreen, type ClangScreenProps } from './screens/ClangScreen';
 import { SafetySheet } from './screens/SafetySheet';
 import { Stage } from './stage/Stage';
 import { FriendChat } from './stage/FriendChat';
@@ -30,9 +31,12 @@ import { FriendChat } from './stage/FriendChat';
 type FlowView = 'choose' | 'pass-edit' | 'pass-confirm' | 'pass-sent' | 'door' | 'clang';
 
 interface FlowHistoryState {
-  plusOneFlow?: boolean;
-  view?: FlowView;
-  safety?: boolean;
+  plusOneFlow: true;
+  view: FlowView;
+  passSent: boolean;
+  solo: boolean;
+  safety: boolean;
+  depth: number;
 }
 
 function viewToStepIndex(view: FlowView): number {
@@ -89,60 +93,90 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [incomingPass, setIncomingPass] = useState(false);
   const [incomingPassMessage, setIncomingPassMessage] = useState<string>(() =>
-    buildPassMessage(DEMO_DEFAULT_CHIPS),
+    buildPassMessage(DEMO_DEFAULT_CHIPS, DEMO_DEFAULT_STEP),
   );
   const [friendCardOpen, setFriendCardOpen] = useState(false);
   const [friendReply, setFriendReply] = useState<boolean | null>(null);
 
   const flowViewRef = useRef<FlowView>(flowView);
+  const passSentRef = useRef<boolean>(passSent);
+  const soloRef = useRef<boolean>(solo);
   const safetyOpenRef = useRef<boolean>(safetyOpen);
-  const skipPopCountRef = useRef(0);
-  const pushedDepthRef = useRef(0);
+  const flowStackRef = useRef<FlowHistoryState[]>([
+    {
+      plusOneFlow: true,
+      view: 'choose',
+      passSent: false,
+      solo: false,
+      safety: false,
+      depth: 0,
+    },
+  ]);
 
   flowViewRef.current = flowView;
+  passSentRef.current = passSent;
+  soloRef.current = solo;
   safetyOpenRef.current = safetyOpen;
 
-  // Seed initial history state so browser Back stays inside the flow
+  // Seed initial history state so browser Back and labelled Back traverse the same screens
   useEffect(() => {
-    if (stage || typeof window === 'undefined') return;
-    const current = (window.history.state ?? {}) as FlowHistoryState;
-    if (!current.plusOneFlow) {
-      window.history.replaceState(
-        { ...current, plusOneFlow: true, view: flowViewRef.current, safety: false },
-        '',
-      );
-    }
-  }, [stage]);
+    if (stage || route !== 'requester' || typeof window === 'undefined') return;
+    const rootEntry: FlowHistoryState = {
+      plusOneFlow: true,
+      view: flowViewRef.current,
+      passSent: passSentRef.current,
+      solo: soloRef.current,
+      safety: safetyOpenRef.current,
+      depth: 0,
+    };
+    flowStackRef.current = [rootEntry];
+    window.history.replaceState(rootEntry, '');
+  }, [stage, route]);
 
   useEffect(() => {
     if (stage || typeof window === 'undefined') return;
 
     const onPopState = (e: PopStateEvent) => {
-      if (skipPopCountRef.current > 0) {
-        skipPopCountRef.current -= 1;
-        return;
-      }
+      const st = e.state as Partial<FlowHistoryState> | null;
 
-      const st = (e.state ?? {}) as FlowHistoryState;
-      if (safetyOpenRef.current && !st.safety) {
-        setSafetyOpen(false);
-        return;
-      }
-
-      if (st.plusOneFlow && st.view) {
-        pushedDepthRef.current = Math.max(0, pushedDepthRef.current - 1);
-        setFlowView(st.view);
-        if (st.view === 'pass-sent') {
-          setPassSent(true);
-        } else if (st.view === 'choose') {
-          setPassSent(false);
+      if (route === 'friend') {
+        if (safetyOpenRef.current && !st?.safety) {
+          setSafetyOpen(false);
         }
+        return;
+      }
+
+      if (st?.plusOneFlow && st.view) {
+        const nextEntry: FlowHistoryState = {
+          plusOneFlow: true,
+          view: st.view,
+          passSent: Boolean(st.passSent),
+          solo: Boolean(st.solo),
+          safety: Boolean(st.safety),
+          depth: typeof st.depth === 'number' ? st.depth : 0,
+        };
+        const trimmed = flowStackRef.current.slice(0, nextEntry.depth);
+        trimmed[nextEntry.depth] = nextEntry;
+        flowStackRef.current = trimmed;
+
+        setSafetyOpen(nextEntry.safety);
+        setFlowView(nextEntry.view);
+        setPassSent(nextEntry.passSent);
+        setSolo(nextEntry.solo);
+        if (!nextEntry.passSent) {
+          setFriendReply(null);
+        }
+        return;
+      }
+
+      if (safetyOpenRef.current && !st?.safety) {
+        setSafetyOpen(false);
       }
     };
 
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [stage]);
+  }, [stage, route]);
 
   useEffect(() => {
     return subscribeEvents((ev) => {
@@ -158,44 +192,96 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   }, []);
 
   const pushFlowView = useCallback(
-    (next: FlowView) => {
+    (next: FlowView, opts?: { passSent?: boolean; solo?: boolean }) => {
+      const nextPassSent = opts?.passSent ?? passSentRef.current;
+      const nextSolo = opts?.solo ?? soloRef.current;
+      const stack = flowStackRef.current;
+      const current = stack[stack.length - 1];
+
       setFlowView(next);
-      if (!stage && typeof window !== 'undefined') {
-        pushedDepthRef.current += 1;
-        window.history.pushState(
-          { plusOneFlow: true, view: next, safety: false } satisfies FlowHistoryState,
-          '',
-        );
+      setPassSent(nextPassSent);
+      setSolo(nextSolo);
+
+      // Avoid pushing a duplicate history entry for the same distinct screen
+      if (current && current.view === next && !current.safety) {
+        const updated: FlowHistoryState = {
+          plusOneFlow: true,
+          view: next,
+          passSent: nextPassSent,
+          solo: nextSolo,
+          safety: false,
+          depth: current.depth,
+        };
+        flowStackRef.current = [...stack.slice(0, -1), updated];
+        if (!stage && route === 'requester' && typeof window !== 'undefined') {
+          window.history.replaceState(updated, '');
+        }
+        return;
+      }
+
+      const nextDepth = current ? current.depth + 1 : 1;
+      const entry: FlowHistoryState = {
+        plusOneFlow: true,
+        view: next,
+        passSent: nextPassSent,
+        solo: nextSolo,
+        safety: false,
+        depth: nextDepth,
+      };
+      flowStackRef.current = [...stack, entry];
+      if (!stage && route === 'requester' && typeof window !== 'undefined') {
+        window.history.pushState(entry, '');
       }
     },
-    [stage],
+    [stage, route],
   );
 
   const replaceFlowView = useCallback(
-    (next: FlowView) => {
+    (next: FlowView, opts?: { passSent?: boolean; solo?: boolean }) => {
+      const nextPassSent = opts?.passSent ?? passSentRef.current;
+      const nextSolo = opts?.solo ?? soloRef.current;
+      const stack = flowStackRef.current;
+      const current = stack[stack.length - 1];
+      const depth = current ? current.depth : 0;
+
+      const entry: FlowHistoryState = {
+        plusOneFlow: true,
+        view: next,
+        passSent: nextPassSent,
+        solo: nextSolo,
+        safety: false,
+        depth,
+      };
+      flowStackRef.current =
+        stack.length > 0 ? [...stack.slice(0, -1), entry] : [entry];
+
       setFlowView(next);
-      if (!stage && typeof window !== 'undefined') {
-        window.history.replaceState(
-          { plusOneFlow: true, view: next, safety: false } satisfies FlowHistoryState,
-          '',
-        );
+      setPassSent(nextPassSent);
+      setSolo(nextSolo);
+
+      if (!stage && route === 'requester' && typeof window !== 'undefined') {
+        window.history.replaceState(entry, '');
       }
     },
-    [stage],
+    [stage, route],
   );
 
   const openSafety = useCallback(() => {
     if (safetyOpenRef.current) return;
     setSafetyOpen(true);
     if (!stage && typeof window !== 'undefined') {
-      window.history.pushState(
-        {
-          plusOneFlow: true,
-          view: flowViewRef.current,
-          safety: true,
-        } satisfies FlowHistoryState,
-        '',
-      );
+      const stack = flowStackRef.current;
+      const current = stack[stack.length - 1];
+      const entry: FlowHistoryState = {
+        plusOneFlow: true,
+        view: flowViewRef.current,
+        passSent: passSentRef.current,
+        solo: soloRef.current,
+        safety: true,
+        depth: current ? current.depth + 1 : 1,
+      };
+      flowStackRef.current = [...stack, entry];
+      window.history.pushState(entry, '');
     }
   }, [stage]);
 
@@ -203,47 +289,67 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     if (!safetyOpenRef.current) return;
     setSafetyOpen(false);
     if (!stage && typeof window !== 'undefined') {
-      const st = (window.history.state ?? {}) as FlowHistoryState;
-      if (st.safety) {
-        skipPopCountRef.current += 1;
+      const st = window.history.state as Partial<FlowHistoryState> | null;
+      if (st?.safety) {
         window.history.back();
       }
     }
   }, [stage]);
 
   const handleBack = useCallback(() => {
-    let target: FlowView = 'choose';
-    switch (flowViewRef.current) {
-      case 'clang':
-        target = 'door';
-        break;
-      case 'door':
-        target = passSent ? 'pass-sent' : 'choose';
-        break;
-      case 'pass-sent':
-      case 'pass-confirm':
-        target = 'pass-edit';
-        break;
-      case 'pass-edit':
-      case 'choose':
-        target = 'choose';
-        break;
-    }
-
-    setFlowView(target);
-    if (!stage && typeof window !== 'undefined') {
-      if (pushedDepthRef.current > 0) {
-        pushedDepthRef.current -= 1;
-        skipPopCountRef.current += 1;
+    if (!stage && route === 'requester' && typeof window !== 'undefined') {
+      const st = window.history.state as Partial<FlowHistoryState> | null;
+      if (st?.plusOneFlow && typeof st.depth === 'number' && st.depth > 0) {
         window.history.back();
-      } else {
-        window.history.replaceState(
-          { plusOneFlow: true, view: target, safety: false } satisfies FlowHistoryState,
-          '',
-        );
+        return;
       }
     }
-  }, [passSent, stage]);
+
+    const stack = flowStackRef.current;
+    if (stack.length > 1) {
+      const nextStack = stack.slice(0, -1);
+      const prev = nextStack[nextStack.length - 1];
+      flowStackRef.current = nextStack;
+      setFlowView(prev.view);
+      setPassSent(prev.passSent);
+      setSolo(prev.solo);
+      setSafetyOpen(prev.safety);
+      if (!prev.passSent) {
+        setFriendReply(null);
+      }
+      return;
+    }
+
+    setFlowView('choose');
+    setPassSent(false);
+    setSolo(false);
+    setFriendReply(null);
+  }, [stage, route]);
+
+  const handleSelectStep = useCallback((nextStep: StepId) => {
+    setStep((prev) => {
+      if (prev !== nextStep) {
+        setChips(defaultChipsForStep(nextStep));
+      }
+      return nextStep;
+    });
+  }, []);
+
+  const handleChangeSolo = useCallback(
+    (nextSolo: boolean) => {
+      setSolo(nextSolo);
+      const stack = flowStackRef.current;
+      const current = stack[stack.length - 1];
+      if (current) {
+        const updated: FlowHistoryState = { ...current, solo: nextSolo };
+        flowStackRef.current = [...stack.slice(0, -1), updated];
+        if (!stage && route === 'requester' && typeof window !== 'undefined') {
+          window.history.replaceState(updated, '');
+        }
+      }
+    },
+    [stage, route],
+  );
 
   const handleChangeAwkward = (value: number) => {
     setAwkward(value);
@@ -262,15 +368,13 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   };
 
   const handleOpenShare = () => {
-    pushFlowView('pass-confirm');
+    pushFlowView('pass-confirm', { passSent: false, solo: false });
   };
 
   const handleConfirmSent = () => {
-    setPassSent(true);
-    setSolo(false);
     setFriendReply(null);
-    broadcastEvent({ type: 'pass-sent', message: buildPassMessage(chips) });
-    replaceFlowView('pass-sent');
+    broadcastEvent({ type: 'pass-sent', message: buildPassMessage(chips, step) });
+    replaceFlowView('pass-sent', { passSent: true, solo: false });
   };
 
   const handleFriendReply = (yes: boolean) => {
@@ -290,21 +394,34 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     pushFlowView('clang');
   };
 
-  const handleDone = () => {
-    setPassSent(false);
-    setSolo(false);
+  const handleDone = useCallback(() => {
     setActualAwkward(null);
     setFriendReply(null);
-    setFlowView('choose');
-    if (!stage && typeof window !== 'undefined') {
-      pushedDepthRef.current = 0;
-      window.history.replaceState(
-        { plusOneFlow: true, view: 'choose', safety: false } satisfies FlowHistoryState,
-        '',
-      );
+
+    if (!stage && route === 'requester' && typeof window !== 'undefined') {
+      const st = window.history.state as Partial<FlowHistoryState> | null;
+      if (st?.plusOneFlow && typeof st.depth === 'number' && st.depth > 0) {
+        window.history.go(-st.depth);
+        return;
+      }
     }
-    navigateHash('requester');
-  };
+
+    const rootEntry: FlowHistoryState = {
+      plusOneFlow: true,
+      view: 'choose',
+      passSent: false,
+      solo: false,
+      safety: false,
+      depth: 0,
+    };
+    flowStackRef.current = [rootEntry];
+    setPassSent(false);
+    setSolo(false);
+    setFlowView('choose');
+    if (parseHashRoute() !== 'requester') {
+      navigateHash('requester');
+    }
+  }, [stage, route]);
 
   const isFriendRoute = route === 'friend';
 
@@ -328,6 +445,11 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
       : flowView === 'pass-sent'
         ? 'sent'
         : 'edit';
+
+  const clangExtraProps = {
+    passSent,
+    step,
+  } as Partial<ClangScreenProps>;
 
   return (
     <PhoneShell
@@ -357,22 +479,19 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
           step={step}
           awkward={awkward}
           demo={demo}
-          onSelectStep={setStep}
+          onSelectStep={handleSelectStep}
           onChangeAwkward={handleChangeAwkward}
           onBuildPass={() => {
-            setSolo(false);
-            setPassSent(false);
             setFriendReply(null);
-            pushFlowView('pass-edit');
+            pushFlowView('pass-edit', { passSent: false, solo: false });
           }}
           onSolo={() => {
-            setSolo(true);
-            setPassSent(false);
-            pushFlowView('door');
+            pushFlowView('door', { passSent: false, solo: true });
           }}
         />
       ) : flowView === 'pass-edit' || flowView === 'pass-confirm' || flowView === 'pass-sent' ? (
         <BuildPassScreen
+          step={step}
           chips={chips}
           includeLink={includeLink}
           stage={passStage}
@@ -381,23 +500,20 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
           onToggleChip={handleToggleChip}
           onToggleIncludeLink={() => setIncludeLink((v) => !v)}
           onOpenShare={handleOpenShare}
+          onOpenSafety={openSafety}
           onConfirmSent={handleConfirmSent}
           onBackToPass={handleBack}
           onFriendComing={() => {
-            setSolo(false);
-            pushFlowView('door');
+            pushFlowView('door', { passSent: true, solo: false });
           }}
           onSolo={() => {
-            setSolo(true);
-            pushFlowView('door');
+            pushFlowView('door', { passSent: flowView === 'pass-sent', solo: true });
           }}
           onAskAnother={() => {
-            setPassSent(false);
             setFriendReply(null);
             handleBack();
           }}
           onCancel={() => {
-            setPassSent(false);
             setFriendReply(null);
             handleBack();
           }}
@@ -406,20 +522,23 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
         <DoorwayScreen
           step={step}
           solo={solo}
-          onChangeSolo={setSolo}
-          onSelectStep={setStep}
+          onChangeSolo={handleChangeSolo}
+          onSelectStep={handleSelectStep}
+          onBackToSteps={handleDone}
           onWalkedIn={handleWalkedIn}
           onOpenSafety={openSafety}
         />
       ) : (
         <ClangScreen
           solo={solo}
-          guessed={awkward ?? 0}
+          guessed={awkward}
           actual={actualAwkward}
           demo={demo}
           stageMode={stage}
+          invitedFriend={passSent}
           onSelectActual={handleSelectActual}
           onDone={handleDone}
+          {...clangExtraProps}
         />
       )}
     </PhoneShell>
