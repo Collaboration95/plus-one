@@ -43,3 +43,4 @@
 - 2026-12-09 00:48 · R8 Sol trial take: demo 37.23 s / walkthrough 61.87 s, frames clean, no zoom, no Choose flash · fixes: label missing on title/end cards, clang audio +308 ms (walkthrough) / −48 ms (demo), 2 callouts → R8-MT2 media slice started.
 - 2026-12-09 00:53 · R7 scored 9.39 (PS 9.6) · lead: floating Demo tag, pinned Choose actions in short desktop frames, 'Tell my tutor / form teacher', hero refreshed, 60 req/min · 433 tests · shots + stage-shots ✓ · e2e 49/49 · DEPLOY.
 - 2026-12-09 00:56 · Astra R8: 49/49 + broad sweep held, but 2 blockers (overlapping translations; rejected drop during pending completion) → R9-S9 structural gate started.
+- 2026-12-09 00:57 · heartbeat · running: R9-S9 structural gate, R8-MT2 media sync · live 200 (main@31e567f, e2e 49/49) · local 200 · keys OK.
