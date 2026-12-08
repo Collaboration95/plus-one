@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Pango standing taller beside a lavender pangolin friend holding a plus one ticket">
+  <!-- Shared ground shadow -->
+  <ellipse cx="142" cy="242" rx="116" ry="13" fill="#2B2350" opacity="0.12"/>
+
+  <g>
+    <!-- ===== PANGO (LEFT, CHUNKY, STANDING TALLER, LIGHTER PLATE ON BACK) ===== -->
+
+    <!-- Lighter-looking CAN TAHAN plate nestled on Pango's upper-left back (fully legible!) -->
+    
+
+    <!-- Pango long curled terracotta tail sweeping left -->
+    <path d="M 58 190 C 38 192, 22 196, 18 186 C 14 181, 8 187, 11 200 C 15 218, 34 232, 54 228 C 64 226, 70 220, 74 214 Z" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+    <path d="M 14 206 C 20 220, 36 228, 54 225 C 62 224, 67 219, 71 215 L 68 209 C 56 215, 34 218, 14 206 Z" fill="#B9542A"/>
+    <path d="M 21 196 C 20 204, 24 212, 30 215" fill="none" stroke="#B9542A" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 35 196 C 34 207, 38 217, 45 222" fill="none" stroke="#B9542A" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 50 194 C 50 205, 53 216, 59 221" fill="none" stroke="#B9542A" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 58 190 C 38 192, 22 196, 18 186 C 14 181, 8 187, 11 200 C 15 218, 34 232, 54 228 C 64 226, 70 220, 74 214" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Pango far foot -->
+    <rect x="94" y="214" width="24" height="26" rx="11.5" fill="#B9542A" stroke="#2B2350" stroke-width="4.6"/>
+
+    <!-- Pango chunky toddler-proportioned pear body (cream base) -->
+    <path d="M 48 184 C 42 146, 54 96, 88 90 C 110 86, 126 100, 129 119 C 136 124, 143 130, 144 136 C 145 143, 136 150, 126 153 C 133 178, 130 218, 100 226 C 70 234, 52 214, 48 184 Z" fill="#F6D9B8" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Pango generous terracotta scaled armor back & head hood -->
+    <path d="M 48 184 C 42 146, 54 96, 88 90 C 106 87, 120 96, 126 110 C 116 105, 104 106, 94 116 C 84 128, 86 152, 86 176 C 86 198, 78 218, 64 222 C 54 214, 50 200, 48 184 Z" fill="#E0703A" stroke="#2B2350" stroke-width="4.2" stroke-linejoin="round"/>
+
+    <!-- Clean staggered rounded terracotta scale shingles (zero stray ticks!) -->
+    <path d="M 52 192 C 59 204, 73 204, 79 191" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 48 168 C 56 181, 69 181, 75 168" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 71 174 C 75 182, 81 182, 85 173" fill="none" stroke="#B9542A" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 48 144 C 57 157, 70 157, 76 144" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 72 149 C 76 157, 82 157, 85 148" fill="none" stroke="#B9542A" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 54 120 C 63 132, 77 132, 83 119" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 70 101 C 80 112, 95 111, 102 99" fill="none" stroke="#B9542A" stroke-width="3.4" stroke-linecap="round"/>
+
+    <!-- Natural curved backpack-style shoulder strap hugging Pango's shoulder & side -->
+    
+
+    <!-- Subtle tiny rounded ear -->
+    <ellipse cx="86" cy="117" rx="5" ry="6.2" fill="#E0703A" stroke="#2B2350" stroke-width="3.6" transform="rotate(-15 86 117)"/>
+
+    <!-- Re-stroke Pango outer contour cleanly -->
+    <path d="M 48 184 C 42 146, 54 96, 88 90 C 110 86, 126 100, 129 119 C 136 124, 143 130, 144 136 C 145 143, 136 150, 126 153 C 133 178, 130 218, 100 226 C 70 234, 52 214, 48 184 Z" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Pango near foot -->
+    <rect x="64" y="216" width="26" height="25" rx="12" fill="#E0703A" stroke="#2B2350" stroke-width="4.6"/>
+
+    <!-- Pango polite front paw resting warmly on tummy -->
+    <path d="M 80 174 C 93 172, 106 177, 106 188 C 106 196, 94 200, 82 195" fill="#E0703A" stroke="#2B2350" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Pango face: big glossy Prompt-Fu eyes, warm blush, hopeful smile -->
+    <ellipse cx="97" cy="149" rx="7.2" ry="4.2" fill="#F2A07B" opacity="0.82"/>
+    <!-- Far glossy eye -->
+    <ellipse cx="123" cy="130" rx="8" ry="9.8" fill="#2B2350"/>
+    <circle cx="120.6" cy="126.6" r="3" fill="#FFFFFF"/>
+    <circle cx="125.6" cy="134" r="1.4" fill="#FFFFFF"/>
+    <!-- Near glossy eye -->
+    <ellipse cx="101" cy="134" rx="10.2" ry="11.6" fill="#2B2350"/>
+    <circle cx="97.3" cy="129.8" r="3.8" fill="#FFFFFF"/>
+    <circle cx="105" cy="138.4" r="1.8" fill="#FFFFFF"/>
+    <!-- Pointed snout nose tip & warm smile -->
+    <ellipse cx="142" cy="137" rx="4.3" ry="3.3" fill="#2B2350"/>
+    <path d="M 118 145 C 122 149.5, 128 149.5, 132 145" fill="none" stroke="#2B2350" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- ===== LAVENDER FRIEND (RIGHT, SLIGHTLY SMALLER, KIND FACE, CLEAR GAP) ===== -->
+
+    <!-- Friend long curled lavender tail sweeping right -->
+    <path d="M 228 194 C 246 196, 260 200, 264 191 C 268 186, 272 192, 269 204 C 265 220, 248 232, 230 228 C 222 226, 216 221, 212 216 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+    <path d="M 266 208 C 260 220, 246 228, 230 225 C 224 224, 219 220, 216 216 L 218 211 C 229 216, 248 219, 266 208 Z" fill="#7C7FC4"/>
+    <path d="M 260 199 C 261 206, 257 214, 252 217" fill="none" stroke="#7C7FC4" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 248 199 C 249 209, 245 218, 238 223" fill="none" stroke="#7C7FC4" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 234 197 C 234 207, 231 217, 226 222" fill="none" stroke="#7C7FC4" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 228 194 C 246 196, 260 200, 264 191 C 268 186, 272 192, 269 204 C 265 220, 248 232, 230 228 C 222 226, 216 221, 212 216" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Friend far foot -->
+    <rect x="174" y="216" width="22" height="24" rx="10.5" fill="#7C7FC4" stroke="#2B2350" stroke-width="4.6"/>
+
+    <!-- Friend chunky pear body -->
+    <path d="M 234 188 C 240 154, 229 110, 198 104 C 178 100, 165 113, 162 130 C 156 135, 150 140, 149 146 C 148 152, 156 159, 165 161 C 159 184, 162 218, 188 226 C 214 234, 230 216, 234 188 Z" fill="#F6E5D4" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Friend generous lavender scaled armor back & head hood -->
+    <path d="M 234 188 C 240 154, 229 110, 198 104 C 182 101, 170 109, 164 121 C 173 117, 184 118, 193 127 C 202 138, 200 160, 200 182 C 200 202, 207 218, 220 222 C 228 214, 232 202, 234 188 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="4.2" stroke-linejoin="round"/>
+
+    <!-- Friend clean staggered rounded lavender scale shingles -->
+    <path d="M 230 194 C 224 205, 212 205, 206 193" fill="none" stroke="#7C7FC4" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 234 172 C 227 184, 215 184, 209 172" fill="none" stroke="#7C7FC4" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 213 177 C 209 185, 204 185, 200 176" fill="none" stroke="#7C7FC4" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 233 150 C 225 162, 213 162, 207 149" fill="none" stroke="#7C7FC4" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 227 129 C 219 140, 207 140, 201 128" fill="none" stroke="#7C7FC4" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 212 113 C 203 123, 190 122, 184 111" fill="none" stroke="#7C7FC4" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- Friend tiny rounded ear -->
+    <ellipse cx="199" cy="128" rx="4.6" ry="5.8" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" transform="rotate(15 199 128)"/>
+
+    <!-- Re-stroke friend outer contour cleanly -->
+    <path d="M 234 188 C 240 154, 229 110, 198 104 C 178 100, 165 113, 162 130 C 156 135, 150 140, 149 146 C 148 152, 156 159, 165 161 C 159 184, 162 218, 188 226 C 214 234, 230 216, 234 188 Z" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Friend near foot -->
+    <rect x="200" y="217" width="24" height="24" rx="11" fill="#A6A8E8" stroke="#2B2350" stroke-width="4.6"/>
+
+    <!-- Friend face: kind big glossy eyes, gentle blush, warm smile -->
+    <ellipse cx="190" cy="156" rx="6.5" ry="3.8" fill="#F2A07B" opacity="0.68"/>
+    <!-- Far glossy eye -->
+    <ellipse cx="167" cy="140" rx="7.2" ry="9" fill="#2B2350"/>
+    <circle cx="164.8" cy="136.8" r="2.7" fill="#FFFFFF"/>
+    <circle cx="169.2" cy="143.6" r="1.2" fill="#FFFFFF"/>
+    <!-- Near glossy eye -->
+    <ellipse cx="187" cy="143" rx="9" ry="10.4" fill="#2B2350"/>
+    <circle cx="183.8" cy="139.2" r="3.4" fill="#FFFFFF"/>
+    <circle cx="190.6" cy="147" r="1.6" fill="#FFFFFF"/>
+    <!-- Friend snout tip & kind smile -->
+    <ellipse cx="151" cy="146" rx="4" ry="3" fill="#2B2350"/>
+    <path d="M 161 153 C 164 157.5, 170 157.5, 173 153" fill="none" stroke="#2B2350" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Crisp cream "+1" Pass ticket held warmly by friend -->
+    <g transform="translate(119 165) rotate(-5 26 16)">
+      <path d="M 5 0 L 47 0 A 5 5 0 0 1 52 5 L 52 11 A 5 5 0 0 0 52 21 L 52 27 A 5 5 0 0 1 47 32 L 5 32 A 5 5 0 0 1 0 27 L 0 21 A 5 5 0 0 0 0 11 L 0 5 A 5 5 0 0 1 5 0 Z" fill="#FFF8EC" stroke="#2B2350" stroke-width="3.8" stroke-linejoin="round"/>
+      <!-- Mint stub strip + perforated divider -->
+      <rect x="5" y="5" width="8" height="22" rx="2.5" fill="#7FD8A6"/>
+      <line x1="16.5" y1="6" x2="16.5" y2="26" stroke="#2B2350" stroke-width="2" stroke-dasharray="2.5 3" opacity="0.35"/>
+      <text x="33" y="22.5" text-anchor="middle" fill="#2B2350" font-size="17" font-weight="900" font-family="'Titan One', 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif">+1</text>
+    </g>
+
+    <!-- Friend paw warmly holding the +1 ticket -->
+    <path d="M 200 176 C 188 174, 174 175, 170 184 C 168 191, 178 196, 194 193" fill="#A6A8E8" stroke="#2B2350" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

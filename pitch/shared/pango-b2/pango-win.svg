@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 230" width="280" height="230" role="img" aria-label="Pango and lavender friend clinking iced Milo cups with the cracked CAN TAHAN iron plate fallen on the floor">
+  <defs>
+    <clipPath id="pango-win-main-clip">
+      <path d="M 0 -176 C 36 -176 53 -146 57 -108 C 62 -64 60 -18 0 -18 C -60 -18 -62 -64 -57 -108 C -53 -146 -36 -176 0 -176 Z" />
+    </clipPath>
+    <clipPath id="pango-win-friend-clip">
+      <path d="M 0 -168 C 36 -168 53 -140 57 -104 C 62 -62 60 -18 0 -18 C -60 -18 -62 -62 -57 -104 C -53 -140 -36 -168 0 -168 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Single flat ground shadow ellipse -->
+  <ellipse cx="140" cy="206" rx="118" ry="13" fill="#2B2350" fill-opacity="0.12" />
+
+  <!-- Lavender Friend Pangolin (right side, joyful clinking iced Milo) -->
+  <g id="friend-win" transform="translate(204, 198) scale(0.81)">
+    <!-- Curled lavender scaly tail peeking right -->
+    <path d="M 42 -26 C 76 -22 98 -40 96 -70 C 93 -86 78 -88 71 -74 C 66 -65 68 -52 51 -46 C 43 -43 40 -42 38 -36 Z"
+      fill="#A6A8E8" stroke="#2B2350" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 44 -27 C 70 -25 90 -39 93 -63 C 85 -49 65 -37 44 -36 Z" fill="#7C7FC4" />
+    <path d="M 56 -47 C 63 -41 65 -31 58 -26" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round" />
+    <path d="M 72 -52 C 80 -47 83 -38 76 -32" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round" />
+    <path d="M 82 -64 C 90 -62 94 -55 90 -48" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round" />
+
+    <!-- Feet -->
+    <rect x="-38" y="-22" width="28" height="22" rx="11" fill="#7C7FC4" stroke="#2B2350" stroke-width="5.6" />
+    <rect x="10" y="-22" width="28" height="22" rx="11" fill="#7C7FC4" stroke="#2B2350" stroke-width="5.6" />
+
+    <!-- Ears -->
+    <ellipse cx="-50" cy="-122" rx="11.5" ry="12.5" transform="rotate(-24 -50 -122)" fill="#A6A8E8" stroke="#2B2350" stroke-width="5.6" />
+    <ellipse cx="-49" cy="-121" rx="5.2" ry="6.2" transform="rotate(-24 -49 -121)" fill="#7C7FC4" />
+    <ellipse cx="50" cy="-122" rx="11.5" ry="12.5" transform="rotate(24 50 -122)" fill="#A6A8E8" stroke="#2B2350" stroke-width="5.6" />
+    <ellipse cx="49" cy="-121" rx="5.2" ry="6.2" transform="rotate(24 49 -121)" fill="#7C7FC4" />
+
+    <!-- Clipped lavender body -->
+    <g clip-path="url(#pango-win-friend-clip)">
+      <rect x="-70" y="-175" width="140" height="165" fill="#A6A8E8" />
+      <path d="M 33 -168 C 53 -140 60 -100 62 -60 C 62 -26 45 -18 20 -18 C 42 -28 48 -62 45 -104 C 42 -134 34 -154 22 -168 Z" fill="#7C7FC4" />
+
+      <!-- Row 4 & 3 flank shingles -->
+      <path d="M -64 -66 L -28 -66 L -28 -44 C -28 -32 -37 -26 -46 -26 C -55 -26 -64 -32 -64 -44 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" />
+      <path d="M -60 -38 C -52 -30 -40 -30 -32 -38" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 28 -66 L 64 -66 L 64 -44 C 64 -32 55 -26 46 -26 C 37 -26 28 -32 28 -44 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" />
+      <path d="M 32 -38 C 40 -30 52 -30 60 -38" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <path d="M -64 -102 L -30 -102 L -30 -76 C -30 -64 -39 -58 -48 -58 C -57 -58 -64 -64 -64 -76 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" />
+      <path d="M -59 -69 C -52 -62 -42 -62 -35 -69" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 30 -102 L 64 -102 L 64 -76 C 64 -64 57 -58 48 -58 C 39 -58 30 -64 30 -76 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" />
+      <path d="M 35 -69 C 42 -62 52 -62 59 -69" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <!-- Cream face & belly -->
+      <path d="M 0 -124 C 26 -124 42 -108 42 -86 C 42 -68 36 -56 40 -40 C 42 -26 24 -18 0 -18 C -24 -18 -42 -26 -40 -40 C -36 -56 -42 -68 -42 -86 C -42 -108 -26 -124 0 -124 Z"
+        fill="#F6D9B8" stroke="#2B2350" stroke-width="3.6" />
+
+      <!-- Row 2: Forehead shingles + V -->
+      <path d="M -62 -138 L -26 -138 L -26 -116 C -26 -104 -36 -98 -44 -98 C -53 -98 -62 -104 -62 -116 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M -56 -108 C -49 -101 -38 -101 -31 -108" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 26 -138 L 62 -138 L 62 -116 C 62 -104 53 -98 44 -98 C 36 -98 26 -104 26 -116 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M 31 -108 C 38 -101 49 -101 56 -108" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <path d="M -40 -152 L -5 -152 L -5 -126 C -5 -113 -14 -107 -23 -107 C -32 -107 -40 -113 -40 -126 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M -34 -118 C -28 -111 -17 -111 -11 -118" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 5 -152 L 40 -152 L 40 -126 C 40 -113 32 -107 23 -107 C 14 -107 5 -113 5 -126 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M 11 -118 C 17 -111 28 -111 34 -118" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <path d="M -17 -150 L 17 -150 L 17 -126 C 17 -112 7 -103 0 -101 C -7 -103 -17 -112 -17 -126 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" stroke-linejoin="round" />
+      <path d="M -12 -118 C -7 -110 -3 -106 0 -105 C 3 -106 7 -110 12 -118" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <!-- Row 1: Crown top shingles -->
+      <path d="M -50 -174 L -11 -174 L -11 -150 C -11 -139 -21 -133 -30 -133 C -40 -133 -50 -139 -50 -150 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M -43 -144 C -36 -137 -25 -137 -18 -144" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 11 -174 L 50 -174 L 50 -150 C 50 -139 40 -133 30 -133 C 21 -133 11 -139 11 -150 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M 18 -144 C 25 -137 36 -137 43 -144" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M -21 -176 L 21 -176 L 21 -155 C 21 -143 11 -137 0 -137 C -11 -137 -21 -143 -21 -155 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M -14 -147 C -7 -141 7 -141 14 -147" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+    </g>
+
+    <!-- Outer silhouette stroke -->
+    <path d="M 0 -168 C 36 -168 53 -140 57 -104 C 62 -62 60 -18 0 -18 C -60 -18 -62 -62 -57 -104 C -53 -140 -36 -168 0 -168 Z"
+      fill="none" stroke="#2B2350" stroke-width="5.6" stroke-linejoin="round" />
+
+    <!-- Joyful closed-eye smile -->
+    <ellipse cx="-28" cy="-77" rx="7.5" ry="4.2" fill="#F2A07B" />
+    <ellipse cx="28" cy="-77" rx="7.5" ry="4.2" fill="#F2A07B" />
+    <path d="M -30 -90 Q -21 -102 -12 -90" fill="none" stroke="#2B2350" stroke-width="5.6" stroke-linecap="round" />
+    <path d="M 12 -90 Q 21 -102 30 -90" fill="none" stroke="#2B2350" stroke-width="5.6" stroke-linecap="round" />
+
+    <!-- Soft pointed pangolin snout -->
+    <path d="M -8.5 -84 Q 0 -70 8.5 -84 Q 0 -80 -8.5 -84 Z" fill="#E7C298" />
+    <path d="M -7.5 -83 Q -4.5 -74 0 -72 Q 4.5 -74 7.5 -83" fill="none" stroke="#2B2350" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M -4.5 -77.5 Q 0 -80 4.5 -77.5 Q 3 -72 0 -71.5 Q -3 -72 -4.5 -77.5 Z" fill="#2B2350" />
+    <circle cx="-1.2" cy="-76.2" r="1.1" fill="#FFF8EC" />
+    <!-- Happy open smile -->
+    <path d="M -7.5 -66 Q 0 -64 7.5 -66 Q 5.5 -56 0 -56 Q -5.5 -56 -7.5 -66 Z" fill="#2B2350" />
+    <ellipse cx="0" cy="-58.8" rx="3.8" ry="2.3" fill="#F2A07B" />
+
+    <!-- Cheerfully raised outer arm (cleanly separated from torso) -->
+    <rect x="52" y="-94" width="22" height="24" rx="11" transform="rotate(-34 63 -82)" fill="#A6A8E8" stroke="#2B2350" stroke-width="5.6" />
+  </g>
+
+  <!-- Pango (left side, upright, joyful closed-eye smile) -->
+  <g id="pango-win" transform="translate(82, 198) scale(0.92)">
+    <!-- Curled terracotta scaly tail peeking left -->
+    <path d="M -42 -26 C -74 -22 -92 -40 -89 -70 C -86 -86 -71 -88 -64 -74 C -59 -65 -61 -52 -46 -46 C -39 -43 -37 -42 -35 -36 Z"
+      fill="#E0703A" stroke="#2B2350" stroke-width="4.9" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M -44 -27 C -68 -25 -84 -39 -87 -63 C -79 -49 -61 -37 -44 -36 Z" fill="#B9542A" />
+    <path d="M -53 -47 C -60 -41 -62 -31 -55 -26" fill="none" stroke="#2B2350" stroke-width="3.3" stroke-linecap="round" />
+    <path d="M -68 -52 C -76 -47 -79 -38 -72 -32" fill="none" stroke="#2B2350" stroke-width="3.3" stroke-linecap="round" />
+    <path d="M -78 -64 C -86 -62 -90 -55 -86 -48" fill="none" stroke="#2B2350" stroke-width="3.3" stroke-linecap="round" />
+
+    <!-- Feet -->
+    <rect x="-39" y="-22" width="28" height="22" rx="11" fill="#B9542A" stroke="#2B2350" stroke-width="4.9" />
+    <path d="M -30 -5 L -30 -1 M -22 -4 L -22 0" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" />
+    <rect x="11" y="-22" width="28" height="22" rx="11" fill="#B9542A" stroke="#2B2350" stroke-width="4.9" />
+    <path d="M 20 -4 L 20 0 M 28 -5 L 28 -1" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" />
+
+    <!-- Ears -->
+    <ellipse cx="-50" cy="-129" rx="11.5" ry="12.5" transform="rotate(-24 -50 -129)" fill="#E0703A" stroke="#2B2350" stroke-width="4.9" />
+    <ellipse cx="-49" cy="-128" rx="5.2" ry="6.2" transform="rotate(-24 -49 -128)" fill="#B9542A" />
+    <ellipse cx="50" cy="-129" rx="11.5" ry="12.5" transform="rotate(24 50 -129)" fill="#E0703A" stroke="#2B2350" stroke-width="4.9" />
+    <ellipse cx="49" cy="-128" rx="5.2" ry="6.2" transform="rotate(24 49 -128)" fill="#B9542A" />
+
+    <!-- Clipped terracotta body -->
+    <g clip-path="url(#pango-win-main-clip)">
+      <rect x="-70" y="-182" width="140" height="170" fill="#E0703A" />
+      <path d="M 33 -176 C 53 -146 60 -104 62 -62 C 62 -26 45 -18 20 -18 C 42 -28 48 -64 45 -108 C 42 -140 34 -160 22 -176 Z" fill="#B9542A" />
+
+      <!-- Row 4 & 3 flank shingles -->
+      <path d="M -64 -68 L -28 -68 L -28 -45 C -28 -33 -37 -27 -46 -27 C -55 -27 -64 -33 -64 -45 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.3" />
+      <path d="M -60 -39 C -52 -31 -40 -31 -32 -39" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+      <path d="M 28 -68 L 64 -68 L 64 -45 C 64 -33 55 -27 46 -27 C 37 -27 28 -33 28 -45 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.3" />
+      <path d="M 32 -39 C 40 -31 52 -31 60 -39" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+
+      <path d="M -64 -106 L -30 -106 L -30 -79 C -30 -67 -39 -61 -48 -61 C -57 -61 -64 -67 -64 -79 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.3" />
+      <path d="M -59 -72 C -52 -65 -42 -65 -35 -72" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+      <path d="M 30 -106 L 64 -106 L 64 -79 C 64 -67 57 -61 48 -61 C 39 -61 30 -67 30 -79 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.3" />
+      <path d="M 35 -72 C 42 -65 52 -65 59 -72" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+
+      <!-- Cream face & belly -->
+      <path d="M 0 -130 C 26 -130 42 -114 42 -91 C 42 -72 36 -59 40 -42 C 42 -27 24 -18 0 -18 C -24 -18 -42 -27 -40 -42 C -36 -59 -42 -72 -42 -91 C -42 -114 -26 -130 0 -130 Z"
+        fill="#F6D9B8" stroke="#2B2350" stroke-width="3.3" />
+
+      <!-- Row 2: Forehead shingles + V -->
+      <path d="M -62 -145 L -26 -145 L -26 -122 C -26 -110 -36 -104 -44 -104 C -53 -104 -62 -110 -62 -122 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.5" />
+      <path d="M -56 -114 C -49 -107 -38 -107 -31 -114" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+      <path d="M 26 -145 L 62 -145 L 62 -122 C 62 -110 53 -104 44 -104 C 36 -104 26 -110 26 -122 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.5" />
+      <path d="M 31 -114 C 38 -107 49 -107 56 -114" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+
+      <path d="M -40 -159 L -5 -159 L -5 -133 C -5 -120 -14 -114 -23 -114 C -32 -114 -40 -120 -40 -133 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.5" />
+      <path d="M -34 -125 C -28 -118 -17 -118 -11 -125" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+      <path d="M 5 -159 L 40 -159 L 40 -133 C 40 -120 32 -114 23 -114 C 14 -114 5 -120 5 -133 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.5" />
+      <path d="M 11 -125 C 17 -118 28 -118 34 -125" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+
+      <path d="M -17 -158 L 17 -158 L 17 -133 C 17 -119 7 -110 0 -108 C -7 -110 -17 -119 -17 -133 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M -12 -125 C -7 -117 -3 -113 0 -112 C 3 -113 7 -117 12 -125" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+
+      <!-- Row 1: Crown top shingles -->
+      <path d="M -50 -182 L -11 -182 L -11 -158 C -11 -147 -21 -141 -30 -141 C -40 -141 -50 -147 -50 -158 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.5" />
+      <path d="M -43 -152 C -36 -145 -25 -145 -18 -152" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+      <path d="M 11 -182 L 50 -182 L 50 -158 C 50 -147 40 -141 30 -141 C 21 -141 11 -147 11 -158 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.5" />
+      <path d="M 18 -152 C 25 -145 36 -145 43 -152" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+      <path d="M -21 -184 L 21 -184 L 21 -163 C 21 -151 11 -145 0 -145 C -11 -145 -21 -151 -21 -163 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.5" />
+      <path d="M -14 -155 C -7 -149 7 -149 14 -155" fill="none" stroke="#B9542A" stroke-width="4.6" stroke-linecap="round" />
+    </g>
+
+    <!-- Crisp outer silhouette -->
+    <path d="M 0 -176 C 36 -176 53 -146 57 -108 C 62 -64 60 -18 0 -18 C -60 -18 -62 -64 -57 -108 C -53 -146 -36 -176 0 -176 Z"
+      fill="none" stroke="#2B2350" stroke-width="4.9" stroke-linejoin="round" />
+
+    <!-- Joyful closed-eye smile -->
+    <ellipse cx="-29" cy="-84" rx="8" ry="4.5" fill="#F2A07B" />
+    <ellipse cx="29" cy="-84" rx="8" ry="4.5" fill="#F2A07B" />
+    <path d="M -31 -96 Q -21.5 -109 -12 -96" fill="none" stroke="#2B2350" stroke-width="5.2" stroke-linecap="round" />
+    <path d="M 12 -96 Q 21.5 -109 31 -96" fill="none" stroke="#2B2350" stroke-width="5.2" stroke-linecap="round" />
+
+    <!-- Soft pointed pangolin snout -->
+    <path d="M -8.5 -91 Q 0 -77 8.5 -91 Q 0 -87 -8.5 -91 Z" fill="#E7C298" />
+    <path d="M -7.5 -90 Q -4.5 -81 0 -79 Q 4.5 -81 7.5 -90" fill="none" stroke="#2B2350" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M -4.8 -84.5 Q 0 -87 4.8 -84.5 Q 3.2 -79 0 -78.5 Q -3.2 -79 -4.8 -84.5 Z" fill="#2B2350" />
+    <circle cx="-1.3" cy="-83.2" r="1.1" fill="#FFF8EC" />
+    <!-- Happy open smile -->
+    <path d="M -8.5 -72.5 Q 0 -70 8.5 -72.5 Q 6.2 -60.5 0 -60.5 Q -6.2 -60.5 -8.5 -72.5 Z" fill="#2B2350" />
+    <ellipse cx="0" cy="-63.6" rx="4.2" ry="2.6" fill="#F2A07B" />
+
+    <!-- Cheerfully raised outer left arm -->
+    <rect x="-74" y="-98" width="22" height="24" rx="11" transform="rotate(34 -63 -86)" fill="#E0703A" stroke="#2B2350" stroke-width="4.9" />
+  </g>
+
+  <!-- Clinking Iced Milo cups (larger, lifted cleanly between Pango and Friend) -->
+  <g id="clinking-milos">
+    <!-- Pango's Iced Milo -->
+    <g transform="translate(130, 114) rotate(13)">
+      <path d="M -3.5 -22 L -9 -42 L -2.5 -44 L 3.5 -22 Z" fill="#7FD8A6" stroke="#2B2350" stroke-width="3.2" stroke-linejoin="round" />
+      <path d="M -16 -22 L 16 -22 L 11.5 21 L -11.5 21 Z" fill="#F2F7FA" stroke="#2B2350" stroke-width="3.8" stroke-linejoin="round" />
+      <path d="M -14.2 -11 L 14.2 -11 L 10.6 19.2 L -10.6 19.2 Z" fill="#7A462B" />
+      <path d="M -14.2 -11 L 14.2 -11 L 13.4 -5.5 L -13.4 -5.5 Z" fill="#9E6240" />
+      <rect x="-9" y="-9" width="8" height="8" rx="1.8" transform="rotate(-10 -5 -5)" fill="#D9EEF7" stroke="#2B2350" stroke-width="1.9" />
+      <rect x="2" y="-6.5" width="7.5" height="7.5" rx="1.8" transform="rotate(14 5.8 -2.8)" fill="#D9EEF7" stroke="#2B2350" stroke-width="1.9" />
+      <path d="M -18 -22 L 18 -22" stroke="#2B2350" stroke-width="4.2" stroke-linecap="round" />
+      <line x1="-9" y1="-16" x2="-7.2" y2="12" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.75" />
+    </g>
+
+    <!-- Friend's Iced Milo -->
+    <g transform="translate(162, 114) rotate(-13)">
+      <path d="M 3.5 -22 L 9 -42 L 2.5 -44 L -3.5 -22 Z" fill="#7FD8A6" stroke="#2B2350" stroke-width="3.2" stroke-linejoin="round" />
+      <path d="M -16 -22 L 16 -22 L 11.5 21 L -11.5 21 Z" fill="#F2F7FA" stroke="#2B2350" stroke-width="3.8" stroke-linejoin="round" />
+      <path d="M -14.2 -11 L 14.2 -11 L 10.6 19.2 L -10.6 19.2 Z" fill="#7A462B" />
+      <path d="M -14.2 -11 L 14.2 -11 L 13.4 -5.5 L -13.4 -5.5 Z" fill="#9E6240" />
+      <rect x="-8" y="-6.5" width="7.5" height="7.5" rx="1.8" transform="rotate(-12 -4.2 -2.8)" fill="#D9EEF7" stroke="#2B2350" stroke-width="1.9" />
+      <rect x="2" y="-9.5" width="8" height="8" rx="1.8" transform="rotate(10 6 -5.5)" fill="#D9EEF7" stroke="#2B2350" stroke-width="1.9" />
+      <path d="M -18 -22 L 18 -22" stroke="#2B2350" stroke-width="4.2" stroke-linecap="round" />
+      <line x1="9" y1="-16" x2="7.2" y2="12" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.75" />
+    </g>
+
+    <!-- Paws gripping the Milo cups cleanly -->
+    <rect x="112" y="116" width="19" height="20" rx="9.5" transform="rotate(-12 121.5 126)" fill="#E0703A" stroke="#2B2350" stroke-width="4.4" />
+    <rect x="161" y="116" width="19" height="20" rx="9.5" transform="rotate(12 170.5 126)" fill="#A6A8E8" stroke="#2B2350" stroke-width="4.4" />
+
+    <!-- Festive clink sparkle rays above the cups -->
+    <path d="M 146 80 L 146 70 M 136 84 L 129 77 M 156 84 L 163 77" stroke="#E0703A" stroke-width="3.6" stroke-linecap="round" />
+  </g>
+
+  <!-- Fallen, tilted, cracked CAN TAHAN iron plate on the floor -->
+  <g id="fallen-plate" transform="translate(142, 198) rotate(11)">
+    <!-- Thick 3D slab underside -->
+    <rect x="-58" y="-14" width="116" height="36" rx="8" fill="#343849" stroke="#2B2350" stroke-width="4.2" />
+    <!-- Main slate iron face -->
+    <rect x="-58" y="-19" width="116" height="35" rx="8" fill="#4A4F63" stroke="#2B2350" stroke-width="4.2" />
+    <!-- Top edge highlight -->
+    <path d="M -48 -14 L 48 -14" stroke="#7A829E" stroke-width="2.8" stroke-linecap="round" />
+    <!-- 4 rivets -->
+    <circle cx="-48" cy="-10" r="2.8" fill="#959CB5" stroke="#2B2350" stroke-width="2" />
+    <circle cx="48" cy="-10" r="2.8" fill="#959CB5" stroke="#2B2350" stroke-width="2" />
+    <circle cx="-48" cy="8" r="2.8" fill="#959CB5" stroke="#2B2350" stroke-width="2" />
+    <circle cx="48" cy="8" r="2.8" fill="#959CB5" stroke="#2B2350" stroke-width="2" />
+    <!-- Bold cream block text (crack cleanly passes through the space between CAN and TAHAN!) -->
+    <text x="-28" y="4" text-anchor="middle" fill="#FFF8EC" font-size="13.5" font-weight="900" letter-spacing="0.6" font-family="'Titan One', 'Fredoka', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif">CAN</text>
+    <text x="19" y="4" text-anchor="middle" fill="#FFF8EC" font-size="13.5" font-weight="900" letter-spacing="0.6" font-family="'Titan One', 'Fredoka', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif">TAHAN</text>
+    <!-- Jagged crack cleanly splitting between CAN and TAHAN -->
+    <path d="M -11 -19 L -7 -9 L -13 -1 L -7 9 L -11 22" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M -9 -8 L -2 -4" fill="none" stroke="#2B2350" stroke-width="2.4" stroke-linecap="round" />
+    <!-- Tiny chipped iron shard -->
+    <polygon points="-2,-25 4,-22 0,-18" fill="#4A4F63" stroke="#2B2350" stroke-width="2.4" stroke-linejoin="round" />
+  </g>
+</svg>

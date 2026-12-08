@@ -1,0 +1,108 @@
+# Plus-One · pitch hub (BRIEF.md)
+
+Every lane reads this file. Copy on slides comes from here only. Lanes may not add claims or numbers.
+
+## Must know
+
+| | |
+|---|---|
+| Optimising for | Winning Youth Impact Hack 2026, Mental Health track. Needs 25% · Feasibility 25% · Existing solutions & innovation 20% · Social impact & sustainability 20% · Presentation 10%, plus fit to the HMW: awareness → active empathy, inclusion and support. |
+| Slot | 5-minute presentation + 3-min Q&A. Deck submitted as a PDF (≤ 20 MB; aim ≤ 5 MB) and narrated in a ≤ 5-min presentation video. ~650 spoken words, 10 slides + intro + appendix. |
+| Audience | Youth-sector panel (The Youth Side, NYC, partner orgs: CCSS, IMPART, Tagother for Good, PAYM Sengkang East). Mostly non-technical, protective of youths. Safety and respect matter more than tech. |
+| Golden demo run | Student picks **Tell my tutor / form teacher** → awkward meter **8/10** → chips **Zero questions** + **Just walk me to the door** → pass text *"Can you come with me somewhere? Zero questions. Just walk me to the door."* → sends on WhatsApp → friend's Wingman card (3 moves) → **I can come** → walk to the door, friend waits outside → **Sent / walked in** → CLANG, CAN TAHAN plate drops → "How awkward was asking, really?" **3** → *Fictional example: 8 → 3*. |
+| Must say | Help-seeking as strength · 995 first, SOS 1767, SOS CareText 9151 1767, mindline 1771 · credit NYP, MindSG, NUS precedents · the PS outcome mapping · pilot is *proposed* · "Dramatised demo" on staged footage · "Fictional example" beside the 8 → 3. |
+| Must not say | 6389 2222 (old number, never) · "AI therapist" · any partner as confirmed · 94.1% as "of Singapore youth" · any pilot result · invented users, quotes or metrics. |
+
+### Overrides of the skill's taste rules (from the event brief; keep them, nothing more)
+- The honesty labels **"Dramatised demo"** (staged footage/phones on the demo-moment slide) and **"Fictional example"** (beside the 8 → 3) are required on the slide.
+- Needs stats carry a short source caption inside the visual (≥ 22 px, e.g. "NPHS 2025 · ages 18–29"). Judges read the PDF and score "was a proper needs assessment conducted?". Full citations live in the appendix.
+- Singapore services and precedents are named (mindline 1771, CHAT, NYP, MindSG, NUS): the rubric scores awareness of existing solutions. They are credited as the destination, never attacked. No logos (we have no permission); names as text.
+
+## Ethos (3 drafts, picked one)
+1. "Nobody should have to take the first step alone." ← **picked**: it is the desire, it is plain, and the solo route still honours it (asking is the user's choice).
+2. "Asking for company is a strong move."
+3. "Help-seeking is easier with a plus-one."
+
+Line 2 lives on as the outcome-③ phrasing on slide 8.
+
+## Claims inventory (every number, with source; wording from docs/brief/anchors-verified.md and research/)
+
+| # | Claim (safe wording) | Slide | Source |
+|---|---|---|---|
+| C1 | In a survey of 940 Singapore students aged 14–18, **35.1%** expected most friends would see them as weak if they thought they had a mental illness. | 1 | Pang et al. 2017, BMJ Open 7:e016432, Table 4 (research/stats-round2.md §2) |
+| C2 | **94.1%** of Beyond the Label programme participants were aware of mental-health support and resources, yet positive attitudes and willingness to seek help both fell (FY2025, as reported; n = 2,087, secondary press). | 2 | Official problem statement; The Flux Media (research/organiser-refs.md §1). Never "of Singapore youth". |
+| C3 | MOH (2026): **70%** of young persons with mental-health symptoms did not seek professional support (National Youth Mental Health Study 2024). | 2 | MOH 11 Nov 2026 statement (anchors-verified.md §1) |
+| C4 | NPHS 2025: **86.9%** of residents aged 18–29 said they would seek informal support (friends, family, teachers, others) if unable to cope with stress. | 2 | NPHS 2025 tables 8.4–8.5 (stats-round2.md §1) |
+| C5 | MOH's National Mental Health and Well-Being Strategy (2023): campaigns alone would not be effective in changing societal attitudes; it calls for early, stigma-free support, with peers as touchpoints. | 2 (caption) or appendix | Strategy report pp. 5, 22 (organiser-refs.md §2) |
+| C6 | NUS FASS (Chua & Lee 2024): attitudes, stigma and self-reliance are relevant to young adults' help-seeking intentions in Singapore. | 2 (barrier chips) | NUS Social Work news; DOI 10.1080/29949769.2024.2442577 |
+| C7 | Gulliver et al. 2010 review of 22 studies: stigma, difficulty recognising symptoms and self-reliance are barriers; encouragement from others is a facilitator. | 2 (barrier chips) / appendix | BMC Psychiatry 10:113 |
+| C8 | NCSS (2026) reports social-circle encouragement can influence young adults' help-seeking. | 2 / 7 | NCSS Insights to Impact |
+| C9 | NYP's counselling FAQ suggests offering to accompany a friend to a first session; MindSG suggests accompanying a friend to a first consult; NUS trains Peer Student Supporters. | 7 | PACK.md §7 |
+| C10 | Urgent help: **995** first (immediate danger) · **SOS 1767** (24h) · **SOS CareText WhatsApp 9151 1767** · **mindline 1771** (24/7 call or WhatsApp). | 6 | App safety sheet; SCDF, SOS, MOH |
+| C11 | Core pass + Wingman card need no AI model, no accounts, no server database. Pass/URL/preview carry no venue, service, reason, names or time. Friends' messages never go to a model. | 6 | SPEC.md Privacy; app |
+| C12 | Two-beat safety gate runs before any model call; 243/243 safety and red-team tests pass. | appendix | docs/LOOP.md R1 |
+| C13 | Cost: budget **≤ S$400/year** core hosting + domain for a 10,000-session scenario; **S$0.15** per printed pocket card (placeholder, pending quotes). Optional model use budgeted separately. | 9 | SPEC.md Pilot + cost |
+| C14 | Proposed pilot: week 1 co-review with counsellors + 5–8 youths with lived experience; weeks 2–4 opt-in campus feasibility pilot, adults 18+, Plus-One vs an ordinary private invite with the same advice and booking link. | 9 | PACK.md §8 |
+| C15 | Day-seven measures, each asked separately of all enrolled requesters: formal contact · attended a visit · had company · had the conversation they wanted; plus pressure, unwanted disclosure, boundary respected. Optional GHSQ. | 9 | PACK.md §8 |
+| C16 | Proposed hosts (unconfirmed): CCSS CareCounselling & CareYouth, one poly/ITE wellness office, PAYM Sengkang East Youth Network (pocket cards). | 9 (as "who we'll invite") | PACK.md §8 |
+| C17 | Fictional example: awkwardness 8 → 3. | 5 | Demo script; must be labelled |
+| C18 | Live app: https://56-10-183-89.sslip.io | 10 (QR) | docs/LOOP.md |
+
+Each number appears on one slide only.
+
+## Spine (10 spoken slides + intro + appendix; ≈ 30 s each)
+
+| # | Headline (on slide) | Job | The one visual |
+|---|---|---|---|
+| 0 | (empty → reveal) **Plus-One** wordmark + Pango with the CAN TAHAN plate | brand moment while greeting | the lane's own reveal |
+| 1 | **Walking in alone is hard. Asking a friend feels weak.** | felt two-sided tension + what it is | one student at a closed door after the bell; **35.1%** (C1); marker on "alone"; answer line: **"Plus-One: invite one friend to your first step."** |
+| 2 | **Young people know help exists. Most don't walk in.** | needs assessment | a 3-number row: **94.1%** aware (C2) → **70%** didn't seek professional support (C3) · **86.9%** would turn to people close (C4); barrier chips: *stigma · self-reliance · not knowing what to say* (C6, C7); short source captions |
+| 3 | **Send one friend a +1 Pass.** | the idea in one picture | the pass as a chat bubble going from phone A to phone B: *"Can you come with me somewhere? Zero questions. Just walk me to the door."* + Wingman card's 3 moves |
+| 4 | **Pick a step. Set the boundary. Send it yourself.** | demo flow 1 (requester) | 3 framed phones: 01 choose step · 02 build pass · 04 friend card; the ladder rungs as keywords |
+| 5 | **Walk to the door together. Drop the plate.** | the demo moment | two phones (friend "I can come" 05 → clang 07) + the CAN TAHAN plate falling; **"Dramatised demo"** tag; **"Fictional example: 8 → 3"** beside the ratings |
+| 6 | **Urgent help comes first, on both phones.** | safety + privacy | the safety sheet (10) in a phone + 995 · SOS 1767 · CareText 9151 1767 · mindline 1771; Still Pango; privacy keywords: *no accounts · no destination in the pass · friends' messages never reach AI* |
+| 7 | **Services are the door. Plus-One is the walk there.** | existing solutions + innovation | a row of doors (form teacher · school counsellor · mindline 1771 · CHAT · parent) with the two-pangolin path leading to them; credit line: *NYP and MindSG already suggest bringing a friend. Plus-One lets you ask.* |
+| 8 | **One pass moves all three outcomes.** | PS-outcome mapping | three columns: ③ **Help-seeking as strength** → you ask, the plate drops · ① **Respectful action** → the friend gets three moves · ② **Inclusive spaces** → no reason needed, "I can't today" is fine |
+| 9 | **A one-month campus pilot, counted in steps taken.** | feasibility + impact + sustainability | a timeline: week 1 co-review → weeks 2–4 pilot vs ordinary invite → day 7: contact · visit · company · conversation; cost cards **≤ S$400 / year** and **S$0.15 / pocket card**; "We'll invite: CCSS · a poly/ITE wellness office · PAYM Sengkang East" |
+| 10 | **Want company for the first step?** | close / bookend | Pango win (two iced Milos, plate on the floor) + big QR to the live app + "Send one friend a +1 Pass." |
+| A | **Appendix** | Q&A tiles | 1 Sources · 2 Safety gate · 3 Privacy · 4 Where AI helps · 5 Pilot design · 6 "Why not just text?" · 7 Friend says no · 8 Cost · 9 What we built (app + live link) |
+
+Spoken path: 1–10 all spoken; the live demo (or the video's Stage view) can replace 4–5 when presenting live. Appendix is never spoken.
+
+## World bible
+
+- **Place**: a Singapore school or poly on a weekday afternoon. The corridor outside the staff room / form teacher's door, the covered walkway, the void deck, the canteen with the drinks stall. HDB blocks and a rain tree beyond.
+- **Hour and weather**: the bell at ~3:30 pm, humid bright afternoon → golden 5 pm → soft dusk at the close (the walk home together).
+- **Objects**: the +1 Pass (a ticket with a green stub and "+1"), the CAN TAHAN iron plate (bolted dark slate, dented), iced Milo / kopi in plastic cups with straws and a takeaway string bag, chat bubbles with double ticks, a school bell, classroom doors with name plates, terrazzo floors, ceiling fans, notice boards, a pocket card.
+- **Actors**: two pangolins (Pango in terracotta, the friend in lavender); students walking in pairs along a walkway; a mynah hopping; a ceiling fan turning; a bus or MRT on a distant viaduct; a canteen fan; rain-tree leaves dropping.
+- **The data's own shape**: a 6-rung ladder of steps; two phones; one pass; three moves; four day-seven questions.
+- **Verbs**: the pass slides from one phone to the other; the friend falls into step beside; the plate drops with a CLANG and dents the floor; two cups clink; a door opens a crack.
+- **Brand**: ink `#2B2350`, Pango terracotta `#E0703A`, friend lavender `#A6A8E8`, mint `#7FD8A6` (yes/done), app cream `#FFF8EC` (the app's page: **never a slide field**). Titan One (display) + Fredoka (UI), flat fills, 3 px ink outlines, hard offset shadows. Pango art: `pitch/shared/pango-b1/` (side view, picked for now) and `pango-b2/` (front view); the build thread may pick one; keep file names so a swap is a copy.
+
+## Diversity matrix (one row per lane)
+
+| Lane | World (where) | Colour journey | Reveal | Carry device | Type | Component grammar | Layout grammar |
+|---|---|---|---|---|---|---|---|
+| v1 After the bell | one long school corridor → walkway → canteen, painted as a single panorama | humid afternoon teal-sky → golden 5 pm → lavender dusk | the school bell rings; corridor lights flick on; the wordmark is the name plate on a classroom door that swings open | camera pans along the one panorama; the two pangolins walk a little further each slide | Titan One + Fredoka | notice-board papers pinned with magnets, door name plates, chat bubbles | scene fills the lower half; headline painted on the wall/sky above |
+| v2 The +1 Pass | a ticket world: everything is a pass, stub or stamp on a deep coloured desk | terracotta (requester) → plum → lavender (friend) as the pass changes hands | a ticket prints and tears off, "+1" punch-holes form the wordmark | one +1 Pass ticket travels between slides (traveller object) and gets a new punch each slide | a bold condensed display face (OFL, e.g. Bricolage Grotesque or Anton) + Fredoka; mono for ticket numbers | tickets with perforations, punched holes, rubber stamps, string tags | objects laid at slight angles on a field; headline set like a ticket header |
+| v3 Two dots | minimal data-born: two points (orange = you, lavender = friend) on a deep field | deep indigo night → violet → warm magenta dawn at the close | two chat bubbles ping in, merge into a "+1" then the dots split out to write the name | the two dots travel together across slides, forming each slide's figure (ladder, path, three outcomes, timeline); on slide 1 one dot is alone | Fredoka only, heavy, huge | luminous dots and lines, chat bubbles as the only cards | the figure is the slide; headline over it, centred |
+| v4 Pango comic | Pango's own comic-strip world | saturated terracotta → sunset coral → mint win → lavender close | the CAN TAHAN iron plate drops from the top with a CLANG onto the word and dust puffs, revealing "Plus-One" | Pango walks along the bottom edge; the plate is on his back until slide 5 and gone after it | Titan One heavy + Fredoka | comic panels with 6 px ink outlines, hard offset shadows, speech balloons, SFX lettering ("CLANG!") | panel grids; Pango beside the mechanism, never replacing it |
+
+Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturday` (actors) · v2 `carry/traveller` + `reveals/stamp` · v3 `carry/point-field` + `reveals/swarm-word` · v4 `reveals/block-word` or invent + `stories/squeeze`.
+
+## Assets
+- Real app screens at 3x (1170 × 2532): `pitch/shared/screens/01…11` (live capture; `node pitch/tools/capture.mjs` re-captures). Pango in these screens is still a placeholder circle; the build thread is merging the art, and screens will be re-captured under the same names.
+- Pango art: `pitch/shared/pango-b1/*.svg|png`, `pitch/shared/pango-b2/*.svg|png` (armoured, wingman, win, still, hero, sheet).
+- Live app (QR target): https://56-10-183-89.sslip.io
+
+## Links
+- Deck: `pitch/final/index.html` (after converge) · PDF: `pitch/final/out/deck.pdf` → `media/deck.pdf`
+- Script: `pitch/script.txt` · FAQ: `pitch/faq.txt` · Handoff: `pitch/HANDOFF.md`
+
+## Feedback tracker
+| # | Item | Status |
+|---|---|---|
+| — | none yet | |
+
+## Rounds
+- R0 (21:35 SGT 8 Dec): brief, claims, spine, world bible, 4-lane matrix; screens captured from the live app.

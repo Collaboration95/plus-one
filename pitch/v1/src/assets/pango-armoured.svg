@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Pango the Sunda pangolin slumped under a heavy iron CAN TAHAN plate">
+  <!-- Ground shadow -->
+  <ellipse cx="144" cy="242" rx="96" ry="12" fill="#2B2350" opacity="0.12"/>
+
+  <g>
+    <!-- Long curled tapering pangolin tail (sweeping back-left and curling up at tip) -->
+    <path d="M 88 188 C 62 192, 38 198, 28 186 C 23 180, 14 185, 16 198 C 19 218, 42 234, 70 232 C 84 231, 96 226, 104 218 Z" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+    <!-- Tail flat underside shadow -->
+    <path d="M 20 206 C 28 222, 48 231, 72 229 C 82 228, 92 224, 98 219 L 94 211 C 76 218, 46 221, 20 206 Z" fill="#B9542A"/>
+    <!-- Overlapping rounded scale shingles along the curled tail -->
+    <path d="M 26 194 C 24 202, 28 210, 35 213" fill="none" stroke="#B9542A" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 41 196 C 38 207, 43 219, 52 224" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 59 194 C 58 207, 63 220, 72 226" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 76 192 C 76 205, 80 218, 88 224" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <!-- Re-stroke tail cleanly -->
+    <path d="M 88 188 C 62 192, 38 198, 28 186 C 23 180, 14 185, 16 198 C 19 218, 42 234, 70 232 C 84 231, 96 226, 104 218" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Far hind leg -->
+    <rect x="148" y="214" width="26" height="27" rx="12" fill="#B9542A" stroke="#2B2350" stroke-width="4.6"/>
+
+    <!-- Far front paw (braced forward) -->
+    <path d="M 192 206 C 204 210, 210 220, 205 229 C 200 236, 186 235, 178 226 Z" fill="#B9542A" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Main slumped chunky body silhouette (cream face/belly base) -->
+    <path d="M 84 198 C 76 164, 98 128, 142 126 C 176 124, 204 137, 216 156 C 226 166, 239 172, 243 180 C 246 188, 235 198, 216 202 C 206 218, 184 232, 148 234 C 112 236, 90 222, 84 198 Z" fill="#F6D9B8" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Generous terracotta scaled back & head hood -->
+    <path d="M 84 198 C 76 164, 98 128, 142 126 C 174 124, 200 135, 214 152 C 200 146, 186 143, 172 146 C 158 149, 151 161, 150 178 C 148 199, 134 216, 110 222 C 96 224, 88 214, 84 198 Z" fill="#E0703A" stroke="#2B2350" stroke-width="4.4" stroke-linejoin="round"/>
+
+    <!-- Clean staggered overlapping Sunda pangolin scale shingles (zero artifact overlap) -->
+    <!-- Row 1 (lower flank) -->
+    <path d="M 89 197 C 96 210, 113 210, 120 197" fill="none" stroke="#B9542A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 120 197 C 127 209, 140 207, 145 195" fill="none" stroke="#B9542A" stroke-width="4" stroke-linecap="round"/>
+    <!-- Row 2 (mid back, staggered) -->
+    <path d="M 84 176 C 91 189, 108 189, 115 176" fill="none" stroke="#B9542A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 115 176 C 123 189, 139 188, 146 175" fill="none" stroke="#B9542A" stroke-width="4" stroke-linecap="round"/>
+    <!-- Row 3 (upper back & shoulder, staggered) -->
+    <path d="M 94 154 C 102 167, 119 167, 126 154" fill="none" stroke="#B9542A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 126 153 C 134 166, 149 165, 155 153" fill="none" stroke="#B9542A" stroke-width="4" stroke-linecap="round"/>
+    <!-- Crown shingle -->
+    <path d="M 156 138 C 165 147, 179 147, 187 137" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+
+    <!-- Subtle tiny rounded Sunda pangolin ear -->
+    <ellipse cx="152" cy="153" rx="5.5" ry="7" fill="#E0703A" stroke="#2B2350" stroke-width="3.8" transform="rotate(-18 152 153)"/>
+    <ellipse cx="153" cy="154" rx="2.3" ry="3.2" fill="#B9542A" transform="rotate(-18 153 154)"/>
+
+    <!-- Curved harness strap hugging the round chest/belly (NOT a straight pole!) -->
+    <path d="M 134 134 C 148 164, 154 198, 148 232 L 135 231 C 141 198, 136 166, 121 136 Z" fill="#3D3859" stroke="#2B2350" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- Small iron clasp on the curved strap -->
+    <rect x="133" y="187" width="16" height="11" rx="3" fill="#8C93AD" stroke="#2B2350" stroke-width="3" transform="rotate(6 141 192)"/>
+
+    <!-- Re-stroke main outer body contour cleanly -->
+    <path d="M 84 198 C 76 164, 98 128, 142 126 C 176 124, 204 137, 216 156 C 226 166, 239 172, 243 180 C 246 188, 235 198, 216 202 C 206 218, 184 232, 148 234 C 112 236, 90 222, 84 198 Z" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Near hind foot -->
+    <rect x="100" y="216" width="30" height="26" rx="13" fill="#E0703A" stroke="#2B2350" stroke-width="4.6"/>
+    <path d="M 118 240 L 118 234 M 125 238 L 125 233" stroke="#2B2350" stroke-width="2.8" stroke-linecap="round"/>
+
+    <!-- Near front paw (gently braced/drooped beside strap) -->
+    <path d="M 162 203 C 174 206, 185 216, 182 228 C 179 237, 161 238, 152 228 C 148 222, 150 210, 156 205" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 169 234 L 171 228 M 176 231 L 177 225" stroke="#2B2350" stroke-width="2.8" stroke-linecap="round"/>
+
+    <!-- Soft warm blush -->
+    <ellipse cx="174" cy="197" rx="8.5" ry="4.6" fill="#F2A07B" opacity="0.78"/>
+
+    <!-- Far big glossy eye (sympathetic soft half-lid, comfortably inside cream face) -->
+    <ellipse cx="212" cy="174" rx="8.8" ry="10.8" fill="#2B2350"/>
+    <circle cx="209.5" cy="173.5" r="3" fill="#FFFFFF"/>
+    <circle cx="215" cy="179.2" r="1.4" fill="#FFFFFF"/>
+    <path d="M 202 169 C 208 167, 216 168, 221 172 L 220 162 L 202 162 Z" fill="#F6D9B8"/>
+    <path d="M 202 169 C 208 167, 216 168, 221 172" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round"/>
+
+    <!-- Near big glossy eye (sympathetic gentle droopy half-lid) -->
+    <ellipse cx="185" cy="179" rx="11.5" ry="13" fill="#2B2350"/>
+    <circle cx="181" cy="178.5" r="4" fill="#FFFFFF"/>
+    <circle cx="189.5" cy="185.5" r="1.9" fill="#FFFFFF"/>
+    <path d="M 172 176 C 179 171, 189 170, 198 173 L 198 163 L 172 164 Z" fill="#F6D9B8"/>
+    <path d="M 172 176 C 179 171, 189 170, 198 173" fill="none" stroke="#2B2350" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Pointed snout nose tip & gentle small tired mouth -->
+    <ellipse cx="240" cy="182" rx="5.2" ry="4" fill="#2B2350"/>
+    <circle cx="238.5" cy="180.6" r="1.4" fill="#FFFFFF" opacity="0.75"/>
+    <path d="M 212 194 C 217 192.5, 221 193, 225 195.5" fill="none" stroke="#2B2350" stroke-width="3.3" stroke-linecap="round"/>
+
+    <!-- One small crisp sweat drop floating neatly beside temple -->
+    <path d="M 216 125 C 216 125, 209 135, 209 139.5 C 209 144, 212.2 146.5, 216 146.5 C 219.8 146.5, 223 144, 223 139.5 C 223 135, 216 125, 216 125 Z" fill="#8CD0EB" stroke="#2B2350" stroke-width="3.2" stroke-linejoin="round"/>
+    <circle cx="213.8" cy="139.5" r="1.5" fill="#FFFFFF"/>
+
+    <!-- Heavy clunky slate iron CAN TAHAN plate nestled directly on Pango's hunched back -->
+    <g transform="rotate(-13 118 114)">
+      <!-- Heavy bottom iron slab thickness -->
+      <rect x="46" y="90" width="142" height="62" rx="11" fill="#33374A" stroke="#2B2350" stroke-width="4.6"/>
+      <!-- Main slate iron plate -->
+      <rect x="46" y="83" width="142" height="60" rx="10" fill="#4A4F63" stroke="#2B2350" stroke-width="4.6"/>
+      <!-- Flat top edge light highlight -->
+      <path d="M 56 90 L 178 90" stroke="#757C96" stroke-width="4.4" stroke-linecap="round"/>
+      <!-- 4 corner rivets -->
+      <circle cx="59" cy="96" r="4" fill="#8C93AD" stroke="#2B2350" stroke-width="2.6"/>
+      <circle cx="175" cy="96" r="4" fill="#8C93AD" stroke="#2B2350" stroke-width="2.6"/>
+      <circle cx="59" cy="130" r="4" fill="#8C93AD" stroke="#2B2350" stroke-width="2.6"/>
+      <circle cx="175" cy="130" r="4" fill="#8C93AD" stroke="#2B2350" stroke-width="2.6"/>
+      <!-- Bold cream block letters: CAN TAHAN -->
+      <text x="117" y="120" text-anchor="middle" fill="#2B2350" font-size="18" font-weight="900" letter-spacing="0.6" font-family="'Titan One', 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif" transform="translate(0 2)">CAN TAHAN</text>
+      <text x="117" y="120" text-anchor="middle" fill="#FFF8EC" font-size="18" font-weight="900" letter-spacing="0.6" font-family="'Titan One', 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif">CAN TAHAN</text>
+    </g>
+  </g>
+</svg>

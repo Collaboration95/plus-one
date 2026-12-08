@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 230" width="280" height="230" role="img" aria-label="Pango standing taller shoulder to shoulder beside a lavender pangolin friend holding a +1 ticket">
+  <defs>
+    <clipPath id="pango-wingman-main-clip">
+      <path d="M 0 -176 C 36 -176 53 -146 57 -108 C 62 -64 60 -18 0 -18 C -60 -18 -62 -64 -57 -108 C -53 -146 -36 -176 0 -176 Z" />
+    </clipPath>
+    <clipPath id="pango-wingman-friend-clip">
+      <path d="M 0 -168 C 36 -168 53 -140 57 -104 C 62 -62 60 -18 0 -18 C -60 -18 -62 -62 -57 -104 C -53 -140 -36 -168 0 -168 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Single flat ground shadow ellipse -->
+  <ellipse cx="140" cy="206" rx="112" ry="13" fill="#2B2350" fill-opacity="0.12" />
+
+  <!-- Lavender Friend Pangolin (slightly smaller, right side, shoulder to shoulder) -->
+  <g id="friend-wingman" transform="translate(194, 202) scale(0.84)">
+    <!-- Curled lavender scaly tail peeking right -->
+    <path d="M 42 -26 C 76 -22 98 -40 96 -70 C 93 -86 78 -88 71 -74 C 66 -65 68 -52 51 -46 C 43 -43 40 -42 38 -36 Z"
+      fill="#A6A8E8" stroke="#2B2350" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 44 -27 C 70 -25 90 -39 93 -63 C 85 -49 65 -37 44 -36 Z" fill="#7C7FC4" />
+    <path d="M 56 -47 C 63 -41 65 -31 58 -26" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round" />
+    <path d="M 72 -52 C 80 -47 83 -38 76 -32" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round" />
+    <path d="M 82 -64 C 90 -62 94 -55 90 -48" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round" />
+
+    <!-- Stubby feet -->
+    <rect x="-38" y="-22" width="28" height="22" rx="11" fill="#7C7FC4" stroke="#2B2350" stroke-width="5.4" />
+    <rect x="10" y="-22" width="28" height="22" rx="11" fill="#7C7FC4" stroke="#2B2350" stroke-width="5.4" />
+
+    <!-- Cute rounded ears -->
+    <ellipse cx="-50" cy="-122" rx="11.5" ry="12.5" transform="rotate(-24 -50 -122)" fill="#A6A8E8" stroke="#2B2350" stroke-width="5.4" />
+    <ellipse cx="-49" cy="-121" rx="5.2" ry="6.2" transform="rotate(-24 -49 -121)" fill="#7C7FC4" />
+    <ellipse cx="50" cy="-122" rx="11.5" ry="12.5" transform="rotate(24 50 -122)" fill="#A6A8E8" stroke="#2B2350" stroke-width="5.4" />
+    <ellipse cx="49" cy="-121" rx="5.2" ry="6.2" transform="rotate(24 49 -121)" fill="#7C7FC4" />
+
+    <!-- Clipped lavender body with clean overlapping shingles -->
+    <g clip-path="url(#pango-wingman-friend-clip)">
+      <rect x="-70" y="-175" width="140" height="165" fill="#A6A8E8" />
+      <path d="M 33 -168 C 53 -140 60 -100 62 -60 C 62 -26 45 -18 20 -18 C 42 -28 48 -62 45 -104 C 42 -134 34 -154 22 -168 Z" fill="#7C7FC4" />
+
+      <!-- Row 4 & 3 flank shingles -->
+      <path d="M -64 -66 L -28 -66 L -28 -44 C -28 -32 -37 -26 -46 -26 C -55 -26 -64 -32 -64 -44 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" />
+      <path d="M -60 -38 C -52 -30 -40 -30 -32 -38" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 28 -66 L 64 -66 L 64 -44 C 64 -32 55 -26 46 -26 C 37 -26 28 -32 28 -44 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" />
+      <path d="M 32 -38 C 40 -30 52 -30 60 -38" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <path d="M -64 -102 L -30 -102 L -30 -76 C -30 -64 -39 -58 -48 -58 C -57 -58 -64 -64 -64 -76 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" />
+      <path d="M -59 -69 C -52 -62 -42 -62 -35 -69" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 30 -102 L 64 -102 L 64 -76 C 64 -64 57 -58 48 -58 C 39 -58 30 -64 30 -76 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" />
+      <path d="M 35 -69 C 42 -62 52 -62 59 -69" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <!-- Cream face & belly -->
+      <path d="M 0 -124 C 26 -124 42 -108 42 -86 C 42 -68 36 -56 40 -40 C 42 -26 24 -18 0 -18 C -24 -18 -42 -26 -40 -40 C -36 -56 -42 -68 -42 -86 C -42 -108 -26 -124 0 -124 Z"
+        fill="#F6D9B8" stroke="#2B2350" stroke-width="3.6" />
+
+      <!-- Row 2: Forehead shingles + V -->
+      <path d="M -62 -138 L -26 -138 L -26 -116 C -26 -104 -36 -98 -44 -98 C -53 -98 -62 -104 -62 -116 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M -56 -108 C -49 -101 -38 -101 -31 -108" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 26 -138 L 62 -138 L 62 -116 C 62 -104 53 -98 44 -98 C 36 -98 26 -104 26 -116 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M 31 -108 C 38 -101 49 -101 56 -108" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <path d="M -40 -152 L -5 -152 L -5 -126 C -5 -113 -14 -107 -23 -107 C -32 -107 -40 -113 -40 -126 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M -34 -118 C -28 -111 -17 -111 -11 -118" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 5 -152 L 40 -152 L 40 -126 C 40 -113 32 -107 23 -107 C 14 -107 5 -113 5 -126 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M 11 -118 C 17 -111 28 -111 34 -118" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <path d="M -17 -150 L 17 -150 L 17 -126 C 17 -112 7 -103 0 -101 C -7 -103 -17 -112 -17 -126 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" stroke-linejoin="round" />
+      <path d="M -12 -118 C -7 -110 -3 -106 0 -105 C 3 -106 7 -110 12 -118" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+
+      <!-- Row 1: Crown top shingles -->
+      <path d="M -50 -174 L -11 -174 L -11 -150 C -11 -139 -21 -133 -30 -133 C -40 -133 -50 -139 -50 -150 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M -43 -144 C -36 -137 -25 -137 -18 -144" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M 11 -174 L 50 -174 L 50 -150 C 50 -139 40 -133 30 -133 C 21 -133 11 -139 11 -150 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M 18 -144 C 25 -137 36 -137 43 -144" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+      <path d="M -21 -176 L 21 -176 L 21 -155 C 21 -143 11 -137 0 -137 C -11 -137 -21 -143 -21 -155 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.8" />
+      <path d="M -14 -147 C -7 -141 7 -141 14 -147" fill="none" stroke="#7C7FC4" stroke-width="4.8" stroke-linecap="round" />
+    </g>
+
+    <!-- Outer silhouette stroke -->
+    <path d="M 0 -168 C 36 -168 53 -140 57 -104 C 62 -62 60 -18 0 -18 C -60 -18 -62 -62 -57 -104 C -53 -140 -36 -168 0 -168 Z"
+      fill="none" stroke="#2B2350" stroke-width="5.4" stroke-linejoin="round" />
+
+    <!-- Kind face -->
+    <ellipse cx="-28" cy="-77" rx="7" ry="4" fill="#F2A07B" />
+    <ellipse cx="28" cy="-77" rx="7" ry="4" fill="#F2A07B" />
+    <ellipse cx="-21" cy="-91" rx="10" ry="11" fill="#2B2350" />
+    <circle cx="-24.3" cy="-94.8" r="3.9" fill="#FFFFFF" />
+    <circle cx="-17.6" cy="-86.2" r="1.7" fill="#FFFFFF" />
+    <ellipse cx="21" cy="-91" rx="10" ry="11" fill="#2B2350" />
+    <circle cx="17.7" cy="-94.8" r="3.9" fill="#FFFFFF" />
+    <circle cx="24.4" cy="-86.2" r="1.7" fill="#FFFFFF" />
+
+    <!-- Soft pointed pangolin snout -->
+    <path d="M -8.5 -84 Q 0 -70 8.5 -84 Q 0 -80 -8.5 -84 Z" fill="#E7C298" />
+    <path d="M -7.5 -83 Q -4.5 -74 0 -72 Q 4.5 -74 7.5 -83" fill="none" stroke="#2B2350" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M -4.5 -77.5 Q 0 -80 4.5 -77.5 Q 3 -72 0 -71.5 Q -3 -72 -4.5 -77.5 Z" fill="#2B2350" />
+    <circle cx="-1.2" cy="-76.2" r="1.1" fill="#FFF8EC" />
+    <path d="M -6.5 -66 Q 0 -60.5 6.5 -66" fill="none" stroke="#2B2350" stroke-width="3.2" stroke-linecap="round" />
+
+    <!-- Friend's inner left paw -->
+    <rect x="-66" y="-70" width="22" height="24" rx="11" transform="rotate(14 -55 -58)" fill="#A6A8E8" stroke="#2B2350" stroke-width="5.4" />
+
+    <!-- Cream +1 ticket held neatly by Friend -->
+    <g id="plus-one-ticket" transform="translate(61, -90) rotate(8)">
+      <path d="M -25 -19 L 25 -19 A 5 5 0 0 1 30 -14 L 30 -5 A 5 5 0 0 0 30 5 L 30 14 A 5 5 0 0 1 25 19 L -25 19 A 5 5 0 0 1 -30 14 L -30 5 A 5 5 0 0 0 -30 -5 L -30 -14 A 5 5 0 0 1 -25 -19 Z"
+        fill="#FFF8EC" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round" />
+      <rect x="-25" y="-14" width="12.5" height="28" rx="3" fill="#7FD8A6" />
+      <line x1="-10" y1="-16" x2="-10" y2="16" stroke="#2B2350" stroke-width="2.5" stroke-dasharray="3.5 3.5" stroke-linecap="round" />
+      <text x="9.5" y="7.5" text-anchor="middle" fill="#2B2350" font-size="21" font-weight="900" font-family="'Titan One', 'Fredoka', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif">+1</text>
+    </g>
+
+    <!-- Friend's right paw holding lower corner of ticket -->
+    <rect x="42" y="-82" width="21" height="22" rx="10.5" transform="rotate(-18 52 -71)" fill="#A6A8E8" stroke="#2B2350" stroke-width="5.4" />
+  </g>
+
+  <!-- Pango (standing taller on left, shoulder to shoulder) -->
+  <g id="pango-wingman" transform="translate(96, 202)">
+    <!-- Curled terracotta scaly tail peeking left -->
+    <path d="M -42 -26 C -74 -22 -94 -40 -91 -70 C -88 -86 -73 -88 -66 -74 C -61 -65 -63 -52 -47 -46 C -40 -43 -38 -42 -36 -36 Z"
+      fill="#E0703A" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M -44 -27 C -68 -25 -86 -39 -89 -63 C -81 -49 -63 -37 -44 -36 Z" fill="#B9542A" />
+    <path d="M -54 -47 C -61 -41 -63 -31 -56 -26" fill="none" stroke="#2B2350" stroke-width="3.2" stroke-linecap="round" />
+    <path d="M -70 -52 C -78 -47 -81 -38 -74 -32" fill="none" stroke="#2B2350" stroke-width="3.2" stroke-linecap="round" />
+    <path d="M -80 -64 C -88 -62 -92 -55 -88 -48" fill="none" stroke="#2B2350" stroke-width="3.2" stroke-linecap="round" />
+
+    <!-- Stubby feet -->
+    <rect x="-39" y="-22" width="28" height="22" rx="11" fill="#B9542A" stroke="#2B2350" stroke-width="4.6" />
+    <path d="M -30 -5 L -30 -1 M -22 -4 L -22 0" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" />
+    <rect x="11" y="-22" width="28" height="22" rx="11" fill="#B9542A" stroke="#2B2350" stroke-width="4.6" />
+    <path d="M 20 -4 L 20 0 M 28 -5 L 28 -1" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" />
+
+    <!-- Cute rounded ears -->
+    <ellipse cx="-50" cy="-129" rx="11.5" ry="12.5" transform="rotate(-24 -50 -129)" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" />
+    <ellipse cx="-49" cy="-128" rx="5.2" ry="6.2" transform="rotate(-24 -49 -128)" fill="#B9542A" />
+    <ellipse cx="50" cy="-129" rx="11.5" ry="12.5" transform="rotate(24 50 -129)" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" />
+    <ellipse cx="49" cy="-128" rx="5.2" ry="6.2" transform="rotate(24 49 -128)" fill="#B9542A" />
+
+    <!-- Clipped taller terracotta body with clean overlapping shingles -->
+    <g clip-path="url(#pango-wingman-main-clip)">
+      <rect x="-70" y="-182" width="140" height="170" fill="#E0703A" />
+      <path d="M 33 -176 C 53 -146 60 -104 62 -62 C 62 -26 45 -18 20 -18 C 42 -28 48 -64 45 -108 C 42 -140 34 -160 22 -176 Z" fill="#B9542A" />
+
+      <!-- Row 4 & 3 flank shingles -->
+      <path d="M -64 -68 L -28 -68 L -28 -45 C -28 -33 -37 -27 -46 -27 C -55 -27 -64 -33 -64 -45 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.2" />
+      <path d="M -60 -39 C -52 -31 -40 -31 -32 -39" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M 28 -68 L 64 -68 L 64 -45 C 64 -33 55 -27 46 -27 C 37 -27 28 -33 28 -45 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.2" />
+      <path d="M 32 -39 C 40 -31 52 -31 60 -39" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+      <path d="M -64 -106 L -30 -106 L -30 -79 C -30 -67 -39 -61 -48 -61 C -57 -61 -64 -67 -64 -79 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.2" />
+      <path d="M -59 -72 C -52 -65 -42 -65 -35 -72" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M 30 -106 L 64 -106 L 64 -79 C 64 -67 57 -61 48 -61 C 39 -61 30 -67 30 -79 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.2" />
+      <path d="M 35 -72 C 42 -65 52 -65 59 -72" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+      <!-- Cream face & belly -->
+      <path d="M 0 -130 C 26 -130 42 -114 42 -91 C 42 -72 36 -59 40 -42 C 42 -27 24 -18 0 -18 C -24 -18 -42 -27 -40 -42 C -36 -59 -42 -72 -42 -91 C -42 -114 -26 -130 0 -130 Z"
+        fill="#F6D9B8" stroke="#2B2350" stroke-width="3.2" />
+
+      <!-- Row 2: Forehead shingles + V -->
+      <path d="M -62 -145 L -26 -145 L -26 -122 C -26 -110 -36 -104 -44 -104 C -53 -104 -62 -110 -62 -122 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+      <path d="M -56 -114 C -49 -107 -38 -107 -31 -114" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M 26 -145 L 62 -145 L 62 -122 C 62 -110 53 -104 44 -104 C 36 -104 26 -110 26 -122 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+      <path d="M 31 -114 C 38 -107 49 -107 56 -114" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+      <path d="M -40 -159 L -5 -159 L -5 -133 C -5 -120 -14 -114 -23 -114 C -32 -114 -40 -120 -40 -133 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+      <path d="M -34 -125 C -28 -118 -17 -118 -11 -125" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M 5 -159 L 40 -159 L 40 -133 C 40 -120 32 -114 23 -114 C 14 -114 5 -120 5 -133 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+      <path d="M 11 -125 C 17 -118 28 -118 34 -125" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+      <path d="M -17 -158 L 17 -158 L 17 -133 C 17 -119 7 -110 0 -108 C -7 -110 -17 -119 -17 -133 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" stroke-linejoin="round" />
+      <path d="M -12 -125 C -7 -117 -3 -113 0 -112 C 3 -113 7 -117 12 -125" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+      <!-- Row 1: Crown top shingles -->
+      <path d="M -50 -182 L -11 -182 L -11 -158 C -11 -147 -21 -141 -30 -141 C -40 -141 -50 -147 -50 -158 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+      <path d="M -43 -152 C -36 -145 -25 -145 -18 -152" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M 11 -182 L 50 -182 L 50 -158 C 50 -147 40 -141 30 -141 C 21 -141 11 -147 11 -158 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+      <path d="M 18 -152 C 25 -145 36 -145 43 -152" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M -21 -184 L 21 -184 L 21 -163 C 21 -151 11 -145 0 -145 C -11 -145 -21 -151 -21 -163 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+      <path d="M -14 -155 C -7 -149 7 -149 14 -155" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Crisp thick outer silhouette -->
+    <path d="M 0 -176 C 36 -176 53 -146 57 -108 C 62 -64 60 -18 0 -18 C -60 -18 -62 -64 -57 -108 C -53 -146 -36 -176 0 -176 Z"
+      fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round" />
+
+    <!-- Warm, bright face -->
+    <ellipse cx="-29" cy="-84" rx="7.5" ry="4.2" fill="#F2A07B" />
+    <ellipse cx="29" cy="-84" rx="7.5" ry="4.2" fill="#F2A07B" />
+
+    <ellipse cx="-21.5" cy="-98" rx="10.2" ry="11.4" fill="#2B2350" />
+    <circle cx="-25" cy="-102" r="4" fill="#FFFFFF" />
+    <circle cx="-18" cy="-93" r="1.8" fill="#FFFFFF" />
+
+    <ellipse cx="21.5" cy="-98" rx="10.2" ry="11.4" fill="#2B2350" />
+    <circle cx="18" cy="-102" r="4" fill="#FFFFFF" />
+    <circle cx="25" cy="-93" r="1.8" fill="#FFFFFF" />
+
+    <!-- Soft pointed pangolin snout -->
+    <path d="M -8.5 -91 Q 0 -77 8.5 -91 Q 0 -87 -8.5 -91 Z" fill="#E7C298" />
+    <path d="M -7.5 -90 Q -4.5 -81 0 -79 Q 4.5 -81 7.5 -90" fill="none" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M -4.8 -84.5 Q 0 -87 4.8 -84.5 Q 3.2 -79 0 -78.5 Q -3.2 -79 -4.8 -84.5 Z" fill="#2B2350" />
+    <circle cx="-1.3" cy="-83.2" r="1.1" fill="#FFF8EC" />
+    <path d="M -7 -72.5 Q 0 -66.5 7 -72.5" fill="none" stroke="#2B2350" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Stubby plush arms -->
+    <rect x="-71" y="-79" width="22" height="25" rx="11" transform="rotate(14 -60 -66.5)" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" />
+    <rect x="47" y="-79" width="22" height="25" rx="11" transform="rotate(-10 58 -66.5)" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" />
+  </g>
+</svg>

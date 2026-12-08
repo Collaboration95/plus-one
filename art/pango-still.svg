@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Pango seated quietly in calm grey with eyes gently closed">
+  <!-- Soft ground shadow -->
+  <ellipse cx="140" cy="242" rx="84" ry="11" fill="#5A5F70" opacity="0.12"/>
+
+  <!-- Seated chunky Sunda pangolin body (calm grey, no plate, no props, no blush, no animation) -->
+  <path d="M 70 192 C 62 148, 84 96, 134 92 C 170 89, 194 108, 200 132 C 209 138, 218 145, 220 153 C 221 161, 210 169, 196 172 C 199 200, 186 232, 140 236 C 96 240, 76 224, 70 192 Z" fill="#C9CCD4" stroke="#5A5F70" stroke-width="4.4" stroke-linejoin="round"/>
+
+  <!-- Generous grey scaled back & head hood -->
+  <path d="M 70 192 C 62 148, 84 96, 134 92 C 158 90, 178 99, 188 115 C 175 110, 161 112, 149 123 C 136 135, 134 162, 132 188 C 130 210, 118 228, 96 232 C 80 224, 73 210, 70 192 Z" fill="#9AA0AE" stroke="#5A5F70" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Clean staggered overlapping grey Sunda pangolin scale shingles (zero stray ticks) -->
+  <path d="M 76 190 C 85 203, 103 203, 111 190" fill="none" stroke="#7D8394" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 70 166 C 80 180, 97 180, 105 166" fill="none" stroke="#7D8394" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 105 166 C 113 178, 124 178, 130 166" fill="none" stroke="#7D8394" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 76 140 C 86 154, 103 154, 111 140" fill="none" stroke="#7D8394" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 111 140 C 119 152, 131 151, 136 140" fill="none" stroke="#7D8394" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 90 116 C 102 129, 121 128, 129 114" fill="none" stroke="#7D8394" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M 120 102 C 133 113, 150 112, 157 100" fill="none" stroke="#7D8394" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Subtle tiny rounded ear -->
+  <ellipse cx="139" cy="123" rx="4.6" ry="5.8" fill="#9AA0AE" stroke="#5A5F70" stroke-width="3.4" transform="rotate(-15 139 123)"/>
+
+  <!-- Re-stroke seated outer contour cleanly -->
+  <path d="M 70 192 C 62 148, 84 96, 134 92 C 170 89, 194 108, 200 132 C 209 138, 218 145, 220 153 C 221 161, 210 169, 196 172 C 199 200, 186 232, 140 236 C 96 240, 76 224, 70 192 Z" fill="none" stroke="#5A5F70" stroke-width="4.4" stroke-linejoin="round"/>
+
+  <!-- Calm soft front paws resting gently on lap -->
+  <path d="M 141 185 C 149 188, 156 196, 154 205 C 152 212, 142 213, 136 206 C 132 201, 132 192, 135 188" fill="#9AA0AE" stroke="#5A5F70" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 183 184 C 176 187, 170 195, 172 204 C 174 210, 183 211, 189 205 C 192 200, 192 191, 189 187" fill="#9AA0AE" stroke="#5A5F70" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Long scaled tail curled snugly around the front-bottom like a calm blanket -->
+  <path d="M 72 200 C 50 208, 48 228, 68 237 C 94 247, 138 247, 170 237 C 178 234, 181 227, 175 222 C 168 217, 150 219, 126 221 C 100 223, 80 216, 72 200 Z" fill="#9AA0AE" stroke="#5A5F70" stroke-width="4.4" stroke-linejoin="round"/>
+  <!-- Tail flat underside tone -->
+  <path d="M 56 226 C 68 239, 108 245, 166 236 C 172 234, 174 230, 172 227 C 142 235, 90 236, 56 226 Z" fill="#868C9B"/>
+  <!-- Tail calm overlapping grey scale curves -->
+  <path d="M 70 214 C 68 224, 72 234, 80 239" fill="none" stroke="#7D8394" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 96 220 C 94 230, 98 240, 106 243" fill="none" stroke="#7D8394" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 124 221 C 122 231, 126 240, 134 242" fill="none" stroke="#7D8394" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 150 220 C 150 228, 154 236, 160 238" fill="none" stroke="#7D8394" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Re-stroke tail cleanly -->
+  <path d="M 72 200 C 50 208, 48 228, 68 237 C 94 247, 138 247, 170 237 C 178 234, 181 227, 175 222 C 168 217, 150 219, 126 221 C 100 223, 80 216, 72 200 Z" fill="none" stroke="#5A5F70" stroke-width="4.4" stroke-linejoin="round"/>
+
+  <!-- Gently closed calm eyes (peaceful soft resting curves) -->
+  <path d="M 152 146 C 157 152, 167 152, 172 146" fill="none" stroke="#5A5F70" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 185 143 C 189 148, 197 148, 201 143" fill="none" stroke="#5A5F70" stroke-width="3.8" stroke-linecap="round"/>
+
+  <!-- Soft snout tip & tiny calm gentle mouth -->
+  <ellipse cx="217" cy="154" rx="4.5" ry="3.4" fill="#5A5F70"/>
+  <path d="M 190 163 C 194 165, 199 165, 203 163" fill="none" stroke="#5A5F70" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

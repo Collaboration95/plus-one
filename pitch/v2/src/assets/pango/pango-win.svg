@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="Unarmoured Pango and lavender friend happily clinking iced Milo cups with the cracked CAN TAHAN iron plate on the floor">
+  <!-- Ground shadow -->
+  <ellipse cx="142" cy="242" rx="116" ry="14" fill="#2B2350" opacity="0.12"/>
+
+  <!-- ===== PANGO (LEFT, UNARMOURED, CHUNKY & JOYFUL) ===== -->
+  <g>
+    <!-- Pango long curled terracotta tail -->
+    <path d="M 52 184 C 33 186, 19 190, 15 180 C 11 175, 6 181, 9 194 C 13 212, 30 226, 49 222 C 58 220, 64 214, 68 208 Z" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+    <path d="M 12 200 C 18 214, 33 222, 49 219 C 56 218, 62 213, 65 209 L 62 203 C 51 209, 31 212, 12 200 Z" fill="#B9542A"/>
+    <path d="M 18 190 C 17 198, 21 206, 27 209" fill="none" stroke="#B9542A" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 32 190 C 31 201, 35 211, 41 216" fill="none" stroke="#B9542A" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 46 188 C 46 199, 49 210, 54 215" fill="none" stroke="#B9542A" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 52 184 C 33 186, 19 190, 15 180 C 11 175, 6 181, 9 194 C 13 212, 30 226, 49 222 C 58 220, 64 214, 68 208" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Pango feet (standing tall) -->
+    <rect x="84" y="206" width="23" height="25" rx="11" fill="#B9542A" stroke="#2B2350" stroke-width="4.6"/>
+    <rect x="56" y="208" width="25" height="25" rx="11.5" fill="#E0703A" stroke="#2B2350" stroke-width="4.6"/>
+
+    <!-- Pango chunky upright body (unarmoured!) -->
+    <path d="M 42 178 C 36 140, 48 88, 82 82 C 104 78, 120 92, 123 111 C 130 116, 136 122, 137 128 C 138 135, 130 142, 120 145 C 127 170, 124 210, 94 218 C 64 226, 46 208, 42 178 Z" fill="#F6D9B8" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Pango unburdened terracotta scaled back & head hood -->
+    <path d="M 42 178 C 36 140, 48 88, 82 82 C 100 79, 114 88, 120 102 C 110 97, 98 98, 88 108 C 78 120, 80 144, 80 168 C 80 190, 72 210, 58 214 C 48 206, 44 192, 42 178 Z" fill="#E0703A" stroke="#2B2350" stroke-width="4.2" stroke-linejoin="round"/>
+
+    <!-- Clean staggered rounded terracotta scale shingles -->
+    <path d="M 46 184 C 53 196, 67 196, 73 183" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 42 160 C 50 173, 63 173, 69 160" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 65 166 C 69 174, 75 174, 79 165" fill="none" stroke="#B9542A" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 42 136 C 51 149, 64 149, 70 136" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 66 141 C 70 149, 76 149, 79 140" fill="none" stroke="#B9542A" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 48 112 C 57 124, 71 124, 77 111" fill="none" stroke="#B9542A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M 64 93 C 74 104, 89 103, 96 91" fill="none" stroke="#B9542A" stroke-width="3.4" stroke-linecap="round"/>
+
+    <!-- Tiny rounded ear -->
+    <ellipse cx="80" cy="109" rx="5" ry="6.2" fill="#E0703A" stroke="#2B2350" stroke-width="3.6" transform="rotate(-15 80 109)"/>
+
+    <!-- Re-stroke Pango outer contour cleanly -->
+    <path d="M 42 178 C 36 140, 48 88, 82 82 C 104 78, 120 92, 123 111 C 130 116, 136 122, 137 128 C 138 135, 130 142, 120 145 C 127 170, 124 210, 94 218 C 64 226, 46 208, 42 178 Z" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Joyful Pango face: ^ ^ closed-eye smile, open smile + tongue, rosy blush -->
+    <ellipse cx="88" cy="138" rx="7.5" ry="4.4" fill="#F2A07B" opacity="0.85"/>
+    <path d="M 85 126 C 89 116, 99 116, 103 126" fill="none" stroke="#2B2350" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M 110 122 C 113 114, 121 114, 124 122" fill="none" stroke="#2B2350" stroke-width="4.2" stroke-linecap="round"/>
+    <ellipse cx="135" cy="129" rx="4.3" ry="3.3" fill="#2B2350"/>
+    <!-- Joyful open smile with cute coral tongue -->
+    <path d="M 103 134 C 109 136, 117 136, 122 133 C 122 146, 107 149, 103 134 Z" fill="#5D2748" stroke="#2B2350" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="113" cy="142" rx="4" ry="2.6" fill="#F28482"/>
+  </g>
+
+  <!-- ===== LAVENDER FRIEND (RIGHT, CHUNKY & JOYFUL) ===== -->
+  <g>
+    <!-- Friend long curled lavender tail -->
+    <path d="M 232 186 C 249 188, 262 192, 266 183 C 270 178, 274 184, 271 196 C 267 212, 250 224, 234 220 C 226 218, 220 213, 216 208 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+    <path d="M 268 200 C 262 212, 248 220, 234 217 C 228 216, 223 212, 220 208 L 222 203 C 233 208, 251 211, 268 200 Z" fill="#7C7FC4"/>
+    <path d="M 262 191 C 263 198, 259 206, 254 209" fill="none" stroke="#7C7FC4" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 250 191 C 251 201, 247 210, 240 215" fill="none" stroke="#7C7FC4" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 237 189 C 237 199, 234 209, 229 214" fill="none" stroke="#7C7FC4" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 232 186 C 249 188, 262 192, 266 183 C 270 178, 274 184, 271 196 C 267 212, 250 224, 234 220 C 226 218, 220 213, 216 208" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Friend feet -->
+    <rect x="180" y="208" width="21" height="24" rx="10" fill="#7C7FC4" stroke="#2B2350" stroke-width="4.6"/>
+    <rect x="204" y="209" width="23" height="24" rx="11" fill="#A6A8E8" stroke="#2B2350" stroke-width="4.6"/>
+
+    <!-- Friend chunky upright body -->
+    <path d="M 238 180 C 244 146, 233 102, 202 96 C 182 92, 169 105, 166 122 C 160 127, 155 132, 154 138 C 153 144, 161 151, 170 153 C 164 176, 167 210, 193 218 C 219 226, 234 208, 238 180 Z" fill="#F6E5D4" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Friend lavender scaled hood -->
+    <path d="M 238 180 C 244 146, 233 102, 202 96 C 186 93, 174 101, 168 113 C 177 109, 188 110, 197 119 C 206 130, 204 152, 204 174 C 204 194, 211 210, 224 214 C 232 206, 236 194, 238 180 Z" fill="#A6A8E8" stroke="#2B2350" stroke-width="4.2" stroke-linejoin="round"/>
+
+    <!-- Friend clean staggered lavender shingles -->
+    <path d="M 234 186 C 228 197, 216 197, 210 185" fill="none" stroke="#7C7FC4" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 238 164 C 231 176, 219 176, 213 164" fill="none" stroke="#7C7FC4" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 217 169 C 213 177, 208 177, 204 168" fill="none" stroke="#7C7FC4" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 237 142 C 229 154, 217 154, 211 141" fill="none" stroke="#7C7FC4" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 231 121 C 223 132, 211 132, 205 120" fill="none" stroke="#7C7FC4" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 216 105 C 207 115, 194 114, 188 103" fill="none" stroke="#7C7FC4" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- Friend tiny ear -->
+    <ellipse cx="203" cy="120" rx="4.6" ry="5.8" fill="#A6A8E8" stroke="#2B2350" stroke-width="3.6" transform="rotate(15 203 120)"/>
+
+    <!-- Re-stroke friend outer contour -->
+    <path d="M 238 180 C 244 146, 233 102, 202 96 C 182 92, 169 105, 166 122 C 160 127, 155 132, 154 138 C 153 144, 161 151, 170 153 C 164 176, 167 210, 193 218 C 219 226, 234 208, 238 180 Z" fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- Friend joyful face -->
+    <ellipse cx="195" cy="147" rx="6.5" ry="3.8" fill="#F2A07B" opacity="0.72"/>
+    <path d="M 183 135 C 187 127, 195 127, 199 135" fill="none" stroke="#2B2350" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 164 132 C 167 125, 174 125, 177 132" fill="none" stroke="#2B2350" stroke-width="3.8" stroke-linecap="round"/>
+    <ellipse cx="156" cy="138" rx="4" ry="3" fill="#2B2350"/>
+    <path d="M 164 143 C 169 145, 176 145, 180 142 C 179 152, 167 154, 164 143 Z" fill="#5D2748" stroke="#2B2350" stroke-width="2.8" stroke-linejoin="round"/>
+    <ellipse cx="172" cy="149" rx="3.3" ry="2.1" fill="#F28482"/>
+  </g>
+
+  <!-- ===== CLINKING ICED MILO CUPS ===== -->
+  <g>
+    <!-- Clink sparkle burst lines -->
+    <path d="M 144 136 L 144 124 M 134 140 L 128 133 M 154 140 L 160 133" stroke="#E0703A" stroke-width="3.6" stroke-linecap="round"/>
+
+    <!-- Pango's Iced Milo cup (left, tilted right) -->
+    <g transform="translate(108 152) rotate(13 15 22)">
+      <!-- Green kopitiam straw -->
+      <path d="M 18 4 L 22 -14" stroke="#2B2350" stroke-width="7.2" stroke-linecap="round"/>
+      <path d="M 18 4 L 22 -14" stroke="#5CC28C" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- Clear cup -->
+      <path d="M 2 5 L 28 5 L 24 41 C 23.5 43, 22 44, 20 44 L 10 44 C 8 44, 6.5 43, 6 41 Z" fill="#F2FAFC" stroke="#2B2350" stroke-width="3.6" stroke-linejoin="round"/>
+      <!-- Milo brown drink -->
+      <path d="M 4.5 15 L 25.5 15 L 22.5 40.5 L 7.5 40.5 Z" fill="#6E3F24"/>
+      <path d="M 4.5 14 L 25.5 14 L 25 19.5 L 5 19.5 Z" fill="#A56D49"/>
+      <!-- Ice cubes -->
+      <rect x="6.5" y="16" width="7.5" height="7" rx="1.5" fill="#E3F4FA" stroke="#2B2350" stroke-width="2" transform="rotate(-10 10 19.5)"/>
+      <rect x="16" y="18" width="7" height="6.5" rx="1.5" fill="#E3F4FA" stroke="#2B2350" stroke-width="2" transform="rotate(14 19.5 21)"/>
+      <!-- Crisp flat glass shine stripe -->
+      <path d="M 7.5 10 L 9.5 36" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+      <!-- Cup rim -->
+      <path d="M 0 5 L 30 5" stroke="#2B2350" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <!-- Pango paw holding Milo -->
+    <path d="M 88 172 C 99 170, 114 172, 116 182 C 117 190, 106 194, 90 191" fill="#E0703A" stroke="#2B2350" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Friend's Iced Milo cup (right, tilted left) -->
+    <g transform="translate(150 153) rotate(-13 15 22)">
+      <!-- Green straw -->
+      <path d="M 12 4 L 8 -14" stroke="#2B2350" stroke-width="7.2" stroke-linecap="round"/>
+      <path d="M 12 4 L 8 -14" stroke="#5CC28C" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- Clear cup -->
+      <path d="M 2 5 L 28 5 L 24 41 C 23.5 43, 22 44, 20 44 L 10 44 C 8 44, 6.5 43, 6 41 Z" fill="#F2FAFC" stroke="#2B2350" stroke-width="3.6" stroke-linejoin="round"/>
+      <!-- Milo brown drink -->
+      <path d="M 4.5 15 L 25.5 15 L 22.5 40.5 L 7.5 40.5 Z" fill="#6E3F24"/>
+      <path d="M 4.5 14 L 25.5 14 L 25 19.5 L 5 19.5 Z" fill="#A56D49"/>
+      <!-- Ice cubes -->
+      <rect x="6.5" y="17.5" width="7" height="6.5" rx="1.5" fill="#E3F4FA" stroke="#2B2350" stroke-width="2" transform="rotate(10 10 20.5)"/>
+      <rect x="15.5" y="15.5" width="7.5" height="7" rx="1.5" fill="#E3F4FA" stroke="#2B2350" stroke-width="2" transform="rotate(-12 19 19)"/>
+      <!-- Crisp flat glass shine stripe -->
+      <path d="M 22.5 10 L 20.5 36" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+      <!-- Cup rim -->
+      <path d="M 0 5 L 30 5" stroke="#2B2350" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <!-- Friend paw holding Milo -->
+    <path d="M 200 174 C 190 172, 176 174, 174 183 C 173 190, 184 194, 198 191" fill="#A6A8E8" stroke="#2B2350" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ===== FALLEN, TILTED, CRACKED CAN TAHAN IRON PLATE ON FLOOR ===== -->
+  <g>
+    <!-- Small chipped slate iron shard lying beside the plate -->
+    <polygon points="73,241 81,237 83,245 75,247" fill="#4A4F63" stroke="#2B2350" stroke-width="2.8" stroke-linejoin="round"/>
+
+    <g transform="translate(83 215) rotate(9 60 21)">
+      <!-- Heavy iron bevel -->
+      <rect x="0" y="5" width="120" height="42" rx="8" fill="#33374A" stroke="#2B2350" stroke-width="4.2"/>
+      <!-- Main slate iron plate -->
+      <rect x="0" y="0" width="120" height="40" rx="8" fill="#4A4F63" stroke="#2B2350" stroke-width="4.2"/>
+      <!-- Light top highlight -->
+      <path d="M 9 6 L 111 6" stroke="#757C96" stroke-width="3.6" stroke-linecap="round"/>
+      <!-- 4 rivets -->
+      <circle cx="10" cy="10" r="3" fill="#8C93AD" stroke="#2B2350" stroke-width="2.2"/>
+      <circle cx="110" cy="10" r="3" fill="#8C93AD" stroke="#2B2350" stroke-width="2.2"/>
+      <circle cx="10" cy="30" r="3" fill="#8C93AD" stroke="#2B2350" stroke-width="2.2"/>
+      <circle cx="110" cy="30" r="3" fill="#8C93AD" stroke="#2B2350" stroke-width="2.2"/>
+      <!-- Bold cream block text cleanly split across the crack (100% legible!) -->
+      <text x="31" y="25.5" text-anchor="middle" fill="#FFF8EC" font-size="13.5" font-weight="900" letter-spacing="0.4" font-family="'Titan One', 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif">CAN</text>
+      <text x="84" y="26.5" text-anchor="middle" fill="#FFF8EC" font-size="13.5" font-weight="900" letter-spacing="0.4" font-family="'Titan One', 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif">TAHAN</text>
+      <!-- Jagged crack cleanly splitting the empty space between CAN and TAHAN -->
+      <path d="M 52 0 L 56 10 L 50 20 L 55 30 L 51 41" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 56 10 L 61 13" fill="none" stroke="#2B2350" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M 54.5 2 L 58 10 L 52.5 20 L 57 30 L 53.5 39" fill="none" stroke="#757C96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

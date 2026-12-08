@@ -1,0 +1,101 @@
+.pango-svg {
+  display: block;
+  overflow: visible;
+  user-select: none;
+}
+
+/* Subtle idle breathing for armoured and wingman only */
+.pango-breathe {
+  transform-box: view-box;
+  transform-origin: 140px 242px;
+  animation: pango-breathe 3s ease-in-out infinite;
+}
+
+@keyframes pango-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+
+/* Win pose: CAN TAHAN iron plate drops from Pango's back, rotates ~20deg, bounces once (~900ms) */
+.pango-plate-dropping {
+  transform-box: view-box;
+  transform-origin: 142px 236px;
+  animation: pango-plate-drop 900ms cubic-bezier(0.28, 0.08, 0.25, 1) forwards;
+}
+
+@keyframes pango-plate-drop {
+  0% {
+    transform: translate(-56px, -112px) rotate(-22deg);
+    opacity: 1;
+  }
+  38% {
+    transform: translate(0px, 3px) rotate(4deg);
+    opacity: 1;
+  }
+  56% {
+    transform: translate(5px, -17px) rotate(-6deg);
+    opacity: 1;
+  }
+  74% {
+    transform: translate(0px, 2px) rotate(2deg);
+    opacity: 1;
+  }
+  86% {
+    transform: translate(0px, -2px) rotate(-1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* CLANG! burst pops on impact for ~600ms inside the 900ms sequence */
+.pango-clang-burst {
+  transform-box: view-box;
+  transform-origin: 142px 206px;
+  opacity: 0;
+  animation: pango-clang-pop 900ms ease-out forwards;
+}
+
+@keyframes pango-clang-pop {
+  0%,
+  34% {
+    opacity: 0;
+    transform: scale(0.45) translateY(10px);
+  }
+  44% {
+    opacity: 1;
+    transform: scale(1.12) translateY(-4px);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.02) translateY(-2px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92) translateY(-8px);
+  }
+}
+
+/* Reduced motion: show clean end state with no animation */
+@media (prefers-reduced-motion: reduce) {
+  .pango-breathe,
+  .pango-plate-dropping,
+  .pango-clang-burst {
+    animation: none !important;
+  }
+
+  .pango-clang-burst {
+    display: none;
+  }
+}

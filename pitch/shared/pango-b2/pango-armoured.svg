@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 230" width="280" height="230" role="img" aria-label="Pango the Sunda pangolin slumped under a heavy iron CAN TAHAN plate">
+  <defs>
+    <clipPath id="pango-armoured-clip">
+      <path d="M 0 -168 C 38 -168 56 -140 60 -104 C 66 -62 64 -18 0 -18 C -64 -18 -66 -62 -60 -104 C -56 -140 -38 -168 0 -168 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Ground shadow -->
+  <ellipse cx="140" cy="206" rx="82" ry="13" fill="#2B2350" fill-opacity="0.12" />
+
+  <g id="pango-armoured" transform="translate(144, 202)">
+    <!-- Curled scaly tail peeking left -->
+    <g id="tail">
+      <path d="M -42 -26 C -76 -22 -102 -40 -99 -72 C -96 -88 -80 -90 -73 -76 C -68 -66 -70 -53 -52 -46 C -44 -43 -40 -42 -38 -36 Z"
+        fill="#E0703A" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M -44 -27 C -72 -25 -93 -39 -96 -64 C -88 -50 -67 -37 -44 -36 Z" fill="#B9542A" />
+      <!-- Tail shingle arcs -->
+      <path d="M -56 -47 C -63 -41 -65 -31 -58 -26" fill="none" stroke="#2B2350" stroke-width="3.2" stroke-linecap="round" />
+      <path d="M -73 -52 C -81 -47 -84 -38 -77 -32" fill="none" stroke="#2B2350" stroke-width="3.2" stroke-linecap="round" />
+      <path d="M -84 -65 C -92 -63 -97 -56 -92 -49" fill="none" stroke="#2B2350" stroke-width="3.2" stroke-linecap="round" />
+      <path d="M -83 -77 C -90 -79 -95 -74 -93 -67" fill="none" stroke="#2B2350" stroke-width="3" stroke-linecap="round" />
+    </g>
+
+    <!-- Stubby plush feet -->
+    <g id="feet">
+      <rect x="-42" y="-22" width="30" height="22" rx="11" fill="#B9542A" stroke="#2B2350" stroke-width="4.6" />
+      <path d="M -33 -5 L -33 -1 M -24 -4 L -24 0" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" />
+      <rect x="12" y="-22" width="30" height="22" rx="11" fill="#B9542A" stroke="#2B2350" stroke-width="4.6" />
+      <path d="M 21 -4 L 21 0 M 30 -5 L 30 -1" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" />
+    </g>
+
+    <!-- Slumped plush pangolin body -->
+    <g id="body" transform="translate(0, 8)">
+      <!-- Cute distinct rounded pangolin ears -->
+      <ellipse cx="-52" cy="-120" rx="12" ry="13" transform="rotate(-24 -52 -120)" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" />
+      <ellipse cx="-51" cy="-119" rx="5.5" ry="6.5" transform="rotate(-24 -51 -119)" fill="#B9542A" />
+      <ellipse cx="52" cy="-120" rx="12" ry="13" transform="rotate(24 52 -120)" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" />
+      <ellipse cx="51" cy="-119" rx="5.5" ry="6.5" transform="rotate(24 51 -119)" fill="#B9542A" />
+
+      <!-- Clipped body interior: base + overlapping rounded scale shingles + cream front -->
+      <g clip-path="url(#pango-armoured-clip)">
+        <!-- Base terracotta body -->
+        <rect x="-75" y="-175" width="150" height="165" fill="#E0703A" />
+        <!-- Right-side flat cel-shade -->
+        <path d="M 35 -168 C 56 -140 64 -100 66 -60 C 66 -26 48 -18 22 -18 C 44 -28 50 -62 47 -104 C 44 -134 36 -154 24 -168 Z" fill="#B9542A" />
+
+        <!-- Row 4 (lower flank shingles) -->
+        <path d="M -68 -66 L -30 -66 L -30 -44 C -30 -32 -40 -26 -49 -26 C -58 -26 -68 -32 -68 -44 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.2" />
+        <path d="M -64 -38 C -56 -30 -42 -30 -34 -38" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M 30 -66 L 68 -66 L 68 -44 C 68 -32 58 -26 49 -26 C 40 -26 30 -32 30 -44 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.2" />
+        <path d="M 34 -38 C 42 -30 56 -30 64 -38" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+        <!-- Row 3 (mid shoulder/cheek shingles overlapping Row 4) -->
+        <path d="M -68 -102 L -32 -102 L -32 -76 C -32 -64 -41 -58 -50 -58 C -59 -58 -68 -64 -68 -76 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.2" />
+        <path d="M -63 -69 C -56 -62 -44 -62 -37 -69" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M 32 -102 L 68 -102 L 68 -76 C 68 -64 59 -58 50 -58 C 41 -58 32 -64 32 -76 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.2" />
+        <path d="M 37 -69 C 44 -62 56 -62 63 -69" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+        <!-- Cream face and plump belly patch -->
+        <path d="M 0 -124 C 28 -124 44 -108 44 -86 C 44 -68 38 -56 42 -40 C 44 -26 26 -18 0 -18 C -26 -18 -44 -26 -42 -40 C -38 -56 -44 -68 -44 -86 C -44 -108 -28 -124 0 -124 Z"
+          fill="#F6D9B8" stroke="#2B2350" stroke-width="3.2" />
+
+        <!-- Row 2: Forehead overlapping rounded shingles (painted over cream top) -->
+        <!-- Outer forehead shingles -->
+        <path d="M -66 -138 L -28 -138 L -28 -116 C -28 -104 -38 -98 -47 -98 C -56 -98 -66 -104 -66 -116 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+        <path d="M -60 -108 C -53 -101 -41 -101 -34 -108" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M 28 -138 L 66 -138 L 66 -116 C 66 -104 56 -98 47 -98 C 38 -98 28 -104 28 -116 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+        <path d="M 34 -108 C 41 -101 53 -101 60 -108" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+        <!-- Inner forehead shingles -->
+        <path d="M -42 -152 L -6 -152 L -6 -126 C -6 -113 -15 -107 -24 -107 C -33 -107 -42 -113 -42 -126 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+        <path d="M -36 -118 C -30 -111 -18 -111 -12 -118" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M 6 -152 L 42 -152 L 42 -126 C 42 -113 33 -107 24 -107 C 15 -107 6 -113 6 -126 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+        <path d="M 12 -118 C 18 -111 30 -111 36 -118" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+        <!-- Center forehead iconic pangolin V-shingle -->
+        <path d="M -18 -150 L 18 -150 L 18 -126 C 18 -112 7 -103 0 -101 C -7 -103 -18 -112 -18 -126 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" stroke-linejoin="round" />
+        <path d="M -13 -118 C -7 -110 -3 -106 0 -105 C 3 -106 7 -110 13 -118" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+
+        <!-- Row 1: Crown top overlapping shingles (painted over Row 2) -->
+        <path d="M -52 -174 L -12 -174 L -12 -150 C -12 -139 -22 -133 -32 -133 C -42 -133 -52 -139 -52 -150 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+        <path d="M -45 -144 C -38 -137 -26 -137 -19 -144" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M 12 -174 L 52 -174 L 52 -150 C 52 -139 42 -133 32 -133 C 22 -133 12 -139 12 -150 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+        <path d="M 19 -144 C 26 -137 38 -137 45 -144" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+        <!-- Top center crown tile -->
+        <path d="M -22 -176 L 22 -176 L 22 -155 C 22 -143 11 -137 0 -137 C -11 -137 -22 -143 -22 -155 Z" fill="#E0703A" stroke="#2B2350" stroke-width="3.4" />
+        <path d="M -15 -147 C -8 -141 8 -141 15 -147" fill="none" stroke="#B9542A" stroke-width="4.5" stroke-linecap="round" />
+      </g>
+
+      <!-- Crisp thick outer body silhouette -->
+      <path d="M 0 -168 C 38 -168 56 -140 60 -104 C 66 -62 64 -18 0 -18 C -64 -18 -66 -62 -60 -104 C -56 -140 -38 -168 0 -168 Z"
+        fill="none" stroke="#2B2350" stroke-width="4.6" stroke-linejoin="round" />
+
+      <!-- Soft blush -->
+      <ellipse cx="-30" cy="-78" rx="7.5" ry="4.2" fill="#F2A07B" />
+      <ellipse cx="30" cy="-78" rx="7.5" ry="4.2" fill="#F2A07B" />
+
+      <!-- Big glossy eyes (gently half-lidded: sympathetic & weary, NOT angry!) -->
+      <g id="eyes-armoured">
+        <ellipse cx="-22" cy="-91" rx="10.5" ry="11" fill="#2B2350" />
+        <circle cx="-25.2" cy="-91" r="3.6" fill="#FFFFFF" />
+        <circle cx="-18.6" cy="-85.5" r="1.7" fill="#FFFFFF" />
+        <!-- Soft outer-drooping weary half-lid left -->
+        <path d="M -34 -95 Q -22 -97 -10 -96 L -10 -105 L -34 -105 Z" fill="#F6D9B8" />
+        <path d="M -33 -94.5 Q -22 -97.5 -11 -96" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round" />
+
+        <ellipse cx="22" cy="-91" rx="10.5" ry="11" fill="#2B2350" />
+        <circle cx="18.8" cy="-91" r="3.6" fill="#FFFFFF" />
+        <circle cx="25.4" cy="-85.5" r="1.7" fill="#FFFFFF" />
+        <!-- Soft outer-drooping weary half-lid right -->
+        <path d="M 10 -96 Q 22 -97 34 -95 L 34 -105 L 10 -105 Z" fill="#F6D9B8" />
+        <path d="M 11 -96 Q 22 -97.5 33 -94.5" fill="none" stroke="#2B2350" stroke-width="3.6" stroke-linecap="round" />
+      </g>
+
+      <!-- Short pointed pangolin snout (soft conical contour + rounded triangle nose) -->
+      <g id="snout">
+        <path d="M -9 -84 Q 0 -70 9 -84 Q 0 -80 -9 -84 Z" fill="#E7C298" />
+        <path d="M -8 -83 Q -5 -74 0 -72 Q 5 -74 8 -83" fill="none" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M -4.8 -77.5 Q 0 -80 4.8 -77.5 Q 3.2 -72 0 -71.5 Q -3.2 -72 -4.8 -77.5 Z" fill="#2B2350" />
+        <circle cx="-1.3" cy="-76.2" r="1.1" fill="#FFF8EC" />
+        <!-- Small sympathetic weary mouth -->
+        <path d="M -5 -66 Q 0 -67.5 5 -66" fill="none" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" />
+      </g>
+
+      <!-- One small sweat drop on right temple -->
+      <path d="M 45 -112 C 45 -112 51.5 -103.5 51.5 -99.5 A 6.5 6.5 0 1 1 38.5 -99.5 C 38.5 -103.5 45 -112 45 -112 Z"
+        fill="#8FD3F4" stroke="#2B2350" stroke-width="3.2" stroke-linejoin="round" />
+      <circle cx="43.2" cy="-100.5" r="1.7" fill="#FFFFFF" />
+
+      <!-- Shoulder straps tucked neatly behind heavy iron plate -->
+      <path d="M -45 -72 L -39 -56" stroke="#2B2350" stroke-width="10" stroke-linecap="round" />
+      <path d="M -45 -72 L -39 -56" stroke="#343849" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M 45 -74 L 39 -58" stroke="#2B2350" stroke-width="10" stroke-linecap="round" />
+      <path d="M 45 -74 L 39 -58" stroke="#343849" stroke-width="4.5" stroke-linecap="round" />
+
+      <!-- Clunky slate iron CAN TAHAN plate across front-top/chest, slightly crooked -->
+      <g id="plate-armoured" transform="translate(0, -39) rotate(-4.5)">
+        <!-- Thick 3D cast-iron bottom edge -->
+        <rect x="-70" y="-21" width="140" height="50" rx="10" fill="#343849" stroke="#2B2350" stroke-width="4.6" />
+        <!-- Main slate iron front slab -->
+        <rect x="-70" y="-27" width="140" height="48" rx="10" fill="#4A4F63" stroke="#2B2350" stroke-width="4.6" />
+        <!-- Crisp top & left bevel highlight -->
+        <path d="M -60 -21 L 60 -21" stroke="#7A829E" stroke-width="3.4" stroke-linecap="round" />
+        <path d="M -64 -16 L -64 11" stroke="#666E88" stroke-width="2.4" stroke-linecap="round" />
+        <!-- 4 chunky iron rivets tucked in corners -->
+        <circle cx="-59" cy="-16" r="3.2" fill="#959CB5" stroke="#2B2350" stroke-width="2.1" />
+        <circle cx="59" cy="-16" r="3.2" fill="#959CB5" stroke="#2B2350" stroke-width="2.1" />
+        <circle cx="-59" cy="10" r="3.2" fill="#959CB5" stroke="#2B2350" stroke-width="2.1" />
+        <circle cx="59" cy="10" r="3.2" fill="#959CB5" stroke="#2B2350" stroke-width="2.1" />
+        <!-- 100% unobstructed bold cream block letters -->
+        <text x="0" y="3.5" text-anchor="middle" fill="#FFF8EC" font-size="16" font-weight="900" letter-spacing="0.8" font-family="'Titan One', 'Fredoka', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif">CAN TAHAN</text>
+      </g>
+
+      <!-- Stubby plush paws gripping the outer rim of the heavy plate (clear of all letters!) -->
+      <g id="arms-armoured">
+        <rect x="-80" y="-52" width="21" height="23" rx="10.5" transform="rotate(14 -69.5 -40.5)" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" />
+        <path d="M -63 -37 L -60 -36 M -64 -43 L -61 -42" stroke="#2B2350" stroke-width="2.4" stroke-linecap="round" />
+        <rect x="59" y="-58" width="21" height="23" rx="10.5" transform="rotate(-14 69.5 -46.5)" fill="#E0703A" stroke="#2B2350" stroke-width="4.6" />
+        <path d="M 63 -42 L 60 -41 M 64 -48 L 61 -47" stroke="#2B2350" stroke-width="2.4" stroke-linecap="round" />
+      </g>
+    </g>
+  </g>
+</svg>
