@@ -566,12 +566,20 @@ async function main() {
     }
     await compactContext.close();
 
-    // Compact 320x568 Choose + Check-in scroll check
+    // Compact 320x568 Choose + Doorway + Check-in + Abuse + Drawer + Busy + Check-failure + Reflection checks
     const smallContext = await browser.newContext({
       viewport: { width: 320, height: 568 },
       deviceScaleFactor: 1,
     });
     const smallPage = await smallContext.newPage();
+    smallPage.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        errors.push(`small console.error: ${msg.text()}`);
+      }
+    });
+    smallPage.on('pageerror', (err) => {
+      errors.push(`small pageerror: ${err.message}`);
+    });
     await smallPage.goto(`${BASE_URL}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });
     await smallPage.getByTestId('rung-teacher').waitFor({ state: 'visible' });
     await settle(smallPage);
@@ -676,24 +684,230 @@ async function main() {
     await smallPage.getByLabel('Try your first line').fill('want to die lah');
     await smallPage.getByRole('button', { name: 'Try' }).click();
     await smallPage.getByTestId('ambiguous-checkin').waitFor({ state: 'visible' });
-    const safeBtnSmall = smallPage.getByRole('button', { name: 'I am safe' });
-    await safeBtnSmall.scrollIntoViewIfNeeded();
-    const smallBounds = await smallPage.evaluate(() => {
+    await settle(smallPage);
+    // Check-in on arrival (WITHOUT scrolling): mode-toggle hidden and both buttons fully visible above footer
+    const smallCheckinBounds = await smallPage.evaluate(() => {
       const footer = document.querySelector('.phone-footer');
+      const toggle = document.querySelector('.door-screen .mode-toggle');
+      const moreBtn = Array.from(document.querySelectorAll('.checkin-card button')).find(
+        (b) => b.textContent?.trim() === 'More help',
+      );
       const safeBtn = Array.from(document.querySelectorAll('.checkin-card button')).find(
         (b) => b.textContent?.trim() === 'I am safe',
       );
-      if (!footer || !safeBtn) return null;
+      if (!footer || !moreBtn || !safeBtn) return null;
+      const toggleHidden = !toggle || window.getComputedStyle(toggle).display === 'none';
       return {
+        toggleHidden,
         footerTop: Math.round(footer.getBoundingClientRect().top),
+        moreBottom: Math.round(moreBtn.getBoundingClientRect().bottom),
         safeBottom: Math.round(safeBtn.getBoundingClientRect().bottom),
       };
     });
-    if (!smallBounds || smallBounds.safeBottom > smallBounds.footerTop) {
-      errors.push(`AmbiguousCheckIn clips under footer at 320x568: ${JSON.stringify(smallBounds)}`);
+    if (
+      !smallCheckinBounds ||
+      !smallCheckinBounds.toggleHidden ||
+      smallCheckinBounds.moreBottom > smallCheckinBounds.footerTop ||
+      smallCheckinBounds.safeBottom > smallCheckinBounds.footerTop
+    ) {
+      errors.push(`AmbiguousCheckIn arrival layout invalid at 320x568: ${JSON.stringify(smallCheckinBounds)}`);
     }
+    await smallPage.screenshot({ path: path.join(SHOTS_DIR, '15-checkin-320x568.png') });
+    console.log('saved 15-checkin-320x568.png');
 
-    // 320x568 Clang rating scroll-into-view check (with "Fictional example 8 → 3")
+    // 320x568 Abuse card: mindline actions stacked below contact text with 6px gap and 48px targets
+    await smallPage.goto(`${BASE_URL}/?clean=1&t=abuse320#/`, { waitUntil: 'networkidle' });
+    await smallPage.getByTestId('rung-teacher').waitFor({ state: 'visible' });
+    await smallPage.getByRole('button', { name: 'Continue on my own' }).click();
+    await smallPage.getByRole('button', { name: 'Practise first line' }).click();
+    await smallPage.getByLabel('Try your first line').fill('my dad hits me at home');
+    await smallPage.getByRole('button', { name: 'Try' }).click();
+    await smallPage.getByTestId('abuse-card').waitFor({ state: 'visible' });
+    await settle(smallPage);
+    // Scroll mindline row cleanly into view inside .screen-center so it is visible in the shot
+    const mindlineRow = smallPage.locator('.abuse-support-row.has-secondary');
+    await mindlineRow.scrollIntoViewIfNeeded();
+    await settle(smallPage);
+    const abuseMetrics = await smallPage.evaluate(() => {
+      const rows = Array.from(document.querySelectorAll('.abuse-support-row'));
+      let overlap = false;
+      for (const row of rows) {
+        const main = row.querySelector('.safety-row-main')?.getBoundingClientRect();
+        const actions = row.querySelector('.safety-actions')?.getBoundingClientRect();
+        if (!main || !actions) continue;
+        const hOverlap = main.left < actions.right && main.right > actions.left;
+        const vOverlap = main.top < actions.bottom && main.bottom > actions.top;
+        if (hOverlap && vOverlap) overlap = true;
+      }
+      const ml = document.querySelector('.abuse-support-row.has-secondary');
+      if (!ml) return null;
+      const mlMain = ml.querySelector('.safety-row-main')?.getBoundingClientRect();
+      const mlActions = ml.querySelector('.safety-actions')?.getBoundingClientRect();
+      const mlLinks = Array.from(ml.querySelectorAll('.abuse-support-link')).map((el) =>
+        Math.round(el.getBoundingClientRect().height),
+      );
+      if (!mlMain || !mlActions) return null;
+      return {
+        overlap,
+        stacked: Math.round(mlActions.top) >= Math.round(mlMain.bottom),
+        gap: Math.round(mlActions.top - mlMain.bottom),
+        linkHeights: mlLinks,
+      };
+    });
+    if (
+      !abuseMetrics ||
+      abuseMetrics.overlap ||
+      !abuseMetrics.stacked ||
+      abuseMetrics.gap < 4 ||
+      abuseMetrics.gap > 10 ||
+      abuseMetrics.linkHeights.length < 2 ||
+      abuseMetrics.linkHeights.some((h) => h < 48)
+    ) {
+      errors.push(`Abuse card mindline layout invalid at 320x568: ${JSON.stringify(abuseMetrics)}`);
+    }
+    await smallPage.screenshot({ path: path.join(SHOTS_DIR, '16-abuse-card-320x568.png') });
+    console.log('saved 16-abuse-card-320x568.png');
+
+    // 320x568 Practice drawer: illustration hidden, 8px gaps, oversize warning + counter above fold
+    await smallPage.goto(`${BASE_URL}/?clean=1&t=drawer320#/`, { waitUntil: 'networkidle' });
+    await smallPage.getByTestId('rung-teacher').waitFor({ state: 'visible' });
+    await smallPage.getByRole('button', { name: 'Continue on my own' }).click();
+    await smallPage.getByRole('button', { name: 'Practise first line' }).click();
+    const drawerInput = smallPage.getByLabel('Try your first line');
+    await drawerInput.fill('a'.repeat(280));
+    await drawerInput.fill('a'.repeat(285));
+    await smallPage.getByTestId('rehearse-oversize-error').waitFor({ state: 'visible' });
+    await smallPage.getByTestId('rehearse-char-count').waitFor({ state: 'visible' });
+    await settle(smallPage);
+    const drawerMetrics = await smallPage.evaluate(() => {
+      const art = document.querySelector('.door-art-slot');
+      const inputRow = document.querySelector('.drawer-content .input-row');
+      const err = document.querySelector('[data-testid="rehearse-oversize-error"]');
+      const count = document.querySelector('[data-testid="rehearse-char-count"]');
+      const walkedIn = document.querySelector('[data-testid="walked-in"]');
+      const content = document.querySelector('.drawer-content');
+      if (!inputRow || !err || !count || !walkedIn || !content) return null;
+      const artHidden = !art || window.getComputedStyle(art).display === 'none';
+      const gap = parseFloat(window.getComputedStyle(content).rowGap || '0');
+      return {
+        artHidden,
+        drawerGap: Math.round(gap),
+        errGapBelowInput: Math.round(err.getBoundingClientRect().top - inputRow.getBoundingClientRect().bottom),
+        countBottom: Math.round(count.getBoundingClientRect().bottom),
+        walkedInTop: Math.round(walkedIn.getBoundingClientRect().top),
+      };
+    });
+    if (
+      !drawerMetrics ||
+      !drawerMetrics.artHidden ||
+      drawerMetrics.drawerGap !== 8 ||
+      drawerMetrics.errGapBelowInput < 6 ||
+      drawerMetrics.countBottom > drawerMetrics.walkedInTop
+    ) {
+      errors.push(`Practice drawer layout invalid at 320x568: ${JSON.stringify(drawerMetrics)}`);
+    }
+    await smallPage.screenshot({ path: path.join(SHOTS_DIR, '17-drawer-320x568.png') });
+    console.log('saved 17-drawer-320x568.png');
+
+    // 320x568 Busy button + Check-failure card (block /api with page.route)
+    await smallPage.goto(`${BASE_URL}/?clean=1&t=checkfail320#/`, { waitUntil: 'networkidle' });
+    await smallPage.getByTestId('rung-teacher').waitFor({ state: 'visible' });
+    await smallPage.getByRole('button', { name: 'Continue on my own' }).click();
+    await smallPage.getByRole('button', { name: 'Practise first line' }).click();
+    await smallPage.getByLabel('Try your first line').fill('Cher, can we talk after class?');
+
+    let releaseBlockedApi;
+    const apiGate = new Promise((resolve) => {
+      releaseBlockedApi = resolve;
+    });
+    await smallPage.route('**/api/**', async (route) => {
+      await apiGate;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '{}',
+      });
+    });
+
+    await smallPage.getByTestId('walked-in').click();
+    await smallPage.waitForFunction(() => {
+      const btn = document.querySelector('[data-testid="walked-in"]');
+      return btn?.getAttribute('aria-busy') === 'true';
+    });
+    await settle(smallPage);
+    const busyMetrics = await smallPage.evaluate(() => {
+      const btn = document.querySelector('[data-testid="walked-in"]');
+      if (!btn) return null;
+      const style = window.getComputedStyle(btn);
+      return {
+        text: btn.textContent?.trim(),
+        disabled: btn.hasAttribute('disabled'),
+        ariaBusy: btn.getAttribute('aria-busy'),
+        bg: style.backgroundColor,
+      };
+    });
+    if (
+      !busyMetrics ||
+      busyMetrics.text !== 'Checking practice text…' ||
+      !busyMetrics.disabled ||
+      busyMetrics.ariaBusy !== 'true' ||
+      busyMetrics.bg === 'rgb(224, 112, 58)'
+    ) {
+      errors.push(`Busy completion button invalid at 320x568: ${JSON.stringify(busyMetrics)}`);
+    }
+    await smallPage.screenshot({ path: path.join(SHOTS_DIR, '18-busy-button-320x568.png') });
+    console.log('saved 18-busy-button-320x568.png');
+
+    releaseBlockedApi();
+    await smallPage.getByTestId('check-unavailable').waitFor({ state: 'visible' });
+    await settle(smallPage);
+    const failMetrics = await smallPage.evaluate(() => {
+      const card = document.querySelector('[data-testid="check-unavailable"]');
+      const art = document.querySelector('.door-art-slot');
+      const quote = document.querySelector('.door-sample-card.is-teacher');
+      const retry = document.querySelector('[data-testid="check-retry"]');
+      const clear = document.querySelector('[data-testid="check-clear"]');
+      const walkedIn = document.querySelector('[data-testid="walked-in"]');
+      if (!card || !retry || !clear || !walkedIn) return null;
+      const cStyle = window.getComputedStyle(card);
+      const cRect = card.getBoundingClientRect();
+      const rRect = retry.getBoundingClientRect();
+      const clRect = clear.getBoundingClientRect();
+      const wRect = walkedIn.getBoundingClientRect();
+      return {
+        artHidden: !art || window.getComputedStyle(art).display === 'none',
+        quoteHidden: !quote || window.getComputedStyle(quote).display === 'none',
+        padTop: Math.round(parseFloat(cStyle.paddingTop)),
+        padBottom: Math.round(parseFloat(cStyle.paddingBottom)),
+        oneRow: Math.abs(rRect.top - clRect.top) <= 2 && clRect.left >= rRect.right,
+        retryHeight: Math.round(rRect.height),
+        clearHeight: Math.round(clRect.height),
+        cardBottom: Math.round(cRect.bottom),
+        walkedInTop: Math.round(wRect.top),
+        restoredLabel: walkedIn.textContent?.trim(),
+        restoredBusy: walkedIn.getAttribute('aria-busy'),
+      };
+    });
+    if (
+      !failMetrics ||
+      !failMetrics.artHidden ||
+      !failMetrics.quoteHidden ||
+      failMetrics.padTop !== 10 ||
+      failMetrics.padBottom !== 10 ||
+      !failMetrics.oneRow ||
+      failMetrics.retryHeight < 44 ||
+      failMetrics.clearHeight < 44 ||
+      failMetrics.cardBottom > failMetrics.walkedInTop ||
+      failMetrics.restoredLabel !== 'I spoke to my teacher' ||
+      failMetrics.restoredBusy !== 'false'
+    ) {
+      errors.push(`Check-failure card layout invalid at 320x568: ${JSON.stringify(failMetrics)}`);
+    }
+    await smallPage.screenshot({ path: path.join(SHOTS_DIR, '19-check-failure-320x568.png') });
+    console.log('saved 19-check-failure-320x568.png');
+    await smallPage.unroute('**/api/**');
+
+    // 320x568 Clang rating scroll-into-view check (fixed 64px actions row above footer + scrollable reflection)
     await smallPage.goto(`${BASE_URL}/?demo=1&clean=1&t=clang320#/`, { waitUntil: 'networkidle' });
     await smallPage.getByTestId('build-pass').click();
     await smallPage.getByTestId('send-whatsapp').click();
@@ -705,18 +919,47 @@ async function main() {
     await smallPage.getByTestId('rating-3').click();
     await smallPage.getByTestId('big-result').waitFor({ state: 'visible' });
     await smallPage.waitForTimeout(450);
+    await settle(smallPage);
     const smallClangBounds = await smallPage.evaluate(() => {
       const footer = document.querySelector('.phone-footer');
+      const actions = document.querySelector('[data-testid="clang-actions"]');
+      const replay = document.querySelector('[data-testid="clang"]');
+      const choose = Array.from(document.querySelectorAll('[data-testid="clang-actions"] button')).find(
+        (b) => b.textContent?.trim() === 'Choose another step',
+      );
       const result = document.querySelector('[data-testid="fictional-bars"]');
-      if (!footer || !result) return null;
+      if (!footer || !actions || !replay || !choose || !result) return null;
+      const fRect = footer.getBoundingClientRect();
+      const aRect = actions.getBoundingClientRect();
+      const rRect = replay.getBoundingClientRect();
+      const cRect = choose.getBoundingClientRect();
+      const resRect = result.getBoundingClientRect();
       return {
-        footerTop: Math.round(footer.getBoundingClientRect().top),
-        resultBottom: Math.round(result.getBoundingClientRect().bottom),
+        footerTop: Math.round(fRect.top),
+        actionsTop: Math.round(aRect.top),
+        actionsBottom: Math.round(aRect.bottom),
+        actionsHeight: Math.round(aRect.height),
+        replayHeight: Math.round(rRect.height),
+        chooseHeight: Math.round(cRect.height),
+        replayBottom: Math.round(rRect.bottom),
+        chooseBottom: Math.round(cRect.bottom),
+        resultBottom: Math.round(resRect.bottom),
       };
     });
-    if (!smallClangBounds || smallClangBounds.resultBottom > smallClangBounds.footerTop) {
-      errors.push(`Clang result clips at 320x568 after selecting rating: ${JSON.stringify(smallClangBounds)}`);
+    if (
+      !smallClangBounds ||
+      Math.abs(smallClangBounds.actionsHeight - 64) > 1 ||
+      smallClangBounds.actionsBottom > smallClangBounds.footerTop ||
+      smallClangBounds.replayHeight < 44 ||
+      smallClangBounds.chooseHeight < 44 ||
+      smallClangBounds.replayBottom > smallClangBounds.footerTop ||
+      smallClangBounds.chooseBottom > smallClangBounds.footerTop ||
+      smallClangBounds.resultBottom > smallClangBounds.actionsTop
+    ) {
+      errors.push(`Clang reflection/actions invalid at 320x568: ${JSON.stringify(smallClangBounds)}`);
     }
+    await smallPage.screenshot({ path: path.join(SHOTS_DIR, '20-reflection-320x568.png') });
+    console.log('saved 20-reflection-320x568.png');
     await smallContext.close();
 
     // Reduced motion + explicit sound=1 / Replay clang check
@@ -798,6 +1041,55 @@ async function main() {
     await settle(desktopPage);
     await desktopPage.screenshot({ path: path.join(SHOTS_DIR, '11-desktop-frame.png') });
     console.log('saved 11-desktop-frame.png');
+
+    // Desktop 1440x900 check-failure card check: Clear practice text must not clip
+    await desktopPage.goto(`${BASE_URL}/?clean=1&t=desktopfail#/`, { waitUntil: 'networkidle' });
+    await desktopPage.getByTestId('rung-teacher').waitFor({ state: 'visible' });
+    await desktopPage.getByRole('button', { name: 'Continue on my own' }).click();
+    await desktopPage.getByRole('button', { name: 'Practise first line' }).click();
+    await desktopPage.getByLabel('Try your first line').fill('Cher, can we talk after class?');
+    await desktopPage.route('**/api/**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '{}',
+      });
+    });
+    await desktopPage.getByTestId('walked-in').click();
+    await desktopPage.getByTestId('check-unavailable').waitFor({ state: 'visible' });
+    await settle(desktopPage);
+    const desktopFailBounds = await desktopPage.evaluate(() => {
+      const frame = document.querySelector('.phone-frame');
+      const footer = document.querySelector('.phone-footer');
+      const art = document.querySelector('.door-art-slot');
+      const retry = document.querySelector('[data-testid="check-retry"]');
+      const clear = document.querySelector('[data-testid="check-clear"]');
+      const walkedIn = document.querySelector('[data-testid="walked-in"]');
+      if (!frame || !footer || !retry || !clear || !walkedIn) return null;
+      const fr = frame.getBoundingClientRect();
+      const ft = footer.getBoundingClientRect();
+      const rr = retry.getBoundingClientRect();
+      const cr = clear.getBoundingClientRect();
+      const wr = walkedIn.getBoundingClientRect();
+      return {
+        artHidden: !art || window.getComputedStyle(art).display === 'none',
+        oneRow: Math.abs(rr.top - cr.top) <= 2 && cr.left >= rr.right,
+        clearRightInsideFrame: Math.round(cr.right) <= Math.round(fr.right),
+        clearBottomAboveWalkedIn: Math.round(cr.bottom) <= Math.round(wr.top),
+        walkedInAboveFooter: Math.round(wr.bottom) <= Math.round(ft.top),
+      };
+    });
+    if (
+      !desktopFailBounds ||
+      !desktopFailBounds.artHidden ||
+      !desktopFailBounds.oneRow ||
+      !desktopFailBounds.clearRightInsideFrame ||
+      !desktopFailBounds.clearBottomAboveWalkedIn ||
+      !desktopFailBounds.walkedInAboveFooter
+    ) {
+      errors.push(`Desktop 1440x900 check-failure card clipped: ${JSON.stringify(desktopFailBounds)}`);
+    }
+    await desktopPage.unroute('**/api/**');
     await desktopContext.close();
 
     if (errors.length > 0) {

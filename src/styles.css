@@ -1522,6 +1522,159 @@ summary:focus-visible,
   color: var(--ink-muted);
 }
 
+/* Doorway polish: check-failure card, busy completion button, draft feedback, abuse card mindline row */
+.door-screen.has-check-error .door-art-slot {
+  display: none;
+}
+
+.door-screen .check-error-card {
+  padding: 10px 14px;
+  gap: 8px;
+}
+
+.door-screen .check-error-text {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--ink);
+  margin: 0;
+}
+
+.door-screen .check-error-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+
+.door-screen .check-error-actions .btn-sm {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+@media (max-width: 340px) {
+  .door-screen .check-error-card {
+    padding: 10px 12px;
+  }
+
+  .door-screen .check-error-actions .btn-sm {
+    padding: 8px 8px;
+    font-size: 13.5px;
+  }
+}
+
+.door-screen .btn-primary:disabled,
+.door-screen .btn-primary.is-busy {
+  background: var(--cream-well);
+  color: var(--ink-muted);
+  border-color: var(--ink-muted);
+  box-shadow: 0 2px 0 var(--ink-muted);
+  cursor: wait;
+  transform: none;
+}
+
+.door-screen .btn-primary:disabled:hover,
+.door-screen .btn-primary.is-busy:hover,
+.door-screen .btn-primary:disabled:active,
+.door-screen .btn-primary.is-busy:active {
+  background: var(--cream-well);
+  color: var(--ink-muted);
+  box-shadow: 0 2px 0 var(--ink-muted);
+  transform: none;
+}
+
+.draft-oversize-error {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0;
+}
+
+.draft-char-count {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.draft-char-count.is-at-limit {
+  color: var(--ink);
+}
+
+.abuse-support-row.has-secondary {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.abuse-support-row.has-secondary .safety-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.abuse-support-row.has-secondary .abuse-support-link {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* Clang screen: fixed 64px action row above footer on standalone phones; Stage keeps in-frame.css layout */
+.clang-scroll {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+  flex: 1 0 auto;
+}
+
+.phone-frame:not(.is-stage) .clang-screen {
+  overflow: hidden;
+  padding: 0;
+  gap: 0;
+}
+
+.phone-frame:not(.is-stage) .clang-screen > .clang-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 20px 12px;
+  gap: 12px;
+}
+
+.phone-frame:not(.is-stage) .clang-screen > .clang-actions {
+  flex: none;
+  height: 64px;
+  margin-top: 0;
+  padding: 6px 20px 10px;
+  align-items: center;
+  background: var(--cream);
+  border-top: 2px solid var(--cream-well);
+}
+
+@media (max-width: 340px) {
+  .phone-frame:not(.is-stage) .clang-screen > .clang-actions {
+    padding: 6px 14px 10px;
+    gap: 8px;
+    grid-template-columns: 0.9fr 1.35fr;
+  }
+
+  .phone-frame:not(.is-stage) .clang-screen > .clang-actions .btn {
+    min-height: 48px;
+    height: 48px;
+    padding: 6px 8px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+}
+
 /* Short phones (<= 600px height, e.g. 320x568): pin BuildPass & Doorway primary actions above footer */
 @media (max-height: 600px) {
   .pass-edit-screen {
@@ -1592,6 +1745,42 @@ summary:focus-visible,
     width: calc(100% - 40px);
     margin: 8px 20px 12px;
     min-height: 48px;
+  }
+
+  .door-screen.has-check-error .door-sample-card.is-teacher {
+    display: none;
+  }
+
+  .door-screen.is-checkin-open .mode-toggle {
+    display: none;
+  }
+
+  .door-screen.is-drawer-open .door-art-slot {
+    display: none;
+  }
+
+  .door-screen.is-drawer-open .door-content-stack {
+    gap: 8px;
+  }
+
+  .door-screen.is-drawer-open .door-sample-card {
+    padding: 10px 14px;
+    gap: 6px;
+  }
+
+  .door-screen .drawer-trigger {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+
+  .door-screen .drawer-content {
+    padding: 8px 14px 10px;
+    gap: 8px;
+  }
+
+  .phone-frame:not(.is-stage) .clang-screen > .clang-scroll {
+    padding: 8px 20px 12px;
+    gap: 8px;
   }
 }
 
