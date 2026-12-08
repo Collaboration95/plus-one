@@ -45,3 +45,4 @@
 - 2026-12-09 00:56 · Astra R8: 49/49 + broad sweep held, but 2 blockers (overlapping translations; rejected drop during pending completion) → R9-S9 structural gate started.
 - 2026-12-09 00:57 · heartbeat · running: R9-S9 structural gate, R8-MT2 media sync · live 200 (main@31e567f, e2e 49/49) · local 200 · keys OK.
 - 2026-12-09 00:59 · MT2 merged (6330d6f): 26 px 'Dramatised demo' over the whole composed timeline, clang audio locked to first cracked-plate frame (demo −0.5 ms, walkthrough −1.0 ms), 2 × 24 px walkthrough callouts · trial: demo 37.20 s 1.85 MB, walkthrough 63.93 s 1.31 MB.
+- 2026-12-09 01:16 · R9 S9 merged (8d20568: structural DoorwayGate — per-revision in-flight set, worst verdict, any input cancels intent, celebrate only when all settle; 'beat me to' idiom) · 463 tests · e2e 59/59 local · shots + stage-shots ✓ · SAFETY DEPLOY.
