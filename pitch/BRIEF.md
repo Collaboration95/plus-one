@@ -32,7 +32,7 @@ Line 2 lives on as the outcome-③ phrasing on slide 8.
 | C1 | In a survey of 940 Singapore students aged 14–18, **35.1%** expected most friends would see them as weak if they thought they had a mental illness. | 1 | Pang et al. 2017, BMJ Open 7:e016432, Table 4 (research/stats-round2.md §2) |
 | C2 | **94.1%** of Beyond the Label programme participants were aware of mental-health support and resources, yet positive attitudes and willingness to seek help both fell (FY2025, as reported; n = 2,087, secondary press). | 2 | Official problem statement; The Flux Media (research/organiser-refs.md §1). Never "of Singapore youth". |
 | C3 | MOH (2026): **70%** of young persons with mental-health symptoms did not seek professional support (National Youth Mental Health Study 2024). | 2 | MOH 11 Nov 2026 statement (anchors-verified.md §1) |
-| C4 | NPHS 2025: **86.9%** of residents aged 18–29 said they would seek informal support (friends, family, teachers, others) if unable to cope with stress. | 2 | NPHS 2025 tables 8.4–8.5 (stats-round2.md §1) |
+| C4 | NPHS 2025: **86.9%** of residents aged 18–29 said they would seek informal support (verified wording: "friends, family and others") if unable to cope with stress. | 2 | NPHS 2025 tables 8.4–8.5 (stats-round2.md §1) |
 | C5 | MOH's National Mental Health and Well-Being Strategy (2023): campaigns alone would not be effective in changing societal attitudes; it calls for early, stigma-free support, with peers as touchpoints. | 2 (caption) or appendix | Strategy report pp. 5, 22 (organiser-refs.md §2) |
 | C6 | NUS FASS (Chua & Lee 2024): attitudes, stigma and self-reliance are relevant to young adults' help-seeking intentions in Singapore. | 2 (barrier chips) | NUS Social Work news; DOI 10.1080/29949769.2024.2442577 |
 | C7 | Gulliver et al. 2010 review of 22 studies: stigma, difficulty recognising symptoms and self-reliance are barriers; encouragement from others is a facilitator. | 2 (barrier chips) / appendix | BMC Psychiatry 10:113 |
@@ -40,7 +40,7 @@ Line 2 lives on as the outcome-③ phrasing on slide 8.
 | C9 | NYP's counselling FAQ suggests offering to accompany a friend to a first session; MindSG suggests accompanying a friend to a first consult; NUS trains Peer Student Supporters. | 7 | PACK.md §7 |
 | C10 | Urgent help: **995** first (immediate danger) · **SOS 1767** (24h) · **SOS CareText WhatsApp 9151 1767** · **mindline 1771** (24/7 call or WhatsApp). | 6 | App safety sheet; SCDF, SOS, MOH |
 | C11 | Core pass + Wingman card need no AI model, no accounts, no server database. Pass/URL/preview carry no venue, service, reason, names or time. Friends' messages never go to a model. | 6 | SPEC.md Privacy; app |
-| C12 | Two-beat safety gate runs before any model call; 289/289 safety and red-team tests pass. | appendix | docs/LOOP.md R1 |
+| C12 | Two-beat safety gate runs before any model call; 290 automated safety and logic tests pass (count from the app thread; final count at the 06:30 freeze). | appendix | docs/LOOP.md R1 |
 | C13 | Cost: budget **≤ S$400/year** core hosting + domain for a 10,000-session scenario; **S$0.15** per printed pocket card (placeholder, pending quotes). Optional model use budgeted separately. | 9 | SPEC.md Pilot + cost |
 | C14 | Proposed pilot: week 1 co-review with counsellors + 5–8 youths with lived experience; weeks 2–4 opt-in campus feasibility pilot, adults 18+, Plus-One vs an ordinary private invite with the same advice and booking link. | 9 | PACK.md §8 |
 | C15 | Day-seven measures, each asked separately of all enrolled requesters: formal contact · attended a visit · had company · had the conversation they wanted; plus pressure, unwanted disclosure, boundary respected. Optional GHSQ. | 9 | PACK.md §8 |
@@ -107,6 +107,7 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 - R5 (22:45): critic R4 top-10 applied; PDF now 21 pages (11 slides + appendix grid + 9 open appendix cards, print-only), 3.5 MB; QR/URL link annotations via pitch/final/tools/pdf-links.mjs (re-run after each export); script rewritten (~645 words).
 - R5b (22:40): app R3 live (main@a98f219); capture.mjs regenerated from scripts/shots.mjs; screens re-captured from live; slide 3 cards still match the app copy; PDF links re-added.
 - R6 (23:05): Neon R5 fixes (sources card NPHS tables + Chua & Lee DOI, safety numbers on the gate card, plate/screw overlaps, struck 8 contrast); script cues rebalanced at 136 wpm (632 words, ~4:49); test count updated to 289/289 (npm test on main). Optional slide 5 Stage crop skipped (crowding).
+- R7 (23:20): app-thread judge notes: NPHS informal support worded "friends, family and others" (slide 2, script, BRIEF); tests phrased "290 automated safety and logic tests" (final count at freeze); slide 5 gains the friend's "I'll wait here." bubble from the Stage door beat (bridges Pass sent → clang).
 
 ## Feedback tracker
 | # | Item | Status |
@@ -117,6 +118,7 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 | F4 | Neon legibility + copy MUSTs (FIX_R3.md) | done R3 |
 | F5 | App R2 screens (new copy, bigger Pango) | done R3 (captured from local :5190) |
 | F7 | Critic R4 top-10 (critic-r4.md): appendix cards as PDF pages, 8→3 unit, slide 7 contrast, live-prototype URL, slide 2/8/9 copy, script rewrite (Pango explained, ~645 words), CCSS unit name dropped (unverified) | done R5 |
+| F8 | App-thread judge notes (NPHS wording, test count, door beat on slide 5) | done R7 (test count: confirm at freeze) |
 | F6 | App R3 changes on-screen copy (urgent link on pass builder, safety sheet "Emergency ambulance · Call 995", friend card buttons above art, Stage wait-outside beat). App screens FREEZE ~06:30 SGT; re-capture after that (live, or local :5190 if not yet deployed) with `node pitch/tools/capture.mjs <url>` + `zsh pitch/final/tools/screens.sh`, check slide 3 moves paper and slide 4 callout still match the app copy, then export final. Do NOT re-capture from live before the R3 deploy (~23:30–00:30). | scheduled ~06:30 |
 
 ## Rounds

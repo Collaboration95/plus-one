@@ -5,7 +5,7 @@ Each answer: the one line first, then how it works, then the appendix card to op
 One line: Urgent help comes before everything, on both phones, and skips the pass entirely.
 - "Need urgent help now?" sits above sharing and on the friend's card, even after the pass was sent.
 - 995 first for immediate danger, then SOS 1767, SOS CareText WhatsApp 9151 1767, mindline 1771 (call, or WhatsApp +65 6669 1771).
-- A two-beat safety gate runs before any AI call: clear risk opens human help with Still Pango; ambiguous text gets a calm check-in with help visible. 289 of 289 safety and red-team tests pass.
+- A two-beat safety gate runs before any AI call: clear risk opens human help with Still Pango; ambiguous text gets a calm check-in with help visible. 290 automated safety and logic tests pass.
 - The urgent route skips invitations, rehearsal, sound and celebration.
 Appendix card 2 (Safety gate).
 
