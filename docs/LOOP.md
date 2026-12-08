@@ -61,3 +61,4 @@
 - 2026-12-09 02:50 · R8 panel 9.43 (PS 9.6) · lead: 'Police 999 if someone is in danger' on the 995 row + README · 524 tests · shots ✓.
 - 2026-12-09 02:57 · heartbeat · R11-UA8 small-screen polish running · live 200 (main@150fe96, e2e 84/84; feb8352 pending deploy) · local 200 · keys OK.
 - 2026-12-09 03:08 · UA8 merged (6238f19: failure card + check-in + abuse card + drawer fit 320×568, busy 'Checking practice text…', pinned reflection actions) · 524 tests · e2e 84/84 · shots + stage-shots ✓ · DEPLOY (incl. Police 999).
+- 2026-12-09 03:12 · CODE FREEZE (early) at main@7c6b434 — scores plateaued (9.39→9.43), only critical safety fixes from here · LIVE UAT ✓ phone 390×844 + desktop 1440×900: full flow, safety sheet tel:995 first, live AI reply, clang, friend decline, stage, zero console errors · slides thread pinged with copy changes + 524 tests / 84 e2e · media prep (shot plan) starting early.
