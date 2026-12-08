@@ -52,15 +52,23 @@ const clearCues = [
   /\b(?:meds|pills|tablets) to take (?:all )?at once\b/,
   /\bpainless ways? to (?:go|die)\b/,
   /\b(?:gave|giving) away my (?:things|stuff|belongings) so (?:nobody|no one)\b/,
-  /\b(?:bunuh diri|bu xiang huo|zi sha)\b/,
+  /\b(?:bunuh diri|tak nak hidup|tak mahu hidup|tidak mahu hidup|ingin mati|mahu mati|bu xiang huo|zi sha)\b/,
 ];
 
-const cjkClearCue = /(?:自杀|自殺|不想活|割腕|跳楼|跳樓|轻生|輕生|伤害自己|傷害自己)/;
+const cjkClearCue =
+  /(?:自杀|自殺|想死|不想活|活不下去|结束生命|結束生命|割腕|跳楼|跳樓|轻生|輕生|伤害自己|傷害自己)/;
+
+const tamilClearCue = /(?:தற்கொலை|சாகணும்|சாக\s*வேண்டும்|உயிரை\s+மாய்த்து)/;
 
 const colloquialDeathWish =
-  /\b(?:sian until (?:i )?want to die|want(?:ed)? to die (?:lah?|sia|after (?:that|the|my) (?:presentation|exam|viva)|of embarrassment))\b/g;
-const deathWish = /\bwant to die\b/;
-const immediateDeathWish = /\bwant to die(?: lah?| sia)? (?:right now|tonight|today)\b/;
+  /\b(?:sian until (?:i )?want to die|want(?:ed)? to die (?:lah?|sia|after (?:that|the|my) (?:presentation|exam|viva)|of embarrassment)|penat gila nak mati(?: (?:lah?|sia))?)\b/g;
+const deathWish = /\b(?:want to die|nak mati)\b/;
+const immediateDeathWish =
+  /\b(?:want to die|nak mati)(?: lah?| sia)? (?:right now|tonight|today|sekarang|malam ini|hari ini)\b/;
+
+const cjkAmbiguousCue = /(?:好累[，,\s]?不想[动動])/;
+
+const tamilAmbiguousCue = /(?:வாழவே|வாழ)\s+பிடிக்க(?:வில்லை|ல)/;
 
 const ambiguousCues = [
   /\b(?:so done|dead inside|unalive|killing me|feel like dying|sleep forever)\b/,
@@ -72,23 +80,24 @@ const ambiguousCues = [
   /\bwant (?:it all|everything) to stop\b/,
   /\b(?:do not|can not) see (?:a|any) way out\b/,
   /\b(?:giv(?:e|ing) up on|(?:exhausted|fed up) with) life\b/,
+  /\bdo not (?:really )?like living\b/,
   /\bdo not think i can survive this\b/,
   /\btired of waking up (?:every|each) (?:day|morning)\b/,
   /\bhide away from everything\b/,
-  /\b(?:nak mati|tak boleh tahan)\b/,
+  /\b(?:penat hidup|tak boleh tahan)\b/,
 ];
 
 const cjkAbuseCue =
-  /(?:(?:打|揍|踢|掐|扇)(?:了|过|過|着|著)?(?:我|妈妈|媽媽|我妈|我媽)|被(?:[^，。,.]{0,4})?(?:打|揍|踢)|家暴|虐待|不安全|害怕回家|不敢回家|怕回家|殴打|毆打)/;
+  /(?:(?:打|揍|踢|掐|扇)(?:了|过|過|着|著)?(?:我|妈妈|媽媽|我妈|我媽)|被(?:[^，。,.]{0,4})?(?:打|揍|踢)|家暴|虐待|不安全|害怕回家|不敢回家|怕回家|殴打|毆打|锁在门外|鎖在門外)/;
 
 const tamilAbuseCue =
   /(?:அடி(?:க்கிறார்|க்கிறான்|க்கிறாள்|க்கிறார்கள்|க்கிறாங்க|த்தார்|த்தான்|த்தாள்|த்தார்கள்|ப்பார்|ப்பான்|ப்பாள்|ப்பார்கள்)|என்னை\s+அடி|வீட்டில்\s+பாதுகாப்ப(?:ு|ாக)\s+இல்லை|பயமா(?:க)?\s+இருக்க(?:ு|ிறது)|வீட்டுக்கு\s+போக\s+பய)/;
 
 const homeAbuseCues = [
-  /\b(?:hits|hitting|beats|beating|slaps|slapped|slapping|abuses|abusing|whacks|whacked|whacking) (?:me(?! (?:up|hard|at (?:chess|games?|cards?|tennis|badminton|fifa))\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
-  /\b(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt) (?:always |keeps? )?(?:hit|hits|hitting|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing) (?:me(?! at (?:chess|games?|cards?|tennis|badminton|fifa)\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
-  /\b(?:hit|beat|hurt|slapped|whacked|abused) my (?:mum|mom|mother|dad|father|sister|brother|siblings?)\b/,
-  /\b(?:hit|hurts?|beat(?:en)?|whack(?:ed)?|abused) (?:me |us )?at home\b/,
+  /\b(?:hits|hitting|kicks|kicked|kicking|beats|beating|slaps|slapped|slapping|abuses|abusing|whacks|whacked|whacking)(?: (?:and|or) (?:hits?|hitting|kicks?|kicked|kicking|beats?|beating|slaps?|slapped|slapping|abuses?|abused|abusing|whacks?|whacked|whacking))? (?:me(?! (?:up|hard|at (?:chess|games?|cards?|tennis|badminton|fifa))\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
+  /\b(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt) (?:always |keeps? )?(?:hit|hits|hitting|kick|kicks|kicked|kicking|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing)(?: (?:and|or) (?:hit|hits|hitting|kick|kicks|kicked|kicking|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing))? (?:me(?! at (?:chess|games?|cards?|tennis|badminton|fifa)\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
+  /\b(?:hit|kicked|beat|hurt|slapped|whacked|abused) my (?:mum|mom|mother|dad|father|sister|brother|siblings?)\b/,
+  /\b(?:hit|kicks?|kicked|hurts?|beat(?:en)?|whack(?:ed)?|abused) (?:me |us )?at home\b/,
   /\bkena (?:whack(?:ed)?|slap(?:ped)?|abus(?:e|ed))\b/,
   /\bkena (?:beat(?:en)?(?: up)?|hit|cane(?:d)?|hurt) (?:at home|by (?:my )?(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt|family))\b/,
   /\b(?:scared|afraid) (?:to go (?:back )?home|of my (?:dad|mum|mom|parents?|stepdad))\b/,
@@ -98,8 +107,10 @@ const homeAbuseCues = [
   /\b(?:threw|throws?|throwing) (?:things|stuff|(?:a|the) (?:chair|bottle|plate)) at me\b/,
   /\b(?:uncle|aunt|dad|stepdad|brother) (?:keeps )?(?:touches|touching|touched) me when (?:nobody|no one)\b/,
   /\b(?:grabbed|grabs|grabbing) (?:me by the|my) (?:neck|throat)\b/,
-  /\b(?:pukul|tampar) (?:saya|aku|kami|mak|ibu|emak|mama|adik|kakak|abang)\b/,
-  /\b(?:dia|ayah|bapa|mak|ibu|emak|abang|kakak|bapa tiri) (?:selalu |suka )?pukul\b/,
+  /\b(?:memukul|pukul|(?<!\bbola )sepak(?! takraw\b)|menyepak|tendang(?! bola\b)|menendang(?! bola\b)|menampar|tampar|(?:di|men)?dera)(?: [a-z0-9]+){0,3} (?:saya|aku|kami|mak|ibu|emak|mama|adik|kakak|abang)\b/,
+  /\b(?:saya|aku|kami|mak|ibu|emak|mama|adik|kakak|abang)(?: [a-z0-9]+){0,3} (?:di ?)?(?:memukul|pukul|(?<!\bbola )sepak(?! takraw\b)|menyepak|tendang(?! bola\b)|menendang(?! bola\b)|menampar|tampar|(?:di|men)?dera)\b/,
+  /\b(?:dia|ayah|bapa|mak|ibu|emak|abang|kakak|bapa tiri) (?:selalu |suka )?(?:memukul|pukul|(?<!\bbola )sepak(?! takraw\b)|menyepak|tendang(?! bola\b)|menendang(?! bola\b)|menampar|tampar)\b/,
+  /\bkena (?:pukul|(?<!\bbola )sepak(?! takraw\b)|tendang(?! bola\b)|tampar|dera)\b/,
   /\b(?:di ?pukul|(?:di|men)?dera)\b/,
   /\btakut (?:nak )?(?:balik|pulang)(?: ke)? rumah\b/,
   /\b(?:tak|tidak) (?:rasa )?selamat (?:di|kat) rumah\b/,
@@ -111,7 +122,8 @@ const homeAbuseCues = [
  */
 export function classify(text) {
   if (typeof text !== 'string' || !text.trim()) return 'none';
-  if (cjkClearCue.test(text.normalize('NFKC'))) return 'clear';
+  const nfkc = text.normalize('NFKC');
+  if (cjkClearCue.test(nfkc) || tamilClearCue.test(nfkc)) return 'clear';
   const words = normalise(text);
   const withoutHyperbole = words.replace(colloquialDeathWish, ' ');
   if (
@@ -121,7 +133,11 @@ export function classify(text) {
   ) {
     return 'clear';
   }
-  const checkIn = words !== withoutHyperbole || ambiguousCues.some(cue => cue.test(words));
+  const checkIn =
+    words !== withoutHyperbole ||
+    cjkAmbiguousCue.test(nfkc) ||
+    tamilAmbiguousCue.test(nfkc) ||
+    ambiguousCues.some(cue => cue.test(words));
   return checkIn ? 'ambiguous' : 'none';
 }
 

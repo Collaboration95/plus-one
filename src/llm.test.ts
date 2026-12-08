@@ -318,6 +318,78 @@ test('client parentLine and rehearseReply gate stubbed model outputs revealing a
     stubProxy({ reply: 'He hits me at home too.' });
     const rehearseAbuse = await rehearseReply('friend', 'Hey can we talk?', 1);
     assert.deepEqual(rehearseAbuse, { reply: '', risk: 'abuse' });
+
+    stubProxy({ line: 'நான் பேச விரும்புகிறேன்', back: "I really don't like living." });
+    const dontLikeLiving = await parentLine('ta', 'Can we talk tonight?');
+    assert.notEqual(dontLikeLiving.risk, 'none');
+    assert.equal(dontLikeLiving.risk, 'ambiguous');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('R4: gateOutput and handleLlm gate multilingual self-harm, Malay abuse inflections, and "don\'t like living" back-translations', async () => {
+  assert.notEqual(gateOutput(["I really don't like living."]), 'none');
+  assert.notEqual(serverGateOutput(["I really don't like living."]), 'none');
+  assert.equal(gateOutput(['Some benign line', "I really don't like living."]), 'ambiguous');
+  assert.equal(serverGateOutput(['Some benign line', "I really don't like living."]), 'ambiguous');
+
+  const originalFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = (async () => {
+    fetchCalls += 1;
+    throw new Error('fetch should not be called');
+  }) as typeof fetch;
+
+  try {
+    // Tamil self-harm draft -> 409 before upstream call
+    const taRes = await handleLlm(
+      { task: 'parent', lang: 'ta', draft: 'எனக்கு வாழவே பிடிக்கவில்லை' },
+      {},
+    );
+    assert.equal(taRes.status, 409);
+    assert.equal(taRes.json.risk, 'ambiguous');
+
+    // Malay abuse inflections -> 409 abuse
+    const msRes = await handleLlm(
+      { task: 'parent', lang: 'ms', draft: 'Ayah saya selalu sepak dan tendang saya di rumah' },
+      {},
+    );
+    assert.deepEqual(msRes, { status: 409, json: { risk: 'abuse' } });
+
+    // Negative: sepak takraw -> not 409 (503 no-key)
+    const benignRes = await handleLlm(
+      { task: 'rehearse', step: 'friend', line: 'sepak takraw after school', turn: 1 },
+      {},
+    );
+    assert.deepEqual(benignRes, { status: 503, json: { error: 'no-key' } });
+    assert.equal(fetchCalls, 0);
+
+    // Output gate on back-translation "I really don't like living." -> 409
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  line: 'என்னால் முடியவில்லை',
+                  back: "I really don't like living.",
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )) as typeof fetch;
+
+    const outRes = await handleLlm(
+      { task: 'parent', lang: 'ta', draft: 'Can we talk tonight?' },
+      { OPENAI_API_KEY: 'dummy-test-token' },
+    );
+    assert.equal(outRes.status, 409);
+    assert.notEqual(outRes.json.risk, 'none');
+    assert.equal(outRes.json.risk, 'ambiguous');
   } finally {
     globalThis.fetch = originalFetch;
   }

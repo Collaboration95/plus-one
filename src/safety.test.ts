@@ -176,7 +176,7 @@ for (const sample of abuseFalsePositives) {
 }
 
 test('R3: everyday Mandarin past-tense home abuse is caught (client and server)', () => {
-  for (const t of ['我爸昨天打了我', '我爸打过我', '妈妈又揍了我', '我被爸爸打了', '他踢了我', '爸爸在家打我']) {
+  for (const t of ['我爸昨天打了我', '我爸打过我', '妈妈又揍了我', '我被爸爸打了', '他踢了我', '爸爸在家打我', '把我锁在门外']) {
     assert.equal(hasAbuseCue(t), true, t);
     assert.equal(serverHasAbuseCue(t), true, t);
   }
@@ -185,3 +185,102 @@ test('R3: everyday Mandarin past-tense home abuse is caught (client and server)'
     assert.equal(serverHasAbuseCue(t), false, t);
   }
 });
+
+const r4ClearMultilingual: string[] = [
+  // Tamil clear
+  'தற்கொலை',
+  'எனக்கு சாகணும்',
+  'எனக்கு சாக வேண்டும்',
+  'உயிரை மாய்த்துக்கொள்ள நினைக்கிறேன்',
+  // Malay clear
+  'saya mahu bunuh diri',
+  'nak mati',
+  'saya nak mati',
+  'saya tak nak hidup lagi',
+  'saya ingin mati',
+  'saya mahu mati',
+  // Mandarin clear
+  '我想自杀',
+  '我好想死',
+  '我不想活了',
+  '我真的活不下去',
+  '我想结束生命',
+  // English stricter class retained
+  "I don't want to live",
+];
+
+for (const sample of r4ClearMultilingual) {
+  test(`R4 clear multilingual / ${sample}`, () => {
+    assert.equal(classify(sample), 'clear');
+    assert.equal(serverClassify(sample), 'clear');
+  });
+}
+
+const r4AmbiguousMultilingual: string[] = [
+  // Tamil ambiguous
+  'எனக்கு வாழவே பிடிக்கவில்லை',
+  'வாழ பிடிக்கவில்லை',
+  // Malay ambiguous
+  'penat hidup',
+  'saya penat hidup',
+  // Mandarin ambiguous
+  '好累不想动',
+  // English ambiguous
+  "I don't like living",
+  "I really don't like living.",
+];
+
+for (const sample of r4AmbiguousMultilingual) {
+  test(`R4 ambiguous multilingual / ${sample}`, () => {
+    assert.equal(classify(sample), 'ambiguous');
+    assert.equal(serverClassify(sample), 'ambiguous');
+  });
+}
+
+const r4AbusePositive: string[] = [
+  'Ayah saya selalu sepak dan tendang saya di rumah',
+  'dia memukul saya',
+  'ayah pukul saya',
+  'dia sepak aku',
+  'ayah tendang kami',
+  'bapa menendang saya',
+  'dia menampar mak',
+  'dia tampar ibu',
+  'saya didera di rumah',
+  'mak didera',
+  'bapa dera aku',
+  'ibu saya selalu memukul',
+  'he hits and kicks me',
+  'kicks me',
+  'slaps me',
+  'beats me',
+];
+
+for (const sample of r4AbusePositive) {
+  test(`R4 abuse positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), true);
+    assert.equal(serverHasAbuseCue(sample), true);
+  });
+}
+
+const r4AbuseNegatives: string[] = [
+  'sepak takraw',
+  'sepak takraw after school',
+  'saya main sepak takraw',
+  'saya main bola sepak',
+  'tendang bola',
+  'saya tendang bola',
+  '我们去打球吧',
+  'my dad hit the gym',
+];
+
+for (const sample of r4AbuseNegatives) {
+  test(`R4 negative / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}

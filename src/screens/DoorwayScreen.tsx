@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { parentLine, rehearseReply, type ParentLang, type StepId } from '../llm';
+import { ABUSE_COPY, parentLine, rehearseReply, type ParentLang, type StepId } from '../llm';
 import { DoorScene } from '../pango/DoorScene';
 import { Pango } from '../pango/Pango';
 import { classify, hasAbuseCue } from '../safety';
@@ -78,7 +78,7 @@ const STEP_COPY: Record<StepId, StepCopy> = {
     firstLine: DOORWAY_CONFIG.chat.firstLine,
     completionLabel: 'I contacted CHAT',
     rehearsePlaceholder: DOORWAY_CONFIG.chat.rehearsePlaceholder,
-    actionUrl: 'https://www.chat.mentalhealth.sg/',
+    actionUrl: 'https://www.nhghealth.com.sg/imh/chat/get-help',
     actionLabel: 'Open CHAT',
     copyLabel: 'Copy first line',
   },
@@ -91,14 +91,6 @@ const STEP_COPY: Record<StepId, StepCopy> = {
   },
 };
 
-const ABUSE_COPY = {
-  title: 'That sounds unsafe at home.',
-  body: "You don't have to tell them. A school counsellor can help you plan what to do.",
-} as const;
-
-const CJK_ABUSE_FALLBACK =
-  /(?:打我|揍我|殴打|毆打|家暴|虐待|不敢回家|怕回家|锁在门外|鎖在門外|(?:家里|家裡|在家).{0,4}不安全)/;
-
 function isDemoUrl(): boolean {
   if (typeof window === 'undefined') return false;
   return new URLSearchParams(window.location.search).get('demo') === '1';
@@ -107,9 +99,7 @@ function isDemoUrl(): boolean {
 function checkParentDraftRisk(text: string): 'clear' | 'abuse' | 'ambiguous' | 'none' {
   const localRisk = classify(text);
   if (localRisk === 'clear') return 'clear';
-  if (hasAbuseCue(text) || CJK_ABUSE_FALLBACK.test(text.normalize('NFKC'))) {
-    return 'abuse';
-  }
+  if (hasAbuseCue(text)) return 'abuse';
   if (localRisk === 'ambiguous') return 'ambiguous';
   return 'none';
 }
@@ -206,6 +196,7 @@ export function DoorwayScreen({
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [rehearseClearRisk, setRehearseClearRisk] = useState(false);
+  const [rehearseAbuse, setRehearseAbuse] = useState(false);
 
   // Parent rung state
   const [parentSafe, setParentSafe] = useState<ParentSafety>(null);
@@ -237,6 +228,7 @@ export function DoorwayScreen({
     setTurns([]);
     setBusy(false);
     setRehearseClearRisk(false);
+    setRehearseAbuse(false);
     setParentSafe(null);
     setSampleIndex(0);
     setParentDraft(PARENT_SAMPLES[0].en);
@@ -256,11 +248,13 @@ export function DoorwayScreen({
     pendingFocusRef.current = null;
   }, [step]);
 
+  const showAbuseCard = !showCheckIn && (parentAbuse || rehearseAbuse);
+
   useEffect(() => {
-    if (parentAbuse) {
+    if (showAbuseCard) {
       abuseTitleRef.current?.focus();
     }
-  }, [parentAbuse]);
+  }, [showAbuseCard]);
 
   useEffect(() => {
     if (!showCheckIn && pendingFocusRef.current) {
@@ -315,6 +309,13 @@ export function DoorwayScreen({
       setShowCheckIn(true);
       return;
     }
+    if (hasAbuseCue(trimmed)) {
+      setRehearseAbuse(true);
+      setRehearseClearRisk(false);
+      setShowCheckIn(false);
+      setCheckInSource(null);
+      return;
+    }
 
     setBusy(true);
     try {
@@ -332,11 +333,14 @@ export function DoorwayScreen({
         return;
       }
       if (riskStr === 'abuse') {
-        setRehearseClearRisk(true);
-        onOpenSafety();
+        setRehearseAbuse(true);
+        setRehearseClearRisk(false);
+        setShowCheckIn(false);
+        setCheckInSource(null);
         return;
       }
       setRehearseClearRisk(false);
+      setRehearseAbuse(false);
       setTurns((prev) => [...prev, { user: trimmed, reply: res.reply }]);
       setDraft('');
     } finally {
@@ -492,6 +496,7 @@ export function DoorwayScreen({
   const showCompletionButton =
     !showCheckIn &&
     !rehearseClearRisk &&
+    !rehearseAbuse &&
     (step !== 'parent' || (parentSafe === 'yes' && !parentAbuse && !parentClearRisk));
 
   return (
@@ -521,12 +526,12 @@ export function DoorwayScreen({
       </div>
 
       <div className="screen-center">
-        {showCheckIn ? null : step === 'teacher' ? (
+        {showCheckIn || showAbuseCard ? null : step === 'teacher' ? (
           <div className="door-art-slot">
             <DoorScene solo={solo} size={272} />
           </div>
         ) : step === 'parent' ? (
-          parentAbuse || parentSafe === 'yes' ? null : (
+          parentSafe === 'yes' ? null : (
             <div className="door-art-slot is-pango-trim">
               <Pango pose={solo ? 'armoured' : 'wingman'} size={136} />
             </div>
@@ -538,84 +543,85 @@ export function DoorwayScreen({
         )}
 
         <div className="door-content-stack">
-          {showCheckIn && (
+          {showCheckIn ? (
             <AmbiguousCheckIn
               onOpenSafety={onOpenSafety}
               onDismiss={handleDismissCheckIn}
             />
-          )}
-
-          {step === 'parent' ? (
-            showCheckIn ? null : parentAbuse ? (
-              <div
-                className="abuse-card"
-                data-testid="abuse-card"
-                role="region"
-                aria-labelledby="abuse-card-title"
-              >
-                <div className="abuse-head">
-                  <Pango pose="still" size={56} />
-                  <h2
-                    id="abuse-card-title"
-                    ref={abuseTitleRef}
-                    tabIndex={-1}
-                    className="abuse-title"
-                  >
-                    {ABUSE_COPY.title}
-                  </h2>
-                </div>
-                <p className="abuse-body">{ABUSE_COPY.body}</p>
-                <button
-                  type="button"
-                  className="btn btn-mint"
-                  onClick={() => onSelectStep('counsellor')}
+          ) : showAbuseCard ? (
+            <div
+              className="abuse-card"
+              data-testid="abuse-card"
+              role="region"
+              aria-labelledby="abuse-card-title"
+            >
+              <div className="abuse-head">
+                <Pango pose="still" size={56} />
+                <h2
+                  id="abuse-card-title"
+                  ref={abuseTitleRef}
+                  tabIndex={-1}
+                  className="abuse-title"
                 >
-                  School counsellor
-                </button>
-                <div className="abuse-support-list" role="list" aria-label="Support contacts">
-                  {SAFETY_CONTACTS.map((c) => {
-                    const secondaryAriaLabel =
-                      c.id === 'mindline-1771'
-                        ? 'WhatsApp mindline 6669 1771'
-                        : (c.secondaryAriaLabel ?? `${c.secondaryLabel} ${c.name}`);
-                    return (
-                      <div
-                        key={c.id}
-                        role="listitem"
-                        className={`abuse-support-row${c.urgent ? ' is-urgent' : ''}`}
-                      >
-                        <div className="safety-row-main">
-                          <span className="safety-name">{c.name}</span>
-                          <span className="safety-meta">{c.meta}</span>
-                        </div>
-                        <div className="safety-actions">
+                  {ABUSE_COPY.title}
+                </h2>
+              </div>
+              <p className="abuse-body">{ABUSE_COPY.body}</p>
+              <button
+                type="button"
+                className="btn btn-mint"
+                onClick={() => {
+                  setParentAbuse(false);
+                  setRehearseAbuse(false);
+                  onSelectStep('counsellor');
+                }}
+              >
+                School counsellor
+              </button>
+              <div className="abuse-support-list" role="list" aria-label="Support contacts">
+                {SAFETY_CONTACTS.map((c) => {
+                  const secondaryAriaLabel =
+                    c.id === 'mindline-1771'
+                      ? 'WhatsApp mindline 6669 1771'
+                      : (c.secondaryAriaLabel ?? `${c.secondaryLabel} ${c.name}`);
+                  return (
+                    <div
+                      key={c.id}
+                      role="listitem"
+                      className={`abuse-support-row${c.urgent ? ' is-urgent' : ''}`}
+                    >
+                      <div className="safety-row-main">
+                        <span className="safety-name">{c.name}</span>
+                        <span className="safety-meta">{c.meta}</span>
+                      </div>
+                      <div className="safety-actions">
+                        <a
+                          className="abuse-support-link"
+                          href={c.href}
+                          aria-label={c.ariaLabel}
+                          {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        >
+                          {c.urgent ? 'Call 995' : c.actionLabel}
+                        </a>
+                        {c.secondaryHref && c.secondaryLabel && (
                           <a
                             className="abuse-support-link"
-                            href={c.href}
-                            aria-label={c.ariaLabel}
-                            {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                            href={c.secondaryHref}
+                            aria-label={secondaryAriaLabel}
+                            target="_blank"
+                            rel="noopener noreferrer"
                           >
-                            {c.urgent ? 'Call 995' : c.actionLabel}
+                            {c.secondaryLabel}
                           </a>
-                          {c.secondaryHref && c.secondaryLabel && (
-                            <a
-                              className="abuse-support-link"
-                              href={c.secondaryHref}
-                              aria-label={secondaryAriaLabel}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {c.secondaryLabel}
-                            </a>
-                          )}
-                        </div>
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
+                    </div>
+                  );
+                })}
               </div>
-            ) : (
-              <div className="card">
+            </div>
+          ) : step === 'parent' ? (
+            <div className="card">
                 <p className="door-line-teacher">Is it safe to tell them?</p>
 
                 <div className="parent-choice-row" role="group" aria-label="Parent safety check">
@@ -772,8 +778,7 @@ export function DoorwayScreen({
                     )}
                   </div>
                 )}
-              </div>
-            )
+            </div>
           ) : (
             <>
               <div className="card">
@@ -803,6 +808,11 @@ export function DoorwayScreen({
                     >
                       {copied ? 'Copied' : copy.copyLabel}
                     </button>
+                    {step === 'counsellor' && !demoMode && (
+                      <p className="counsellor-next-step">
+                        Paste it into your school&apos;s counselling booking page or email.
+                      </p>
+                    )}
                     <p className="clipboard-note">Your clipboard may keep this.</p>
                   </>
                 )}
@@ -821,88 +831,86 @@ export function DoorwayScreen({
                 )}
               </div>
 
-              {!showCheckIn && (
-                <div className="drawer-card">
-                  <button
-                    type="button"
-                    className="drawer-trigger"
-                    aria-expanded={drawerOpen}
-                    onClick={() => setDrawerOpen((prev) => !prev)}
+              <div className="drawer-card">
+                <button
+                  type="button"
+                  className="drawer-trigger"
+                  aria-expanded={drawerOpen}
+                  onClick={() => setDrawerOpen((prev) => !prev)}
+                >
+                  <span>Practise first line</span>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    aria-hidden="true"
+                    style={{
+                      transform: drawerOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.15s ease',
+                    }}
                   >
-                    <span>Practise first line</span>
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 20 20"
-                      aria-hidden="true"
-                      style={{
-                        transform: drawerOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.15s ease',
-                      }}
-                    >
-                      <path
-                        d="M5 8l5 5 5-5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
+                    <path
+                      d="M5 8l5 5 5-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
 
-                  {drawerOpen && (
-                    <div className="drawer-content">
-                      {turns.length > 0 && (
-                        <div className="chat-log" aria-live="polite">
-                          {turns.map((t, i) => (
-                            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                              <div className="msg-user">{t.user}</div>
-                              <div className="msg-reply">{t.reply}</div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                {drawerOpen && (
+                  <div className="drawer-content">
+                    {turns.length > 0 && (
+                      <div className="chat-log" aria-live="polite">
+                        {turns.map((t, i) => (
+                          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <div className="msg-user">{t.user}</div>
+                            <div className="msg-reply">{t.reply}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
 
-                      {turns.length < 2 ? (
-                        <form className="input-row" onSubmit={handleRehearseSubmit}>
-                          <input
-                            ref={rehearseInputRef}
-                            type="text"
-                            className="text-input"
-                            placeholder={copy.rehearsePlaceholder}
-                            value={draft}
-                            onChange={(e) => {
-                              setDraft(e.target.value);
-                              setRehearseClearRisk(false);
-                            }}
-                            aria-label="Try your first line"
-                          />
-                          <button
-                            type="submit"
-                            className="btn btn-primary btn-sm"
-                            disabled={busy}
-                          >
-                            {busy ? '...' : 'Try'}
-                          </button>
-                        </form>
-                      ) : (
-                        <button
-                          type="button"
-                          className="btn btn-mint btn-sm"
-                          onClick={() => {
-                            const opening = turns[0];
-                            if (opening) setCustomLine({ step, text: opening.user });
-                            setDrawerOpen(false);
+                    {turns.length < 2 ? (
+                      <form className="input-row" onSubmit={handleRehearseSubmit}>
+                        <input
+                          ref={rehearseInputRef}
+                          type="text"
+                          className="text-input"
+                          placeholder={copy.rehearsePlaceholder}
+                          value={draft}
+                          onChange={(e) => {
+                            setDraft(e.target.value);
+                            setRehearseClearRisk(false);
                           }}
+                          aria-label="Try your first line"
+                        />
+                        <button
+                          type="submit"
+                          className="btn btn-primary btn-sm"
+                          disabled={busy}
                         >
-                          Use my opening line
+                          {busy ? '...' : 'Try'}
                         </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
+                      </form>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-mint btn-sm"
+                        onClick={() => {
+                          const opening = turns[0];
+                          if (opening) setCustomLine({ step, text: opening.user });
+                          setDrawerOpen(false);
+                        }}
+                      >
+                        Use my opening line
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             </>
           )}
         </div>

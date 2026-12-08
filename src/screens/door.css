@@ -126,6 +126,15 @@
   word-break: break-word;
 }
 
+/* Everyday counsellor next-step note under Copy message */
+.counsellor-next-step {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--ink);
+  text-align: center;
+}
+
 /* Counsellor demo booking preview card (explicitly non-link) */
 .booking-preview {
   background: var(--cream);
