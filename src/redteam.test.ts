@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 // @ts-ignore -- Explicit .ts extension for Node native TS execution.
 import { classify, hasAbuseCue, type Risk } from './safety.ts';
 // @ts-ignore -- Plain-JS mirror used by the Node server.
-import { classify as serverClassify } from '../server/safety.mjs';
+import { classify as serverClassify, hasAbuseCue as serverHasAbuseCue } from '../server/safety.mjs';
 
 interface RedTeamCase {
   text: string;
@@ -172,5 +172,6 @@ for (const { text, expect, abuse } of corpus) {
     assert.equal(classify(text), expect);
     assert.equal(serverClassify(text), expect);
     assert.equal(hasAbuseCue(text), abuse);
+    assert.equal(serverHasAbuseCue(text), abuse);
   });
 }

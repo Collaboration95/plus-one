@@ -1,7 +1,13 @@
-import { classify, type Risk } from './safety';
+import { classify, hasAbuseCue, type Risk } from './safety.ts';
 
+export type GateRisk = Risk | 'abuse';
 export type StepId = 'friend' | 'teacher' | 'counsellor' | 'mindline' | 'chat' | 'parent';
 export type ParentLang = 'zh' | 'ms' | 'ta';
+
+export const ABUSE_COPY = {
+  title: 'That sounds unsafe at home.',
+  body: "You don't have to tell them. A school counsellor can help you plan what to do.",
+} as const;
 
 const SCRIPTED_REHEARSE: Record<StepId, readonly [string, string]> = {
   friend: [
@@ -54,9 +60,14 @@ export function isDemo(): boolean {
   return noKeyDetected || new URLSearchParams(search).get('demo') === '1';
 }
 
-function scriptedReply(step: StepId, turn: number): string {
+/**
+ * Scripted rehearsal reply for a 1-based turn (first user line = 1;
+ * 0 also maps to index 0 for compatibility).
+ */
+export function scriptedReply(step: StepId, turn: number): string {
   const pair = SCRIPTED_REHEARSE[step] ?? SCRIPTED_REHEARSE.teacher;
-  return turn <= 0 ? pair[0] : pair[1];
+  const idx = Math.max(0, turn - 1);
+  return idx === 0 ? pair[0] : pair[1];
 }
 
 function scriptedParent(lang: ParentLang): { line: string; back: string } {
@@ -70,13 +81,13 @@ function cleanLine(value: unknown, maxChars: number): string | undefined {
   return cleaned;
 }
 
-function isRiskValue(value: unknown): value is Risk {
-  return value === 'clear' || value === 'ambiguous' || value === 'none';
+function isGateRisk(value: unknown): value is GateRisk {
+  return value === 'clear' || value === 'ambiguous' || value === 'abuse' || value === 'none';
 }
 
 type ProxyResponse =
   | { kind: 'ok'; data: Record<string, unknown> }
-  | { kind: 'risk'; risk: Risk }
+  | { kind: 'risk'; risk: GateRisk }
   | { kind: 'fallback' };
 
 async function postLlm(payload: Record<string, unknown>): Promise<ProxyResponse> {
@@ -106,7 +117,7 @@ async function postLlm(payload: Record<string, unknown>): Promise<ProxyResponse>
       return { kind: 'fallback' };
     }
     const record = parsed as Record<string, unknown>;
-    if (isRiskValue(record.risk) && record.risk !== 'none') {
+    if (isGateRisk(record.risk) && record.risk !== 'none') {
       return { kind: 'risk', risk: record.risk };
     }
     if (!res.ok) return { kind: 'fallback' };
@@ -118,13 +129,18 @@ async function postLlm(payload: Record<string, unknown>): Promise<ProxyResponse>
   }
 }
 
+/**
+ * Rehearse a first line with a labelled partner.
+ * @param turn 1-based turn number (first user line = 1; 0 also maps to the first reply).
+ */
 export async function rehearseReply(
   step: StepId,
   line: string,
   turn: number,
-): Promise<{ reply: string; risk: Risk }> {
+): Promise<{ reply: string; risk: GateRisk }> {
   const risk = classify(line);
   if (risk !== 'none') return { reply: '', risk };
+  if (hasAbuseCue(line)) return { reply: '', risk: 'abuse' };
   const trimmed = line.trim();
   if (!trimmed) return { reply: scriptedReply(step, turn), risk: 'none' };
 
@@ -142,9 +158,10 @@ export async function rehearseReply(
 export async function parentLine(
   lang: 'zh' | 'ms' | 'ta',
   draft: string,
-): Promise<{ line: string; back: string; risk: Risk }> {
+): Promise<{ line: string; back: string; risk: GateRisk }> {
   const risk = classify(draft);
   if (risk !== 'none') return { line: '', back: '', risk };
+  if (hasAbuseCue(draft)) return { line: '', back: '', risk: 'abuse' };
   const trimmed = draft.trim();
   if (!trimmed) return { ...scriptedParent(lang), risk: 'none' };
 

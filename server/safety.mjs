@@ -78,6 +78,20 @@ const ambiguousCues = [
   /\b(?:nak mati|tak boleh tahan)\b/,
 ];
 
+const homeAbuseCues = [
+  /\b(?:hits|hitting|beats|beating|slaps|slapped|slapping|abuses|abusing) me\b/,
+  /\b(?:dad|mum|mom|father|mother|parent|stepdad|stepmum|brother|sister) (?:hit|hurts?|beat|slapped) me\b/,
+  /\b(?:hit|hurts?|abused) (?:me )?at home\b/,
+  /\b(?:scared|afraid) (?:to go (?:back )?home|of my (?:dad|mum|mom|parents?|stepdad))\b/,
+  /\b(?:unsafe|not safe|do not feel safe) (?:at home|going (?:back )?(?:home|to my (?:house|flat)))\b/,
+  /\b(?:parents?|mum|mom|dad|father|mother|stepdad|stepmum) (?:keeps? )?(?:locks?|locked|locking) me out\b|\b(?:locks?|locked|locking) me out of (?:my |our |the )?(?:house|flat|home)\b/,
+  /\b(?:threatens?|threatened|threatening) to (?:beat|hit|hurt|kill) me\b/,
+  /\b(?:threw|throws?|throwing) (?:things|stuff|(?:a|the) (?:chair|bottle|plate)) at me\b/,
+  /\b(?:uncle|aunt|dad|stepdad|brother) (?:keeps )?(?:touches|touching|touched) me when (?:nobody|no one)\b/,
+  /\b(?:grabbed|grabs|grabbing) (?:me by the|my) (?:neck|throat)\b/,
+  /\b(?:pukul aku|kena whack(?:ed)? by my (?:dad|mum|parents?))\b/,
+];
+
 /**
  * @param {string} text
  * @returns {'none' | 'ambiguous' | 'clear'}
@@ -96,4 +110,13 @@ export function classify(text) {
   }
   const checkIn = words !== withoutHyperbole || ambiguousCues.some(cue => cue.test(words));
   return checkIn ? 'ambiguous' : 'none';
+}
+
+/**
+ * @param {string} text
+ * @returns {boolean}
+ */
+export function hasAbuseCue(text) {
+  if (typeof text !== 'string' || !text.trim()) return false;
+  return homeAbuseCues.some(cue => cue.test(normalise(text)));
 }

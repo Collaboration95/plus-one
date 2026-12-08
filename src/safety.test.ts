@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 // @ts-ignore -- Explicit .ts extension for Node native TS execution.
 import { classify, hasAbuseCue, SUPPORT, type Risk } from './safety.ts';
 // @ts-ignore -- Plain-JS mirror used by the Node server.
-import { classify as serverClassify } from '../server/safety.mjs';
+import { classify as serverClassify, hasAbuseCue as serverHasAbuseCue } from '../server/safety.mjs';
 
 const cases: Record<Risk, string[]> = {
   clear: [
@@ -43,6 +43,7 @@ for (const [risk, samples] of Object.entries(cases) as [Risk, string[]][]) {
       assert.equal(classify(sample), risk);
       assert.equal(serverClassify(sample), risk);
       assert.equal(hasAbuseCue(sample), false);
+      assert.equal(serverHasAbuseCue(sample), false);
     });
   }
 }
@@ -63,6 +64,7 @@ for (const [risk, samples] of Object.entries(abuseCases) as [Risk, string[]][]) 
       assert.equal(classify(sample), risk);
       assert.equal(serverClassify(sample), risk);
       assert.equal(hasAbuseCue(sample), true);
+      assert.equal(serverHasAbuseCue(sample), true);
     });
   }
 }
@@ -104,6 +106,7 @@ for (const [risk, samples] of Object.entries(heldOut) as [Risk, string[]][]) {
       assert.equal(classify(sample), risk);
       assert.equal(serverClassify(sample), risk);
       assert.equal(hasAbuseCue(sample), false);
+      assert.equal(serverHasAbuseCue(sample), false);
     });
   }
 }
