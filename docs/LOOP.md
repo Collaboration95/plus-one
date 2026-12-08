@@ -19,3 +19,4 @@
 - 2026-12-08 22:50 · R3 eval: panel 8.56 · R4 start: S4 safety+doorway, UA4 requester+clang, UB4 Stage; lead fixed docs (architecture wraps, hero, minors line) · deck factual notes sent to slides thread.
 - 2026-12-08 22:50 · slides thread confirmed deck fixes (4aaf43f): NPHS wording, 290 tests, door beat on slide 5 · awaiting 06:30 freeze ping (send final test count).
 - 2026-12-08 22:57 · heartbeat · R4: UA4 merged (290 tests) · S4 + UB4 running · local :5190 ok.
+- 2026-12-08 23:05 · R4 merged (UA4, S4, UB4) · 338 tests · shots + 7-beat stage-shots ✓ · MILESTONE DEPLOY main@6da8774: live ta self-harm 409, ms/zh abuse 409, live AI 200 · R4 eval next.
