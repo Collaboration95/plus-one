@@ -35,3 +35,4 @@
 - 2026-12-09 00:04 · R6 Astra red-team: 20/20 e2e pass but RELEASE BLOCKED (stale check celebrates newer disclosure; Parent No while pending; demo celebrates on failed check) · R7-S7 started.
 - 2026-12-09 00:06 · R6 Sol: not record-ready (exports too short 22/37 s, 16 px label, Choose flash, callout overlap) · R7-UB7 Stage + recorder slice started in parallel with S7.
 - 2026-12-09 00:18 · R7 S7 merged (acd6ae3: per-attempt completion token, parent No cancels, failed check → check-in in both modes, false positives, 280-char cap) · 418 tests · e2e:safety 34/34 local · shots + stage-shots ✓ · SAFETY DEPLOY.
+- 2026-12-09 00:20 · heartbeat · running: Astra R7 red-team, UB7 Stage+recorder, R6 judges · live 200 (main@1b0809a, e2e 34/34) · local 200 · keys OK.
