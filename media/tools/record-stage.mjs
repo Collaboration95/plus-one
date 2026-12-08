@@ -18,26 +18,56 @@ import { generateClangWav } from './make-clang.mjs';
 const OUT_WEBM = path.join(RAW_DIR, 'stage.webm');
 const OUT_JSON = path.join(RAW_DIR, 'stage.json');
 
-async function isClangImpactInRequester(page) {
-  try {
-    return await page.evaluate(() => {
-      const iframe = document.querySelector('iframe[title="Requester phone"]');
-      const doc = iframe?.contentDocument;
-      if (!doc || doc.readyState !== 'complete') return false;
-      if (doc.querySelector('[data-testid="clang-stage"][data-clang-phase="landed"]')) {
-        return true;
+async function installRequesterClangObserver(page) {
+  return page.evaluate(() => {
+    const iframe = document.querySelector('iframe[title="Requester phone"]');
+    const doc = iframe?.contentDocument;
+    if (!iframe || !doc || !doc.body) return false;
+
+    let fired = false;
+
+    const reportIfLanded = () => {
+      if (fired) return true;
+      const stageEl = doc.querySelector('[data-testid="clang-stage"][data-clang-phase="landed"]');
+      if (!stageEl) return false;
+      fired = true;
+      const win = doc.defaultView || window;
+      win.requestAnimationFrame(() => {
+        const iframeRect = iframe.getBoundingClientRect();
+        const innerW = iframe.offsetWidth || iframe.contentWindow?.innerWidth || iframeRect.width;
+        const innerH = iframe.offsetHeight || iframe.contentWindow?.innerHeight || iframeRect.height;
+        const scaleX = innerW > 0 ? iframeRect.width / innerW : 1;
+        const scaleY = innerH > 0 ? iframeRect.height / innerH : 1;
+        const svg = stageEl.querySelector('svg') || stageEl;
+        const r = svg.getBoundingClientRect();
+        const box = {
+          x: Math.round(iframeRect.left + r.left * scaleX),
+          y: Math.round(iframeRect.top + r.top * scaleY),
+          w: Math.round(r.width * scaleX),
+          h: Math.round(r.height * scaleY),
+        };
+        if (typeof window.__onStageClangLanded === 'function') {
+          window.__onStageClangLanded(box);
+        }
+      });
+      return true;
+    };
+
+    if (reportIfLanded()) return true;
+
+    const observer = new MutationObserver(() => {
+      if (reportIfLanded()) {
+        observer.disconnect();
       }
-      const word = doc.querySelector('[data-testid="clang-word"]');
-      if (!word) return false;
-      const rect = word.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return false;
-      const style = doc.defaultView?.getComputedStyle(word);
-      if (!style) return true;
-      return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
     });
-  } catch {
-    return false;
-  }
+    observer.observe(doc.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-clang-phase'],
+    });
+    return true;
+  });
 }
 
 async function main() {
@@ -72,7 +102,21 @@ async function main() {
 
     const targetUrl = `${BASE_URL}/#/stage?autoplay=1&clean=1`;
     console.log(`Recording Stage from ${targetUrl} ...`);
+
+    let clangMs = null;
+    let clangSvgBox = null;
+    await page.exposeFunction('__onStageClangLanded', (box) => {
+      if (clangMs === null) {
+        clangMs = performance.now();
+        clangSvgBox = box;
+      }
+    });
+
     await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+    // Hide in-page Stage label so compose.mjs renders one consistent 26 px overlay across title, stage, and end cards
+    await page.addStyleTag({
+      content: '.stage-demo-label { visibility: hidden !important; }',
+    });
     await page.mouse.move(0, 0);
 
     await page
@@ -81,18 +125,11 @@ async function main() {
     await settleFonts(page);
     const openingReadyMs = performance.now();
 
-    // Poll requester iframe for CLANG impact while waiting for beat 6 done
-    let clangMs = null;
-    let polling = true;
-    const pollPromise = (async () => {
-      while (polling && clangMs === null) {
-        if (await isClangImpactInRequester(page)) {
-          clangMs = performance.now();
-          break;
-        }
-        await new Promise((r) => setTimeout(r, 20));
-      }
-    })();
+    // Attach MutationObserver + rAF watcher inside requester iframe for exact CLANG impact capture
+    const attached = await installRequesterClangObserver(page);
+    if (!attached) {
+      throw new Error('Could not attach MutationObserver to Requester phone iframe');
+    }
 
     await page
       .locator('[data-stage-root][data-beat-done="6"]')
@@ -101,8 +138,6 @@ async function main() {
 
     // Hold 4.7 s after beat 6 done (Stage finishes at ~34.5 s; composed demo ~37.5 s)
     await page.waitForTimeout(4700);
-    polling = false;
-    await pollPromise;
 
     const endMs = performance.now();
     const rawPath = await video.path();
@@ -123,11 +158,12 @@ async function main() {
     const clangAt = clangMs !== null ? roundSec(toVideoSec(clangMs)) : null;
 
     if (clangAt === null) {
-      throw new Error('Did not detect [data-testid="clang-word"] during Stage recording');
+      throw new Error('Did not detect [data-testid="clang-stage"][data-clang-phase="landed"] during Stage recording');
     }
 
     const meta = {
       clangAt,
+      clangSvgBox,
       trimStart,
       beat6DoneAt,
       duration: roundSec(webmDur),
