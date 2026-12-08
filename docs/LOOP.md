@@ -13,3 +13,4 @@
 - 2026-12-08 22:17 · heartbeat · R2 eval running (Astra, judges); Sol R2 saved · local :5190 ok · no deploy yet.
 - 2026-12-08 22:21 · R3 start · R2 panel 8.18 · Sol+Astra R2 saved · 5 Neon slices: S multilingual abuse gate, R README content, UC parent bypass+check-in gate+reflection, UA urgent link+check-in+back+contrast, UB Stage timing+projector+sound start.
 - 2026-12-08 22:22 · slides thread: draft media/deck.pdf on main (f00e4a6), script pitch/script.txt, final by 09:30 · told them R3 copy changes, live = 21:47 build until R3 milestone deploy, freeze ~06:30.
+- 2026-12-08 22:37 · heartbeat · R3 merged S, R, UC, UA (289 tests, shots ✓) · UB Stage running · milestone deploy after UB.
