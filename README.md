@@ -33,6 +33,8 @@ A student might be ready to tell a tutor they're struggling, or to open a counse
 | [MindSG: Caring for my friend](https://www.healthhub.sg/programmes/mindsg/caring-for-others/my-friend) | In its addiction guidance, suggests offering to accompany a friend to their first consult. | Covers everyday steps (form teacher, parent, friend) as well as first visits, with a neutral card giving the friend three moves and an equal decline choice. |
 | [NUS Peer Student Supporters](https://osa.nus.edu.sg/wellness/wellness-initiatives/dyoc-peer-supporting-peer/) | Trained peers listen to fellow students and help them find campus resources. | Lets a student invite one friend they already trust, with no training needed and the explicit boundary "You're a friend, not their counsellor." |
 | [mindline 1771](https://www.moh.gov.sg/newsroom/national-mindline-1771-to-provide--round-the-clock-support-for-mental-health/) and [CHAT](https://www.nhghealth.com.sg/imh/chat/get-help) | 24/7 first-stop support (call 1771, WhatsApp, webchat) and appointment-based youth assessments (ages 16–30). | Not a clinical or hotline service; Plus-One links directly to them on the requester's phone while helping them ask a friend for company. |
+| Youth helplines and counselling (e.g. Limitless, TOUCHline) | Trained staff listen to and counsel young people. | Plus-One doesn't counsel; it helps a student ask someone they already trust to come along to the first conversation. |
+| Solo self-care and AI chat apps (e.g. Wysa, Intellect, Finch) | Support one person privately on their own phone with check-ins, exercises or chat. | Brings one real friend to a real step offline; AI is optional and only helps draft a first line. |
 
 ## Pilot and cost
 
