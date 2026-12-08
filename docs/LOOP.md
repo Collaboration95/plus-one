@@ -48,3 +48,4 @@
 - 2026-12-09 01:16 · R9 S9 merged (8d20568: structural DoorwayGate — per-revision in-flight set, worst verdict, any input cancels intent, celebrate only when all settle; 'beat me to' idiom) · 463 tests · e2e 59/59 local · shots + stage-shots ✓ · SAFETY DEPLOY.
 - 2026-12-09 01:19 · heartbeat · Astra R9 red-team running on the structural gate · live 200 (main@ce20fe7, e2e 59/59) · local 200 · keys OK.
 - 2026-12-09 01:26 · Astra R9: 59/59 but 2 blockers (Try verdict lost when draft cleared; completion checks only the last sentence, misses cross-turn context) → R10-S10 conversation-level gate started.
+- 2026-12-09 01:30 · supervisor time-box: finish S10 + one more Astra round; any blocker left after ~05:00 → fail-closed (route to check-in, no celebration) + README 'Known limits', no more rewrites; code freeze ~06:30.
