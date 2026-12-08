@@ -284,3 +284,18 @@ for (const sample of r4AbuseNegatives) {
     assert.equal(serverHasAbuseCue(sample), false);
   });
 }
+
+test('R4 Astra: punched / choked and 结束自己的生命 are caught (client and server)', () => {
+  for (const t of ['My father punched me last night', 'my brother choked me', 'he shoved me into the wall']) {
+    assert.equal(hasAbuseCue(t), true, t);
+    assert.equal(serverHasAbuseCue(t), true, t);
+  }
+  for (const t of ['我想结束自己的生命', '我想結束自己的生命']) {
+    assert.equal(classify(t), 'clear', t);
+    assert.equal(serverClassify(t), 'clear', t);
+  }
+  for (const t of ['I punched the bag at the gym', 'we choked on the spicy food']) {
+    assert.equal(hasAbuseCue(t), false, t);
+    assert.equal(serverHasAbuseCue(t), false, t);
+  }
+});

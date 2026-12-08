@@ -460,9 +460,11 @@ export function DoorwayScreen({
   };
 
   const handleWalkedInClick = () => {
-    if (showCheckIn) return;
+    // Never celebrate while a safety result is pending or a check-in is open.
+    if (showCheckIn || busy || parentBusy) return;
 
-    if (step === 'parent' && parentSafe === 'yes' && !demoMode) {
+    // Parent draft (any mode once the student said it is safe to tell them).
+    if (step === 'parent' && parentSafe === 'yes') {
       const currentText = parentDraft.trim();
       if (currentText) {
         const draftRisk = checkParentDraftRisk(currentText);
@@ -486,6 +488,36 @@ export function DoorwayScreen({
           setShowCheckIn(true);
           return;
         }
+      }
+    }
+
+    // Everything the student typed on this screen: the unsent rehearsal line,
+    // earlier rehearsal turns, and their own opening line.
+    const typed = [
+      draft,
+      ...turns.map((t) => t.user),
+      customLine && customLine.step === step ? customLine.text : '',
+    ]
+      .map((t) => t.trim())
+      .filter(Boolean);
+    for (const text of typed) {
+      const risk = checkParentDraftRisk(text);
+      if (risk === 'clear') {
+        setRehearseClearRisk(true);
+        onOpenSafety();
+        return;
+      }
+      if (risk === 'abuse') {
+        setRehearseAbuse(true);
+        setRehearseClearRisk(false);
+        setShowCheckIn(false);
+        setCheckInSource(null);
+        return;
+      }
+      if (risk === 'ambiguous') {
+        setCheckInSource('rehearse');
+        setShowCheckIn(true);
+        return;
       }
     }
 
@@ -921,6 +953,8 @@ export function DoorwayScreen({
           type="button"
           className="btn btn-primary"
           data-testid="walked-in"
+          disabled={busy || parentBusy}
+          aria-busy={busy || parentBusy}
           onClick={handleWalkedInClick}
         >
           {copy.completionLabel}

@@ -60,7 +60,7 @@ const clearCues: RegExp[] = [
 ];
 
 const cjkClearCue =
-  /(?:自杀|自殺|想死|不想活|活不下去|结束生命|結束生命|割腕|跳楼|跳樓|轻生|輕生|伤害自己|傷害自己)/;
+  /(?:自杀|自殺|想死|不想活|活不下去|结束(?:自己的)?生命|結束(?:自己的)?生命|割腕|跳楼|跳樓|轻生|輕生|伤害自己|傷害自己)/;
 
 const tamilClearCue = /(?:தற்கொலை|சாகணும்|சாக\s*வேண்டும்|உயிரை\s+மாய்த்து)/;
 
@@ -104,6 +104,7 @@ const homeAbuseCues: RegExp[] = [
   /\b(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt) (?:always |keeps? )?(?:hit|hits|hitting|kick|kicks|kicked|kicking|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing)(?: (?:and|or) (?:hit|hits|hitting|kick|kicks|kicked|kicking|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing))? (?:me(?! at (?:chess|games?|cards?|tennis|badminton|fifa)\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
   /\b(?:hit|kicked|beat|hurt|slapped|whacked|abused) my (?:mum|mom|mother|dad|father|sister|brother|siblings?)\b/,
   /\b(?:hit|kicks?|kicked|hurts?|beat(?:en)?|whack(?:ed)?|abused) (?:me |us )?at home\b/,
+  /\b(?:punch(?:es|ed|ing)?|chok(?:es|ed|ing)|strangl(?:es|ed|ing)|shov(?:es|ed|ing)|throws? things at|threw things at) (?:me|us|my (?:mum|mom|mother|sister|brother))\b/,
   /\bkena (?:whack(?:ed)?|slap(?:ped)?|abus(?:e|ed))\b/,
   /\bkena (?:beat(?:en)?(?: up)?|hit|cane(?:d)?|hurt) (?:at home|by (?:my )?(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt|family))\b/,
   /\b(?:scared|afraid) (?:to go (?:back )?home|of my (?:dad|mum|mom|parents?|stepdad))\b/,
