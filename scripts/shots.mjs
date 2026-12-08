@@ -109,7 +109,7 @@ async function main() {
     await page.goto(`${BASE_URL}/?demo=1&clean=1#/`, { waitUntil: 'networkidle' });
     await page.getByTestId('rung-teacher').waitFor({ state: 'visible' });
     const chooseLabel = await page.locator('.meter-label').textContent();
-    if (chooseLabel?.trim() !== 'How awkward will asking a friend feel?') {
+    if (chooseLabel?.trim() !== 'How awkward will it feel to ask a friend to come with you?') {
       errors.push(`Unexpected Choose label: ${JSON.stringify(chooseLabel)}`);
     }
     await shot('01-choose-step.png');
@@ -161,11 +161,11 @@ async function main() {
     await page.getByTestId('walked-in').click();
     await page.getByTestId('clang').waitFor({ state: 'visible' });
     const clangPill = await page.locator('.clang-screen .status-pill').textContent();
-    if (clangPill?.trim() !== 'Your +1 came with you.') {
+    if (clangPill?.trim() !== 'Your friend walked you to the door.') {
       errors.push(`Unexpected Clang completion pill: ${JSON.stringify(clangPill)}`);
     }
     const clangQuestion = await page.locator('.reflection-question').textContent();
-    if (clangQuestion?.trim() !== 'How awkward did asking a friend feel?') {
+    if (clangQuestion?.trim() !== 'How awkward did it feel to ask a friend to come with you?') {
       errors.push(`Unexpected Clang reflection question: ${JSON.stringify(clangQuestion)}`);
     }
     try {
@@ -393,6 +393,15 @@ async function main() {
     await shot('04-friend-card.png');
     await page.getByTestId('friend-yes').click();
     await shot('05-friend-yes.png');
+    await page.getByTestId('friend-no').click();
+    await page.getByTestId('friend-reply-card').waitFor({ state: 'visible' });
+    await page.getByTestId('copy-reply').waitFor({ state: 'visible' });
+    if ((await page.locator('.friend-pango-wrap').count()) !== 0) {
+      errors.push('Decline state must hide celebratory wingman pair');
+    }
+    if ((await page.locator('.friend-moves-card').count()) !== 0) {
+      errors.push('Decline state must hide companionship checklist');
+    }
 
     // 1b. Everyday mode check (slider shows "–" and aria-valuetext="Not rated" until moved)
     await page.goto(`${BASE_URL}/?clean=1#/`, { waitUntil: 'networkidle' });
@@ -431,18 +440,24 @@ async function main() {
     await settle(compactPage);
     const compactBounds = await compactPage.evaluate(() => {
       const footer = document.querySelector('.phone-footer');
+      const actions = document.querySelector('.choose-actions');
       const primary = document.querySelector('[data-testid="build-pass"]');
+      const meterLabel = document.querySelector('.meter-label');
       const soloBtn = Array.from(document.querySelectorAll('.choose-actions button')).find(
         (b) => b.textContent?.trim() === 'Continue on my own',
       );
-      if (!footer || !primary || !soloBtn) return null;
+      if (!footer || !actions || !primary || !meterLabel || !soloBtn) return null;
       const f = footer.getBoundingClientRect();
+      const a = actions.getBoundingClientRect();
       const p = primary.getBoundingClientRect();
+      const ml = meterLabel.getBoundingClientRect();
       const s = soloBtn.getBoundingClientRect();
       return {
         footerTop: Math.round(f.top),
+        actionsTop: Math.round(a.top),
         primaryHeight: Math.round(p.height),
         primaryBottom: Math.round(p.bottom),
+        meterLabelBottom: Math.round(ml.bottom),
         soloHeight: Math.round(s.height),
         soloBottom: Math.round(s.bottom),
         gap: Math.round(s.top - p.bottom),
@@ -452,9 +467,10 @@ async function main() {
       !compactBounds ||
       compactBounds.primaryHeight < 48 ||
       compactBounds.soloHeight < 44 ||
-      compactBounds.soloBottom > compactBounds.footerTop
+      compactBounds.soloBottom > compactBounds.footerTop ||
+      compactBounds.meterLabelBottom > compactBounds.actionsTop
     ) {
-      errors.push(`Choose actions not cleanly pinned at 375x667: ${JSON.stringify(compactBounds)}`);
+      errors.push(`Choose actions or slider label not cleanly laid out at 375x667: ${JSON.stringify(compactBounds)}`);
     }
     await compactPage.screenshot({ path: path.join(SHOTS_DIR, '01c-choose-375x667.png') });
     console.log('saved 01c-choose-375x667.png');
@@ -471,16 +487,25 @@ async function main() {
     await settle(smallPage);
     const smallChooseBounds = await smallPage.evaluate(() => {
       const footer = document.querySelector('.phone-footer');
+      const actions = document.querySelector('.choose-actions');
       const primary = document.querySelector('[data-testid="build-pass"]');
+      const chatRung = document.querySelector('[data-testid="rung-chat"]');
+      const parentRung = document.querySelector('[data-testid="rung-parent"]');
       const soloBtn = Array.from(document.querySelectorAll('.choose-actions button')).find(
         (b) => b.textContent?.trim() === 'Continue on my own',
       );
-      if (!footer || !primary || !soloBtn) return null;
+      if (!footer || !actions || !primary || !chatRung || !parentRung || !soloBtn) return null;
       const f = footer.getBoundingClientRect();
+      const a = actions.getBoundingClientRect();
       const p = primary.getBoundingClientRect();
+      const c = chatRung.getBoundingClientRect();
+      const pr = parentRung.getBoundingClientRect();
       const s = soloBtn.getBoundingClientRect();
       return {
         footerTop: Math.round(f.top),
+        actionsTop: Math.round(a.top),
+        chatBottom: Math.round(c.bottom),
+        parentBottom: Math.round(pr.bottom),
         primaryHeight: Math.round(p.height),
         soloHeight: Math.round(s.height),
         soloBottom: Math.round(s.bottom),
@@ -490,9 +515,11 @@ async function main() {
       !smallChooseBounds ||
       smallChooseBounds.primaryHeight < 48 ||
       smallChooseBounds.soloHeight < 44 ||
-      smallChooseBounds.soloBottom > smallChooseBounds.footerTop
+      smallChooseBounds.soloBottom > smallChooseBounds.footerTop ||
+      smallChooseBounds.chatBottom > smallChooseBounds.actionsTop ||
+      smallChooseBounds.parentBottom > smallChooseBounds.actionsTop
     ) {
-      errors.push(`Choose actions not cleanly pinned at 320x568: ${JSON.stringify(smallChooseBounds)}`);
+      errors.push(`Choose actions or CHAT / Tell a parent choices clipped at 320x568: ${JSON.stringify(smallChooseBounds)}`);
     }
     await smallPage.screenshot({ path: path.join(SHOTS_DIR, '01d-choose-320x568.png') });
     console.log('saved 01d-choose-320x568.png');

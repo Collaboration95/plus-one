@@ -130,7 +130,7 @@ export const DOORWAY_CONFIG: Record<StepId, DoorwayConfig> = {
     label: 'CHAT youth check-in',
     firstLine: "Hi, I'd like to book a free youth check-in.",
     rehearsePlaceholder: "Hi, I'd like a free check-in to talk things through.",
-    actionUrl: 'https://www.chat.mentalhealth.sg/',
+    actionUrl: 'https://www.nhghealth.com.sg/imh/chat/get-help',
     actionLabel: 'Open CHAT',
     showCopy: true,
   },
