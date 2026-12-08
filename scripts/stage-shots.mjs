@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 
-const PORT = 5183;
+const PORT = Number(process.env.SHOTS_PORT || 5183);
 const BASE_URL = `http://localhost:${PORT}`;
 const CHROME_PATH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SHOTS_DIR = path.resolve(process.cwd(), 'shots');
