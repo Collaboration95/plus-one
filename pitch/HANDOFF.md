@@ -6,7 +6,7 @@ Status: **FINAL** (03:20 SGT Wed 9 Dec), built on the app's code freeze (main@7c
 - Deck (self-contained, double-click): `pitch/final/index.html`
 - PDF: `pitch/final/out/deck.pdf` → copied to `media/deck.pdf` (submitted PDF, ≤ 20 MB; 21 pages, 3.5 MB: 11 slides + appendix grid + the 9 appendix cards open, print-only)
 - PDF links (QR + URL on slide 10): after every export run `PDFLIB=<dir with node_modules/pdf-lib> node pitch/final/tools/pdf-links.mjs pitch/final/out/deck.pdf` (`npm i --no-save pdf-lib` in a scratch dir)
-- Speaker script: `pitch/script.txt` (632 words, ≈ 4:49 at 136 wpm, per-slide time cues, cut list, keys)
+- Speaker script: `pitch/script.txt` (637 words, ≈ 4:51 at 136 wpm, per-slide time cues, cut list, keys)
 - FAQ for the 3-min Q&A: `pitch/faq.txt` (12 questions → appendix cards)
 - Hub doc (ethos, claims with sources, spine, world bible, feedback tracker): `pitch/BRIEF.md`
 - Audits: `pitch/audits/` (factcheck-r0, critic-r1, neon-copy-r2, neon-legibility-r2, …)
@@ -23,7 +23,7 @@ One Singapore school afternoon painted as a single panorama; the camera glides a
 | # | Headline |
 |---|---|
 | 0 | (bell rings; the door name plate lights up "Plus-One") |
-| 1 | Walking in alone is hard. Asking a friend feels weak. |
+| 1 | Walking in alone is hard. Some fear looking weak. |
 | 2 | Awareness is high. Taking the step is the gap. |
 | 3 | Send one friend a +1 Pass. |
 | 4 | Pick a step. Set the boundary. Send it yourself. |
@@ -44,6 +44,7 @@ One Singapore school afternoon painted as a single panorama; the camera glides a
 - **R5b/R6** (23:05): app R3 screens captured from live; Neon R5 fixes (sources card tables/DOI, safety numbers on the gate card, overlaps, contrast); script cues rebalanced.
 - **R7** (23:20): app-thread judge notes: NPHS informal support = "friends, family and others"; slide 5 gains the friend's "I'll wait here." bubble (bridges Pass sent → clang).
 - **FINAL** (03:20): app frozen early (03:15); screens re-captured from the frozen live build ("Tell my tutor / form teacher", new clang pills, new rating wording); safety card: "524 automated unit tests and 84 live browser safety checks pass" + "No celebration without a fresh safety check of the whole conversation"; PDF links re-added; copied to media/deck.pdf.
+- **FINAL-2** (03:45): Astra video-accuracy fixes: slide 1 "Some fear looking weak.", slide 2 stress condition on 86.9%, slide 6 995 medical emergency + Police 999 + mindline call 1771 · WhatsApp 6669 1771; script lines aligned with the app ("Talk to a person now" button, expected 8 → rated 3, any rating or skip); same page order.
 
 ## Open items for the team
 - If any screen changes after the freeze: `node pitch/tools/capture.mjs` → `zsh pitch/final/tools/screens.sh` → export → `pdf-links.mjs` → copy to `media/deck.pdf`.

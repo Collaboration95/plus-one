@@ -1,6 +1,6 @@
 PLUS-ONE · 5-MINUTE PITCH SCRIPT
 Youth Impact Hack 2026 · Mental Health track
-About 632 spoken words. Target about 4:49 at a calm 136 words a minute (cues include ~1 s per slide change), leaving about 11 seconds of slack.
+About 637 spoken words. Target about 4:51 at a calm 136 words a minute (cues include ~1 s per slide change), leaving about 9 seconds of slack.
 
 (slide 0, intro: press once while greeting, done by 0:03)
 Hi, we're the team behind Plus-One.
@@ -9,8 +9,8 @@ Hi, we're the team behind Plus-One.
 Picture the bell going after class. You've decided to tell your form teacher you're struggling. The door is right there, but walking up alone is hard. This is Pango. The plate on his back says "can tahan": I can cope on my own. In a 2016 survey of 940 Singapore students aged 14 to 18, 35.1% expected most friends would see them as weak if they thought they had a mental illness. So even asking a friend to come along can feel like a risk.
 Plus-One lets you invite one friend to your first step.
 
-(slide 2, done by 1:17)
-In Beyond the Label's FY2025 evaluation, 94.1% of programme participants knew about mental-health support, yet positive attitudes and willingness to seek help both fell. MOH reported this year that 70% of young persons with mental-health symptoms didn't seek professional support. And in the 2025 national survey, 86.9% of 18-to-29-year-olds said they would turn to informal support, like friends, family and others. The barriers are stigma, self-reliance and uncertainty.
+(slide 2, done by 1:16)
+In Beyond the Label's FY2025 evaluation, 94.1% of programme participants knew about mental-health support, yet positive attitudes and willingness to seek help both fell. MOH reported this year that 70% of young persons with mental-health symptoms didn't seek professional support. And in the 2025 national survey, 86.9% of 18-to-29-year-olds said they would turn to informal support, like friends, family and others, if they couldn't cope with stress.
 
 (slide 3, done by 1:39)
 So we start with the people they already trust. You send one friend a +1 Pass, in your own chat. It says exactly what you need: "Can you come with me somewhere? Zero questions. Just walk me to the door." Your friend gets a Wingman card with three moves.
@@ -19,27 +19,27 @@ So we start with the people they already trust. You send one friend a +1 Pass, i
 Here's the flow. Pick your step: a proper talk with a friend, your form teacher, the school counsellor, mindline, CHAT, or a parent. Rate how awkward asking feels. Pick your boundaries, like zero questions, and send it yourself in your usual chat. The pass never says where you're going or why. Your friend opens the card: sit beside you, don't peek or quiz, mark the win. They reply "I can come", or "I can't today", with no explanation needed.
 
 (slide 5, done by 2:38)
-This is a dramatised demo. They walk over together. The friend waits outside. You tap "Walked in", and CLANG: the plate drops. In our fictional example, asking felt like an 8 out of 10 before and a 3 after. Real students enter their own number, even if it's higher.
+This is a dramatised demo. They walk over together. The friend waits outside. You tap "Walked in", and CLANG: the plate drops. In our fictional example, she expected asking to feel like an 8 out of 10, and rated it a 3 afterwards. You can enter any rating, or skip it.
 
-(slide 6, done by 3:02)
-Plus-One is for a first step, not a crisis. Urgent help sits on top of every screen, on both phones. 995 first for immediate danger, then SOS 1767, SOS CareText on WhatsApp, and mindline 1771. There are no accounts. The pass carries no destination or reason, and your friend's messages never reach an AI.
+(slide 6, done by 3:06)
+Plus-One is for a first step, not a crisis. A "Talk to a person now" button is on every screen, on both phones. 995 for a medical emergency, police 999 if someone is in danger, then SOS 1767, SOS CareText on WhatsApp, and mindline 1771. The pass carries no destination or reason, and your friend's messages never reach an AI.
 
-(slide 7, done by 3:28)
+(slide 7, done by 3:31)
 Singapore already has the doors: form teachers, school counsellors, mindline 1771, CHAT. Today, friends are told to offer to come along: NYP's counselling page suggests it, and NUS trains peer student supporters. Plus-One flips that. The person taking the step asks, and sets the terms. It doesn't replace any service. It is the walk there.
 
-(slide 8, done by 3:50)
+(slide 8, done by 3:53)
 We built one pass for all three outcomes in the brief. Concrete, respectful action: your friend gets three clear moves. Inclusive spaces: no questions asked, no reason needed, and "I can't today" is a fine answer. Help-seeking as strength: asking is the strong move, and the plate drops.
 
-(slide 9, done by 4:33)
+(slide 9, done by 4:36)
 This is our proposed next step. First, counsellors and young people with lived experience review the flow. In weeks two to four, an opt-in campus pilot for students 18 and over, where consent is simpler, compares Plus-One with an ordinary private invitation. At day seven we ask four things separately: did you make contact, go, have company, and have the talk you wanted? We also ask both people about pressure and unwanted sharing. We estimate hosting at up to 400 dollars a year for ten thousand sessions, and a printed pocket card at about 15 cents.
 
-(slide 10, done by 4:49)
-Nobody should have to take the first step alone. The prototype is live: scan the code and try it. Want company for the first step? Send one friend a +1 Pass. Thank you.
+(slide 10, done by 4:51)
+Nobody should have to take the first step alone. Scan the code to try the live prototype. Want company for the first step? Send one friend a +1 Pass. Thank you.
 
 IF YOU'RE RUNNING LONG
-- Slide 2: drop the barriers sentence ("The barriers are...").
+- Slide 2: drop the MOH sentence (the 70% stays visible on the slide).
 - Slide 4: drop the ladder list; say "Pick your step, rate how awkward it feels, pick your boundaries, send it yourself."
-- Slide 6: drop "There are no accounts."
+- Slide 6: drop "on both phones".
 
 IF PRESENTING LIVE (finals)
 - Slides 4 and 5 can be replaced by the live Stage view (two phones side by side). Keep the words; point at each element as it appears. Say "dramatised demo" before starting.

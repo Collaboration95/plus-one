@@ -55,7 +55,7 @@ Each number appears on one slide only.
 | # | Headline (on slide) | Job | The one visual |
 |---|---|---|---|
 | 0 | (empty → reveal) **Plus-One** wordmark + Pango with the CAN TAHAN plate | brand moment while greeting | the lane's own reveal |
-| 1 | **Walking in alone is hard. Asking a friend feels weak.** | felt two-sided tension + what it is | one student at a closed door after the bell; **35.1%** (C1); marker on "alone"; answer line: **"Plus-One: invite one friend to your first step."** |
+| 1 | **Walking in alone is hard. Some fear looking weak.** | felt two-sided tension + what it is | one student at a closed door after the bell; **35.1%** (C1); marker on "alone"; answer line: **"Plus-One: invite one friend to your first step."** |
 | 2 | **Awareness is high. Taking the step is the gap.** | needs assessment | three separate stat cards (different populations, no funnel arrow): **94.1%** of programme participants aware of support (C2, caption "Beyond the Label FY2025 · as reported") · **70%** of young persons with symptoms didn't seek professional support (C3, "MOH 2026") · **86.9%** of 18–29s would seek informal support (C4, "NPHS 2025"); barrier chips: *stigma · self-reliance · uncertainty* (C6, C7, PS) |
 | 3 | **Send one friend a +1 Pass.** | the idea in one picture | the pass as a chat bubble going from phone A to phone B: *"Can you come with me somewhere? Zero questions. Just walk me to the door."* + Wingman card's 3 moves |
 | 4 | **Pick a step. Set the boundary. Send it yourself.** | demo flow 1 (requester) | 3 framed phones: 01 choose step · 02 build pass · 04 friend card; the ladder rungs as keywords |
@@ -109,6 +109,7 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 - R6 (23:05): Neon R5 fixes (sources card NPHS tables + Chua & Lee DOI, safety numbers on the gate card, plate/screw overlaps, struck 8 contrast); script cues rebalanced at 136 wpm (632 words, ~4:49); test count updated to 289/289 (npm test on main). Optional slide 5 Stage crop skipped (crowding).
 - R7 (23:20): app-thread judge notes: NPHS informal support worded "friends, family and others" (slide 2, script, BRIEF); tests phrased "290 automated safety and logic tests" (final count at freeze); slide 5 gains the friend's "I'll wait here." bubble from the Stage door beat (bridges Pass sent → clang).
 - FINAL (03:20 9 Dec): app code freeze main@7c6b434; screens re-captured from live; test facts 524 unit + 84 live browser safety checks; final PDF → media/deck.pdf (21 pages, 3.5 MB); build thread notified; heartbeat paused.
+- FINAL-2 (03:45): Astra video-accuracy notes: slide 1 headline → "Walking in alone is hard. Some fear looking weak." (Pang measured expected peer judgement); slide 2 86.9% adds "if unable to cope with stress"; slide 6 "995 medical emergency" + "Police 999 if someone is in danger", mindline "call 1771 · WhatsApp 6669 1771"; script: "Talk to a person now" button, police 999, "she expected an 8… rated it a 3", "any rating, or skip it"; script 637 words ≈ 4:51; same page order.
 
 ## Feedback tracker
 | # | Item | Status |
