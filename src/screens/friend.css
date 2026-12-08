@@ -228,6 +228,25 @@
   color: var(--ink);
 }
 
+/* Two 14px guidance lines 12px below the reply panel, before the art */
+.friend-guidance {
+  width: 100%;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  flex: none;
+}
+
+.friend-guidance-line {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--ink);
+}
+
 /* Pango wingman art below the choice + reply group */
 .friend-pango-wrap {
   width: 100%;

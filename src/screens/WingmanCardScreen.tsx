@@ -171,6 +171,12 @@ export function WingmanCardScreen({
             )}
           </div>
         )}
+        {choice === 'yes' && (
+          <div className="friend-guidance" data-testid="friend-guidance">
+            <p className="friend-guidance-line">Walk with them or sit beside them.</p>
+            <p className="friend-guidance-line">Let them decide what to share.</p>
+          </div>
+        )}
       </div>
 
       <div className="friend-pango-wrap">

@@ -3,6 +3,7 @@ import { subscribeEvents } from '../store';
 import { FriendWaitScene } from './FriendWaitScene';
 import { MiloMoment } from './MiloMoment';
 import './stage.css';
+import './in-frame.css';
 
 const CHAT_REPLIES = {
   yes: 'I can come. Where should we meet?',

@@ -21,7 +21,7 @@ const BEAT_CAPTIONS: Record<number, string> = {
   0: 'Send one friend a +1 Pass',
   1: 'Send one friend a +1 Pass',
   2: 'They can say yes, or no, freely',
-  3: 'They can say yes, or no, freely',
+  3: 'Her friend replies in chat.',
   4: 'Her friend waits outside.',
   5: 'Drop the plate',
   6: 'Fictional example: 8 → 3',
@@ -109,6 +109,8 @@ export function Stage() {
   const initialBeat = parseBeatParam();
 
   const [resetCount, setResetCount] = useState(0);
+  const [soundOn, setSoundOn] = useState<boolean>(() => readQueryFlag('sound') === '1');
+  const [openingReady, setOpeningReady] = useState(false);
   const [beat, setBeat] = useState<number>(initialBeat ?? 1);
   const [beatDone, setBeatDone] = useState<number>(0);
   const [playing, setPlaying] = useState(false);
@@ -117,6 +119,8 @@ export function Stage() {
 
   const leftRef = useRef<HTMLIFrameElement | null>(null);
   const rightRef = useRef<HTMLIFrameElement | null>(null);
+  const soundOnRef = useRef(soundOn);
+  soundOnRef.current = soundOn;
   const runTokenRef = useRef(0);
   const hasStartedRunRef = useRef(false);
   const syncFlagsRef = useRef({ doorwaySent: false, clangSent: false });
@@ -358,6 +362,25 @@ export function Stage() {
     }
   }, []);
 
+  const ensureVisibleAboveFooter = useCallback((el: Element, minGap = 12) => {
+    try {
+      const doc = el.ownerDocument;
+      const container = el.closest('.screen-body');
+      if (!container) return;
+      const footer = doc.querySelector('.phone-footer');
+      const elRect = el.getBoundingClientRect();
+      const limitBottom = footer
+        ? footer.getBoundingClientRect().top
+        : container.getBoundingClientRect().bottom;
+      const needed = elRect.bottom + minGap - limitBottom;
+      if (needed > 0) {
+        container.scrollTop += Math.ceil(needed);
+      }
+    } catch {
+      // Ignore scroll adjustment errors
+    }
+  }, []);
+
   const isCleanInitialOrPrepared = useCallback((): boolean => {
     try {
       const leftDoc = leftRef.current?.contentDocument;
@@ -408,16 +431,36 @@ export function Stage() {
   const ensureBuiltPass = useCallback(
     async (token: number): Promise<boolean> => {
       const leftDoc = leftRef.current?.contentDocument;
-      if (leftDoc?.querySelector('[data-testid="send-whatsapp"]')) {
-        return isActive(token);
+      let sendBtn = leftDoc?.querySelector<HTMLElement>('[data-testid="send-whatsapp"]') ?? null;
+      if (!sendBtn) {
+        if (!(await clickTestId(leftRef, 'rung-teacher', token))) return false;
+        if (!(await setSliderValue(leftRef, 'awkward-slider', 8, token))) return false;
+        if (!(await clickTestId(leftRef, 'build-pass', token))) return false;
+        sendBtn = await waitForSelector<HTMLElement>(leftRef, '[data-testid="send-whatsapp"]', token);
       }
-      if (!(await clickTestId(leftRef, 'rung-teacher', token))) return false;
-      if (!(await setSliderValue(leftRef, 'awkward-slider', 8, token))) return false;
-      if (!(await clickTestId(leftRef, 'build-pass', token))) return false;
-      const sendBtn = await waitForSelector(leftRef, '[data-testid="send-whatsapp"]', token);
-      return Boolean(sendBtn && isActive(token));
+      if (!sendBtn || !isActive(token)) return false;
+      await nextFrame();
+      if (!isActive(token)) return false;
+      ensureVisibleAboveFooter(sendBtn, 16);
+      setOpeningReady(true);
+      return isActive(token);
     },
-    [clickTestId, isActive, setSliderValue, waitForSelector],
+    [clickTestId, ensureVisibleAboveFooter, isActive, setSliderValue, waitForSelector],
+  );
+
+  const waitForLeftSwap = useCallback(
+    async (prevLeft: HTMLIFrameElement | null, token: number): Promise<boolean> => {
+      const deadline = performance.now() + 5000;
+      while (performance.now() < deadline) {
+        if (!isActive(token)) return false;
+        if (leftRef.current && leftRef.current !== prevLeft) {
+          return true;
+        }
+        await nextFrame();
+      }
+      return isActive(token);
+    },
+    [isActive],
   );
 
   const remountIframes = useCallback(
@@ -426,6 +469,7 @@ export function Stage() {
       const prevRight = rightRef.current;
       clearStageStorage();
       syncFlagsRef.current = { doorwaySent: false, clangSent: false };
+      setOpeningReady(false);
       setBeat(1);
       setBeatDone(0);
       setResetCount((c) => c + 1);
@@ -448,35 +492,36 @@ export function Stage() {
   );
 
   const unlockRequesterAudio = useCallback(() => {
-    try {
-      const leftWin = leftRef.current?.contentWindow as
-        | (Window & {
-            AudioContext?: typeof AudioContext;
-            webkitAudioContext?: typeof AudioContext;
-          })
-        | null
-        | undefined;
-      if (!leftWin) return;
-
-      const AudioCtor = leftWin.AudioContext ?? leftWin.webkitAudioContext;
-      if (AudioCtor) {
-        const ctx = new AudioCtor();
-        if (ctx.state === 'suspended') {
-          void ctx.resume().catch(() => {});
-        }
-        try {
-          const buf = ctx.createBuffer(1, 1, 22050);
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          src.connect(ctx.destination);
-          src.start(0);
-        } catch {
-          // Ignore silent buffer playback errors
-        }
+    const unlockInWindow = (win: Window | null | undefined) => {
+      if (!win) return;
+      const audioWin = win as Window & {
+        AudioContext?: typeof AudioContext;
+        webkitAudioContext?: typeof AudioContext;
+      };
+      const AudioCtor = audioWin.AudioContext ?? audioWin.webkitAudioContext;
+      if (!AudioCtor) return;
+      const ctx = new AudioCtor();
+      if (ctx.state === 'suspended') {
+        void ctx.resume().catch(() => {});
       }
+      try {
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch {
+        // Ignore silent buffer playback errors
+      }
+    };
+
+    try {
+      unlockInWindow(window);
+      const leftWin = leftRef.current?.contentWindow;
+      unlockInWindow(leftWin);
 
       try {
-        leftWin.document.body?.click();
+        leftWin?.document.body?.click();
       } catch {
         // Ignore click dispatch errors
       }
@@ -492,6 +537,8 @@ export function Stage() {
     clearStageStorage();
     setPlaying(false);
     setHasStarted(autoplay);
+    setSoundOn(readQueryFlag('sound') === '1');
+    setOpeningReady(false);
     setBeat(1);
     setBeatDone(0);
     setResetCount((c) => c + 1);
@@ -568,14 +615,24 @@ export function Stage() {
       }
 
       // Beat 3: Friend selects "I can come" -> sends in chat -> reply visible on BOTH phones
-      setBeat(3);
       if (!(await clickTestId(rightRef, 'friend-yes', token))) return;
       if (!(await clickTestId(rightRef, 'send-in-chat', token))) return;
+      setBeat(3);
       const [friendReplyEl, requesterReplyEl] = await Promise.all([
         waitForSelector(rightRef, '[data-testid="friend-outgoing-reply"]', token, 10000, false, true),
         waitForSelector(leftRef, '[data-testid="requester-friend-reply"]', token, 10000, false, true),
       ]);
       if (!friendReplyEl || !requesterReplyEl || !isActive(token)) return;
+      const comingHit = await waitForAny(
+        [
+          { ref: leftRef, selector: '[data-testid="friend-coming"]', requireEnabled: true, requireVisible: true },
+          { ref: leftRef, selector: '[data-testid="next-door"]', requireEnabled: true, requireVisible: true },
+        ],
+        token,
+        10000,
+      );
+      if (!comingHit || !isActive(token)) return;
+      ensureVisibleAboveFooter(comingHit.el, 12);
       if (targetBeat === 3) {
         setBeatDone(3);
         return;
@@ -635,6 +692,7 @@ export function Stage() {
       confirmSendAndWaitPass,
       ensureBuiltPass,
       ensureElementVisibleInScroll,
+      ensureVisibleAboveFooter,
       isActive,
       isCleanInitialOrPrepared,
       postToFriend,
@@ -646,164 +704,192 @@ export function Stage() {
     ],
   );
 
-  const play = useCallback(async (): Promise<void> => {
-    const token = ++runTokenRef.current;
-    clearStageStorage();
+  const play = useCallback(
+    async (options?: { waitForLeftSwapFrom?: HTMLIFrameElement | null }): Promise<void> => {
+      const token = ++runTokenRef.current;
+      clearStageStorage();
 
-    if (hasStartedRunRef.current && !isCleanInitialOrPrepared()) {
-      if (!(await remountIframes(token))) return;
-    }
+      if (options?.waitForLeftSwapFrom !== undefined) {
+        setOpeningReady(false);
+        if (!(await waitForLeftSwap(options.waitForLeftSwapFrom, token))) return;
+      } else if (hasStartedRunRef.current && !isCleanInitialOrPrepared()) {
+        if (!(await remountIframes(token))) return;
+      }
 
-    setPlaying(true);
-    setHasStarted(true);
-    setBeatDone(0);
+      setPlaying(true);
+      setHasStarted(true);
+      setBeatDone(0);
 
-    if (!(await waitIframesReady(token))) {
-      if (isActive(token)) setPlaying(false);
-      return;
-    }
+      if (!(await waitIframesReady(token))) {
+        if (isActive(token)) setPlaying(false);
+        return;
+      }
 
-    // Start the 20-second cut ALREADY on the built pass (already filled)
-    if (!(await ensureBuiltPass(token))) {
-      if (isActive(token)) setPlaying(false);
-      return;
-    }
-    hasStartedRunRef.current = true;
+      if (soundOnRef.current) {
+        unlockRequesterAudio();
+      }
 
-    const startTime = performance.now();
-    const waitUntil = (elapsedMs: number) =>
-      waitMs(Math.max(0, startTime + elapsedMs - performance.now()), token);
+      // Start the 20-second cut ALREADY on the built pass (already filled)
+      if (!(await ensureBuiltPass(token))) {
+        if (isActive(token)) setPlaying(false);
+        return;
+      }
+      hasStartedRunRef.current = true;
 
-    // Beat 1 (0.0–3.0 s): Built pass -> send -> invitation lands on friend phone by 2.5 s
-    setBeat(1);
-    if (!(await waitUntil(900))) return;
-    if (!(await clickTestId(leftRef, 'send-whatsapp', token))) return;
-    if (!(await confirmSendAndWaitPass(token, () => waitUntil(1650)))) return;
-    // Invitation has landed on friend phone (~1.8 s <= 2.5 s)
+      const startTime = performance.now();
+      const waitUntil = (elapsedMs: number) =>
+        waitMs(Math.max(0, startTime + elapsedMs - performance.now()), token);
 
-    if (!(await waitUntil(2350))) return;
-    setBeatDone(1);
-    if (!(await waitUntil(3000))) return;
+      // Beat 1 (0.0–3.0 s): Built pass -> send -> invitation lands on friend phone by 2.5 s
+      setBeat(1);
+      if (!(await waitUntil(900))) return;
+      if (!(await clickTestId(leftRef, 'send-whatsapp', token))) return;
+      if (!(await confirmSendAndWaitPass(token, () => waitUntil(1650)))) return;
+      // Invitation has landed on friend phone (~1.8 s <= 2.5 s)
 
-    // Beat 2 (3.0–6.2 s): Friend opens card; both choices sit >= 2.0 s before "I can come"
-    setBeat(2);
-    if (!(await clickTestId(rightRef, 'open-pass-tile', token))) return;
-    const [yesBtn, noBtn] = await Promise.all([
-      waitForSelector(rightRef, '[data-testid="friend-yes"]', token, 10000, true, true),
-      waitForSelector(rightRef, '[data-testid="friend-no"]', token, 10000, true, true),
-    ]);
-    if (!yesBtn || !noBtn || !isActive(token)) return;
-    const choicesVisibleAt = performance.now();
+      if (!(await waitUntil(2350))) return;
+      setBeatDone(1);
+      if (!(await waitUntil(3000))) return;
 
-    if (!(await waitUntil(3900))) return;
-    setBeatDone(2);
+      // Beat 2 (3.0–6.2 s): Friend opens card; both choices sit >= 2.0 s before "I can come"
+      setBeat(2);
+      if (!(await clickTestId(rightRef, 'open-pass-tile', token))) return;
+      const [yesBtn, noBtn] = await Promise.all([
+        waitForSelector(rightRef, '[data-testid="friend-yes"]', token, 10000, true, true),
+        waitForSelector(rightRef, '[data-testid="friend-no"]', token, 10000, true, true),
+      ]);
+      if (!yesBtn || !noBtn || !isActive(token)) return;
+      const choicesVisibleAt = performance.now();
 
-    // Hold both choices visible for at least 2.0 s before tapping "I can come"
-    const choicesHoldDone = Math.max(startTime + 5200, choicesVisibleAt + 2050);
-    if (!(await waitMs(Math.max(0, choicesHoldDone - performance.now()), token))) return;
-    if (!(await clickTestId(rightRef, 'friend-yes', token))) return;
+      if (!(await waitUntil(3900))) return;
+      setBeatDone(2);
 
-    if (!(await waitUntil(6200))) return;
-    if (!(await clickTestId(rightRef, 'send-in-chat', token))) return;
+      // Hold both choices visible for at least 2.0 s before tapping "I can come"
+      const choicesHoldDone = Math.max(startTime + 5200, choicesVisibleAt + 2050);
+      if (!(await waitMs(Math.max(0, choicesHoldDone - performance.now()), token))) return;
+      if (!(await clickTestId(rightRef, 'friend-yes', token))) return;
 
-    // Beat 3 (6.2–8.5 s): Reply visible on BOTH phones; hold "I can come. Where should we meet?" >= 1.5 s
-    setBeat(3);
-    const [friendReplyEl, requesterReplyEl] = await Promise.all([
-      waitForSelector(rightRef, '[data-testid="friend-outgoing-reply"]', token, 10000, false, true),
-      waitForSelector(leftRef, '[data-testid="requester-friend-reply"]', token, 10000, false, true),
-    ]);
-    if (!friendReplyEl || !requesterReplyEl || !isActive(token)) return;
-    const replyBothVisibleAt = performance.now();
+      if (!(await waitUntil(6200))) return;
+      if (!(await clickTestId(rightRef, 'send-in-chat', token))) return;
 
-    if (!(await waitMs(550, token))) return;
-    setBeatDone(3);
+      // Beat 3 (6.2–8.4 s): "Her friend replies in chat." — reply lands on BOTH phones; hold >= 2.0 s
+      setBeat(3);
+      const [friendReplyEl, requesterReplyEl] = await Promise.all([
+        waitForSelector(rightRef, '[data-testid="friend-outgoing-reply"]', token, 10000, false, true),
+        waitForSelector(leftRef, '[data-testid="requester-friend-reply"]', token, 10000, false, true),
+      ]);
+      if (!friendReplyEl || !requesterReplyEl || !isActive(token)) return;
+      const comingHit = await waitForAny(
+        [
+          { ref: leftRef, selector: '[data-testid="friend-coming"]', requireEnabled: true, requireVisible: true },
+          { ref: leftRef, selector: '[data-testid="next-door"]', requireEnabled: true, requireVisible: true },
+        ],
+        token,
+        10000,
+      );
+      if (!comingHit || !isActive(token)) return;
+      ensureVisibleAboveFooter(comingHit.el, 12);
+      const replyBothVisibleAt = performance.now();
 
-    // Hold reply visible on BOTH phones for >= 1.5 s BEFORE tapping "My friend is coming"
-    const replyHoldDone = Math.max(startTime + 8300, replyBothVisibleAt + 1550);
-    if (!(await waitMs(Math.max(0, replyHoldDone - performance.now()), token))) return;
+      if (!(await waitMs(600, token))) return;
+      setBeatDone(3);
 
-    // Beat 4 (8.5–13.0 s): Walk / doorway beat — requester at 4B, friend waits outside 4B
-    if (!(await clickFirstTestId(leftRef, ['friend-coming', 'next-door'], token))) return;
-    if (!(await waitForSelector(leftRef, '[data-testid="walked-in"]', token))) return;
-    setBeat(4);
-    syncFlagsRef.current.doorwaySent = true;
-    postToFriend('doorway-wait');
+      // Hold reply visible on BOTH phones for >= 2.0 s BEFORE tapping "My friend is coming"
+      const replyHoldDone = Math.max(startTime + 8350, replyBothVisibleAt + 2050);
+      if (!(await waitMs(Math.max(0, replyHoldDone - performance.now()), token))) return;
 
-    const [waitSceneEl, waitBubbleEl] = await Promise.all([
-      waitForSelector(rightRef, '[data-testid="friend-wait-scene"]', token, 10000, false, true),
-      waitForSelector(rightRef, '[data-testid="friend-wait-bubble"]', token, 10000, false, true),
-    ]);
-    if (!waitSceneEl || !waitBubbleEl || !isActive(token)) return;
+      // Beat 4 (8.4–13.0 s): Walk / doorway beat — requester at 4B, friend waits outside 4B
+      if (!(await clickFirstTestId(leftRef, ['friend-coming', 'next-door'], token))) return;
+      if (!(await waitForSelector(leftRef, '[data-testid="walked-in"]', token))) return;
+      setBeat(4);
+      syncFlagsRef.current.doorwaySent = true;
+      postToFriend('doorway-wait');
 
-    if (!(await waitUntil(10400))) return;
-    setBeatDone(4);
-    if (!(await waitUntil(13000))) return;
+      const [waitSceneEl, waitBubbleEl] = await Promise.all([
+        waitForSelector(rightRef, '[data-testid="friend-wait-scene"]', token, 10000, false, true),
+        waitForSelector(rightRef, '[data-testid="friend-wait-bubble"]', token, 10000, false, true),
+      ]);
+      if (!waitSceneEl || !waitBubbleEl || !isActive(token)) return;
 
-    // Beat 5 (13.0–16.2 s): Drop the plate — reveal friend's Done + Milos ON impact
-    setBeat(5);
-    if (!(await clickTestId(leftRef, 'walked-in', token))) return;
-    if (!(await waitForClangImpact(token))) return;
-    if (!(await waitForSelector(rightRef, '[data-testid="friend-milo-moment"]', token))) return;
+      if (!(await waitUntil(10600))) return;
+      setBeatDone(4);
+      if (!(await waitUntil(13000))) return;
 
-    // Capture right after impact while CLANG! + cracked plate + Milos are all up
-    if (!(await waitMs(150, token))) return;
-    setBeatDone(5);
-    if (!(await waitUntil(16200))) return;
+      // Beat 5 (13.0–16.2 s): Drop the plate — reveal friend's Done + Milos ON impact
+      setBeat(5);
+      if (!(await clickTestId(leftRef, 'walked-in', token))) return;
+      if (!(await waitForClangImpact(token))) return;
+      if (!(await waitForSelector(rightRef, '[data-testid="friend-milo-moment"]', token))) return;
 
-    // Beat 6 (16.2–20.0 s): Tap rating-3 -> switch caption to "Fictional example: 8 → 3" ON tap
-    const ratingEl = await waitForSelector<HTMLElement>(
-      leftRef,
-      '[data-testid="rating-3"]',
-      token,
-      10000,
-      true,
-    );
-    if (!ratingEl || !isActive(token)) return;
-    ratingEl.click();
-    setBeat(6);
+      // Capture right after impact while CLANG! + cracked plate + Milos are all up
+      if (!(await waitMs(150, token))) return;
+      setBeatDone(5);
+      if (!(await waitUntil(16200))) return;
 
-    const resultShown = await waitForAny(
-      [
-        { ref: leftRef, selector: '[data-testid="big-result"]' },
-        { ref: leftRef, selector: '[data-testid="fictional-bars"]' },
-      ],
-      token,
-    );
-    if (!resultShown || !isActive(token)) return;
-    ensureElementVisibleInScroll(resultShown.el);
+      // Beat 6 (16.2–20.0 s): Tap rating-3 -> switch caption to "Fictional example: 8 → 3" ON tap
+      const ratingEl = await waitForSelector<HTMLElement>(
+        leftRef,
+        '[data-testid="rating-3"]',
+        token,
+        10000,
+        true,
+      );
+      if (!ratingEl || !isActive(token)) return;
+      ratingEl.click();
+      setBeat(6);
 
-    if (!(await waitUntil(17300))) return;
-    setBeatDone(6);
-    if (!(await waitUntil(20000))) return;
+      const resultShown = await waitForAny(
+        [
+          { ref: leftRef, selector: '[data-testid="big-result"]' },
+          { ref: leftRef, selector: '[data-testid="fictional-bars"]' },
+        ],
+        token,
+      );
+      if (!resultShown || !isActive(token)) return;
+      ensureElementVisibleInScroll(resultShown.el);
 
-    if (isActive(token)) {
-      setPlaying(false);
-    }
-  }, [
-    clickFirstTestId,
-    clickTestId,
-    confirmSendAndWaitPass,
-    ensureBuiltPass,
-    ensureElementVisibleInScroll,
-    isActive,
-    isCleanInitialOrPrepared,
-    postToFriend,
-    remountIframes,
-    waitForAny,
-    waitForClangImpact,
-    waitForSelector,
-    waitIframesReady,
-    waitMs,
-  ]);
+      if (!(await waitUntil(17300))) return;
+      setBeatDone(6);
+      if (!(await waitUntil(20000))) return;
+
+      if (isActive(token)) {
+        setPlaying(false);
+      }
+    },
+    [
+      clickFirstTestId,
+      clickTestId,
+      confirmSendAndWaitPass,
+      ensureBuiltPass,
+      ensureElementVisibleInScroll,
+      ensureVisibleAboveFooter,
+      isActive,
+      isCleanInitialOrPrepared,
+      postToFriend,
+      remountIframes,
+      unlockRequesterAudio,
+      waitForAny,
+      waitForClangImpact,
+      waitForLeftSwap,
+      waitForSelector,
+      waitIframesReady,
+      waitMs,
+    ],
+  );
 
   const handleStartWithSound = useCallback(() => {
     unlockRequesterAudio();
+    const prevLeft = leftRef.current;
+    const needsSoundReload = !soundOnRef.current;
+    if (needsSoundReload) {
+      setSoundOn(true);
+    }
     setHasStarted(true);
-    void play();
+    void play(needsSoundReload ? { waitForLeftSwapFrom: prevLeft } : undefined);
   }, [play, unlockRequesterAudio]);
 
   useEffect(() => {
-    window.__stage = { play, reset };
+    window.__stage = { play: () => play(), reset };
     return () => {
       delete window.__stage;
     };
@@ -855,7 +941,7 @@ export function Stage() {
   const innerH = Math.round(PHONE_H * phoneScale);
   const bezelW = innerW + BEZEL_BORDER * 2;
   const bezelH = innerH + BEZEL_BORDER * 2;
-  const leftSrc = `/?demo=1&clean=1&stage=1&run=${resetCount}#/`;
+  const leftSrc = `/?demo=1&clean=1&stage=1${soundOn ? '&sound=1' : ''}&run=${resetCount}#/`;
   const rightSrc = `/?demo=1&clean=1&stage=1&run=${resetCount}#/friend`;
 
   const showStartButton = !autoplay && initialBeat === null && !hasStarted && !playing;
@@ -865,6 +951,7 @@ export function Stage() {
     <div
       className="stage-page"
       data-stage-root=""
+      data-opening-ready={openingReady ? '1' : '0'}
       data-beat={beat}
       data-beat-done={beatDone}
     >
@@ -893,7 +980,7 @@ export function Stage() {
               style={{ transform: `scale(${phoneScale})` }}
             >
               <iframe
-                key={`left-${resetCount}`}
+                key={`left-${resetCount}-${soundOn ? 1 : 0}`}
                 ref={leftRef}
                 className="stage-iframe"
                 title="Requester phone"
