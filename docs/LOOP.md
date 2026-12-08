@@ -24,3 +24,4 @@
 - 2026-12-08 23:16 · R4 Astra: RELEASE BLOCKER (completion bypassed rehearsal disclosures) → fixed 197aefb (re-check all typed text, hold while pending, punched/结束生命 cues) · 339 tests · shots ✓ · SAFETY HOTFIX DEPLOY main@197aefb: 8/8 Playwright cases on live, 409/409/200.
 - 2026-12-08 23:17 · heartbeat · R4 Sol, judge panel, media tooling still running · live healthz 200 (main@197aefb) · local :5190 ok · EVAL R4 + R5 start when results land.
 - 2026-12-08 23:25 · R4 scored 8.86 (PS 9.5) · Sol R4 saved · media tooling merged (b7548a0) · R5 starting: S5 safety, UA5 requester, UB5 Stage.
+- 2026-12-08 23:50 · R5 S5 merged (6e10812): 6 multilingual self-harm phrasings + model-level risk exit → 409 · lead calibrated abuse wording (parents fighting → normal reply; hitting → abuse card) · 377 tests · shots ✓ · blocker regression 8/8.
