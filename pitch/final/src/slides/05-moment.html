@@ -47,7 +47,7 @@
 #s5 .fx .lbl{font:700 36px/1 var(--f)}
 #s5 .fx .unit{font:600 28px/1.1 var(--f);color:var(--ink-2);margin-top:4px;white-space:nowrap}
 #s5 .fx .row{display:flex;align-items:center;gap:24px;font:400 200px/1 var(--d)}
-#s5 .fx .was{position:relative;color:#A7A3B8}
+#s5 .fx .was{position:relative;color:#7F7A97}   /* ≥ 3.7:1 on the white paper, still reads as "before" */
 #s5 .fx .was::after{content:"";position:absolute;left:-14px;right:-14px;top:48%;height:14px;border-radius:7px;background:#2B2350;transform:rotate(-14deg)}
 #s5.play .fx .was::after{animation:s5-strike .3s cubic-bezier(.2,.7,.2,1) 1.15s backwards}
 @keyframes s5-strike{from{transform:rotate(-14deg) scaleX(0)}}

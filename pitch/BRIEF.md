@@ -40,7 +40,7 @@ Line 2 lives on as the outcome-③ phrasing on slide 8.
 | C9 | NYP's counselling FAQ suggests offering to accompany a friend to a first session; MindSG suggests accompanying a friend to a first consult; NUS trains Peer Student Supporters. | 7 | PACK.md §7 |
 | C10 | Urgent help: **995** first (immediate danger) · **SOS 1767** (24h) · **SOS CareText WhatsApp 9151 1767** · **mindline 1771** (24/7 call or WhatsApp). | 6 | App safety sheet; SCDF, SOS, MOH |
 | C11 | Core pass + Wingman card need no AI model, no accounts, no server database. Pass/URL/preview carry no venue, service, reason, names or time. Friends' messages never go to a model. | 6 | SPEC.md Privacy; app |
-| C12 | Two-beat safety gate runs before any model call; 243/243 safety and red-team tests pass. | appendix | docs/LOOP.md R1 |
+| C12 | Two-beat safety gate runs before any model call; 289/289 safety and red-team tests pass. | appendix | docs/LOOP.md R1 |
 | C13 | Cost: budget **≤ S$400/year** core hosting + domain for a 10,000-session scenario; **S$0.15** per printed pocket card (placeholder, pending quotes). Optional model use budgeted separately. | 9 | SPEC.md Pilot + cost |
 | C14 | Proposed pilot: week 1 co-review with counsellors + 5–8 youths with lived experience; weeks 2–4 opt-in campus feasibility pilot, adults 18+, Plus-One vs an ordinary private invite with the same advice and booking link. | 9 | PACK.md §8 |
 | C15 | Day-seven measures, each asked separately of all enrolled requesters: formal contact · attended a visit · had company · had the conversation they wanted; plus pressure, unwanted disclosure, boundary respected. Optional GHSQ. | 9 | PACK.md §8 |
@@ -106,6 +106,7 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 ## Rounds (cont.)
 - R5 (22:45): critic R4 top-10 applied; PDF now 21 pages (11 slides + appendix grid + 9 open appendix cards, print-only), 3.5 MB; QR/URL link annotations via pitch/final/tools/pdf-links.mjs (re-run after each export); script rewritten (~645 words).
 - R5b (22:40): app R3 live (main@a98f219); capture.mjs regenerated from scripts/shots.mjs; screens re-captured from live; slide 3 cards still match the app copy; PDF links re-added.
+- R6 (23:05): Neon R5 fixes (sources card NPHS tables + Chua & Lee DOI, safety numbers on the gate card, plate/screw overlaps, struck 8 contrast); script cues rebalanced at 136 wpm (632 words, ~4:49); test count updated to 289/289 (npm test on main). Optional slide 5 Stage crop skipped (crowding).
 
 ## Feedback tracker
 | # | Item | Status |

@@ -1,4 +1,7 @@
 {
   "title": "Plus-One",
-  "lintAllow": ["Sources"]
+  "lintAllow": [
+    "Sources",
+    "doi:10.1080/29949769.2024.2442577"
+  ]
 }

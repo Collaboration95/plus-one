@@ -84,3 +84,5 @@ body{font-family:var(--f)}
 .apage .dg text.sm{font-size:26px}
 .apage ul{margin:40px 0 0;padding-left:38px;font:500 36px/1.4 var(--f);color:var(--ink)}
 .apage li+li{margin-top:14px}
+.apage ul.dense{font-size:32px;line-height:1.34}
+.apage ul.dense li+li{margin-top:10px}
