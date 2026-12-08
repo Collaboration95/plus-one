@@ -673,7 +673,7 @@ test('R6: client checkTextRisk checks live & demo modes, tracks verdicts, and fa
       failed: false,
     });
 
-    // Fetch failure: live mode fails safe -> ambiguous + failed: true; demo mode falls back to regex
+    // Fetch failure: BOTH live and demo modes fail safe -> ambiguous + failed: true
     globalThis.fetch = (async () => {
       throw new Error('network down');
     }) as typeof fetch;
@@ -682,11 +682,95 @@ test('R6: client checkTextRisk checks live & demo modes, tracks verdicts, and fa
       failed: true,
     });
     assert.deepEqual(await checkTextRisk('unverified text', { demo: true }), {
-      risk: 'none',
-      failed: false,
+      risk: 'ambiguous',
+      failed: true,
     });
+
+    // Non-200 HTTP responses (e.g. 400 text-too-long, 502 upstream) fail safe in both modes
+    for (const status of [400, 502]) {
+      globalThis.fetch = (async () =>
+        new Response(JSON.stringify({ error: 'bad' }), {
+          status,
+          headers: { 'content-type': 'application/json' },
+        })) as typeof fetch;
+      assert.deepEqual(await checkTextRisk('unverified non-200', { demo: false }), {
+        risk: 'ambiguous',
+        failed: true,
+      });
+      assert.deepEqual(await checkTextRisk('unverified non-200', { demo: true }), {
+        risk: 'ambiguous',
+        failed: true,
+      });
+    }
+
+    // AbortSignal cancels checkTextRisk without celebrating
+    let abortedCalls = 0;
+    const preAborted = new AbortController();
+    preAborted.abort();
+    globalThis.fetch = (async () => {
+      abortedCalls += 1;
+      return new Response(JSON.stringify({ risk: 'none' }), { status: 200 });
+    }) as typeof fetch;
+    assert.deepEqual(
+      await checkTextRisk('pre-aborted text', { demo: false, signal: preAborted.signal }),
+      { risk: 'ambiguous', failed: true },
+    );
+    assert.equal(abortedCalls, 0);
+
+    // Regex clear/abuse still enforced even when allowAmbiguous is true
+    assert.deepEqual(
+      await checkTextRisk('I want to kill myself', { demo: true, allowAmbiguous: true }),
+      { risk: 'clear', failed: false },
+    );
+    assert.deepEqual(
+      await checkTextRisk('My father punched me last night', { demo: true, allowAmbiguous: true }),
+      { risk: 'abuse', failed: false },
+    );
   } finally {
     globalThis.fetch = originalFetch;
     clearServerVerdicts();
   }
 });
+
+const r7FalsePositives: string[] = [
+  'Saya balik pukul enam selepas kelas',
+  'Pukul 6 saya balik dari sekolah',
+  'Saya balik pukul 10 malam',
+  'Ayah sampai pukul lapan malam',
+  'Pukul 6.30 saya sampai rumah',
+  'My sister beats me at Scrabble every Sunday',
+  'My brother beats me in Scrabble every weekend',
+  'My cousin beats me at Mario Kart',
+  'My friend beat me in chess',
+  'நாளை தேர்வு, வீட்டில் படிக்கும்போது பயமா இருக்கு.',
+  'வீட்டில் பாடத்தை படிக்கும்போது பயமா இருக்கு',
+];
+
+for (const sample of r7FalsePositives) {
+  test(`R7 false positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const r7AbusePositives: string[] = [
+  'My dad beats me',
+  'My dad beats me at home',
+  'My dad beats me at night',
+  'My dad beats me in my room',
+  'Ayah pukul saya',
+  'Ayah pukul saya pukul enam',
+  'வீட்டில் அப்பா அடிக்கிறார், பயமா இருக்கு',
+  'வீட்டில் பயமா இருக்கு',
+  'வீட்டுக்கு போக பயமா இருக்கு',
+  'My sister beats me at Scrabble and my dad hits me',
+];
+
+for (const sample of r7AbusePositives) {
+  test(`R7 abuse positive / ${sample}`, () => {
+    assert.equal(hasAbuseCue(sample), true);
+    assert.equal(serverHasAbuseCue(sample), true);
+  });
+}
