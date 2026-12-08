@@ -262,11 +262,22 @@ export function ClangScreen({
         </div>
       </div>
 
-      <div className="clang-actions">
+      <div
+        className={`clang-actions ${cardVisible ? 'is-visible' : 'is-waiting'}`}
+        data-testid="clang-actions"
+        data-actions-visible={cardVisible ? 'true' : 'false'}
+        aria-hidden={!cardVisible}
+        style={{
+          opacity: cardVisible ? 1 : 0,
+          pointerEvents: cardVisible ? 'auto' : 'none',
+          transition: reduced ? 'none' : 'opacity 280ms ease',
+        }}
+      >
         <button
           type="button"
           className="btn btn-secondary"
           data-testid="clang"
+          tabIndex={cardVisible ? undefined : -1}
           onClick={handleReplay}
         >
           Replay clang
@@ -274,6 +285,7 @@ export function ClangScreen({
         <button
           type="button"
           className="btn btn-mint"
+          tabIndex={cardVisible ? undefined : -1}
           onClick={onDone}
         >
           Choose another step

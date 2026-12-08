@@ -21,7 +21,7 @@ const TITLE_HOLD = 1.0;
 const TITLE_FADE = 0.25;
 const END_HOLD = 2.0;
 const END_FADE = 0.3;
-const CALLOUT_DURATION = 1.2;
+const CALLOUT_DURATION = 1.5;
 
 const GOOGLE_FONTS_LINK =
   'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Titan+One&display=swap';
@@ -217,7 +217,7 @@ function buildDemoLabelHtml() {
     top: 14px;
     left: 24px;
     font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
-    font-size: 16px;
+    font-size: 26px;
     font-weight: 600;
     color: #2B2350;
     letter-spacing: 0.01em;
@@ -232,7 +232,8 @@ function buildDemoLabelHtml() {
 }
 
 function buildCalloutHtml(entry) {
-  const pad = 6;
+  const isBelowRoute = entry.route === 'below';
+  const pad = isBelowRoute ? 3 : 6;
   const rx = Math.max(4, Math.round(entry.x - pad));
   const ry = Math.max(4, Math.round(entry.y - pad));
   const rw = Math.round(entry.w + pad * 2);
@@ -240,25 +241,64 @@ function buildCalloutHtml(entry) {
   const cx = Math.round(entry.x + entry.w / 2);
   const cy = Math.round(entry.y + entry.h / 2);
 
-  // Place pill outside the centred 390px phone frame (x: 765..1155) so it never covers phone UI.
-  // If the element sits on the left half of the phone (e.g., "I can come" beside "I can't today"),
-  // place the callout to the LEFT so the connector never crosses a neighbouring button.
-  const isLeftHalfElement = cx < VIEWPORT.width / 2 - 30;
-  const placeRight = !isLeftHalfElement && rx + rw + 420 < VIEWPORT.width - 40;
-  const pillY = Math.max(88, Math.min(VIEWPORT.height - 88, cy));
-  const pillX = placeRight
-    ? Math.max(rx + rw + 56, 1210)
-    : Math.min(rx - 56, 710);
+  let pillX;
+  let pillY;
+  let pillStyle;
+  let connectorSvg;
 
-  const lineX1 = placeRight ? rx + rw + 6 : rx - 6;
-  const lineX2 = placeRight ? pillX - 6 : pillX + 6;
-  const arrowDir = placeRight ? 1 : -1;
-  const tipX = placeRight ? rx + rw + 4 : rx - 4;
-  const headX = tipX + arrowDir * 14;
+  if (isBelowRoute) {
+    // Ring target (e.g. rating "3") and route connector cleanly down the inter-column gutter
+    // and horizontally below the entire rating grid so no ratings (1-10) are covered.
+    const gutterX =
+      typeof entry.gutterX === 'number' ? Math.round(entry.gutterX) : Math.round(rx + rw + 1);
+    const belowY =
+      typeof entry.belowY === 'number'
+        ? Math.min(VIEWPORT.height - 96, Math.round(entry.belowY))
+        : Math.min(VIEWPORT.height - 96, Math.round(ry + rh + 72));
+    pillX = Math.max(rx + rw + 190, 1210);
+    pillY = belowY;
+    pillStyle = `left: ${pillX}px; top: ${pillY}px; transform: translateY(-50%);`;
 
-  const pillStyle = placeRight
-    ? `left: ${pillX}px; top: ${pillY}px; transform: translateY(-50%);`
-    : `left: ${pillX}px; top: ${pillY}px; transform: translate(-100%, -50%);`;
+    const tipX = gutterX;
+    const tipY = ry + rh + 2;
+    const cornerR = 12;
+    const pathD = [
+      `M ${pillX - 6} ${belowY}`,
+      `L ${gutterX + cornerR} ${belowY}`,
+      `Q ${gutterX} ${belowY} ${gutterX} ${belowY - cornerR}`,
+      `L ${tipX} ${tipY + 2}`,
+    ].join(' ');
+
+    connectorSvg = `
+      <path d="${pathD}" fill="none" stroke="#E0703A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="${pathD}" fill="none" stroke="#2B2350" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="${tipX - 8},${tipY + 12} ${tipX},${tipY} ${tipX + 8},${tipY + 12}" fill="none" stroke="#2B2350" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    `;
+  } else {
+    // Place pill outside the centred 390px phone frame (x: 765..1155) so it never covers phone UI.
+    // If the element sits on the left half of the phone (e.g., "I can come" beside "I can't today"),
+    // place the callout to the LEFT so the connector never crosses a neighbouring button.
+    const isLeftHalfElement = cx < VIEWPORT.width / 2 - 30;
+    const placeRight = !isLeftHalfElement && rx + rw + 420 < VIEWPORT.width - 40;
+    pillY = Math.max(88, Math.min(VIEWPORT.height - 88, cy));
+    pillX = placeRight ? Math.max(rx + rw + 56, 1210) : Math.min(rx - 56, 710);
+
+    const lineX1 = placeRight ? rx + rw + 6 : rx - 6;
+    const lineX2 = placeRight ? pillX - 6 : pillX + 6;
+    const arrowDir = placeRight ? 1 : -1;
+    const tipX = placeRight ? rx + rw + 4 : rx - 4;
+    const headX = tipX + arrowDir * 14;
+
+    pillStyle = placeRight
+      ? `left: ${pillX}px; top: ${pillY}px; transform: translateY(-50%);`
+      : `left: ${pillX}px; top: ${pillY}px; transform: translate(-100%, -50%);`;
+
+    connectorSvg = `
+      <line x1="${lineX1}" y1="${cy}" x2="${lineX2}" y2="${pillY}" stroke="#E0703A" stroke-width="8" stroke-linecap="round" />
+      <line x1="${lineX1}" y1="${cy}" x2="${lineX2}" y2="${pillY}" stroke="#2B2350" stroke-width="4" stroke-linecap="round" />
+      <polyline points="${headX},${cy - 9} ${tipX},${cy} ${headX},${cy + 9}" fill="none" stroke="#2B2350" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    `;
+  }
 
   return `<!doctype html>
 <html>
@@ -281,7 +321,7 @@ function buildCalloutHtml(entry) {
     width: ${rw}px;
     height: ${rh}px;
     border: 4px solid #2B2350;
-    border-radius: 18px;
+    border-radius: ${isBelowRoute ? 14 : 18}px;
     box-shadow: 0 0 0 3px #E0703A, 0 6px 16px rgba(43, 35, 80, 0.22);
     background: transparent;
   }
@@ -315,9 +355,7 @@ function buildCalloutHtml(entry) {
 <body>
   <div class="ring"></div>
   <svg class="connector" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
-    <line x1="${lineX1}" y1="${cy}" x2="${lineX2}" y2="${pillY}" stroke="#E0703A" stroke-width="8" stroke-linecap="round" />
-    <line x1="${lineX1}" y1="${cy}" x2="${lineX2}" y2="${pillY}" stroke="#2B2350" stroke-width="4" stroke-linecap="round" />
-    <polyline points="${headX},${cy - 9} ${tipX},${cy} ${headX},${cy + 9}" fill="none" stroke="#2B2350" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    ${connectorSvg}
   </svg>
   <div class="pill">${escapeHtml(entry.label)}</div>
 </body>
@@ -498,7 +536,8 @@ async function composeWalkthrough(page, tmpDir) {
     const pngPath = path.join(tmpDir, `callout-${String(i).padStart(2, '0')}.png`);
     await renderHtmlPng(page, buildCalloutHtml(c), pngPath, { transparent: true });
     const startMain = Math.max(0, Number(c.t) - trimStart);
-    const endMain = Math.min(mainDur, startMain + CALLOUT_DURATION);
+    const dur = Number(c.duration || CALLOUT_DURATION);
+    const endMain = Math.min(mainDur, startMain + dur);
     calloutPngs.push({ pngPath, start: roundSec(startMain), end: roundSec(endMain) });
   }
 

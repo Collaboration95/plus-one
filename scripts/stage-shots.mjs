@@ -211,6 +211,53 @@ async function checkFriendPaneEmpty(page, label, errors) {
   }
 }
 
+async function checkDemoLabelSize(page, label, errors) {
+  const size = await page.evaluate(() => {
+    const el = document.querySelector('.stage-demo-label');
+    if (!el) return null;
+    const style = window.getComputedStyle(el);
+    return Number.parseFloat(style.fontSize || '0');
+  });
+  if (size === null) {
+    errors.push(`${label}: .stage-demo-label not found`);
+  } else if (size < 24) {
+    errors.push(`${label}: .stage-demo-label fontSize is ${size}px (expected >= 24px)`);
+  }
+}
+
+async function checkInteractiveStartNoFlash(page, errors) {
+  // Click "Start demo with sound" and sample requester iframe for 400ms to confirm
+  // the Choose screen (rung-teacher) NEVER flashes visible.
+  await page.getByTestId('stage-play').click();
+  const flashCheck = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let chooseFlashed = false;
+        let samples = 0;
+        const start = performance.now();
+        const tick = () => {
+          samples += 1;
+          const iframe = document.querySelector('iframe[title="Requester phone"]');
+          const iframeStyle = iframe ? window.getComputedStyle(iframe) : null;
+          const iframeVisible = iframeStyle ? Number.parseFloat(iframeStyle.opacity || '1') > 0 : false;
+          const doc = iframe?.contentDocument;
+          if (iframeVisible && doc?.querySelector('[data-testid="rung-teacher"]')) {
+            chooseFlashed = true;
+          }
+          if (performance.now() - start >= 450) {
+            resolve({ chooseFlashed, samples });
+            return;
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  if (flashCheck.chooseFlashed) {
+    errors.push(`Start demo with sound flashed Choose screen (${flashCheck.samples} frames sampled)`);
+  }
+}
+
 async function main() {
   await fs.mkdir(SHOTS_DIR, { recursive: true });
   const { child } = await ensureServer();
@@ -259,6 +306,7 @@ async function main() {
     await checkOpeningShot(page, 'interactive opening shot (1920x1080)', errors);
     await checkFriendPaneEmpty(page, 'interactive initial load', errors);
     await checkStartButtonLayout(page, '1920x1080 start button', errors);
+    await checkDemoLabelSize(page, '1920x1080 interactive demo label', errors);
     await settleFonts(page);
     await page.mouse.move(0, 0);
     await page.waitForTimeout(120);
@@ -271,6 +319,9 @@ async function main() {
     await checkStartButtonLayout(page, '1440x900 start button', errors);
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.waitForTimeout(100);
+
+    // Verify clicking "Start demo with sound" never flashes the Choose screen
+    await checkInteractiveStartNoFlash(page, errors);
 
     // Open a second idle Stage tab to verify cross-tab run isolation while tab 1 autoplays
     const idleTab = await context.newPage();
@@ -290,12 +341,58 @@ async function main() {
     });
     await page.locator('[data-stage-root]').waitFor({ state: 'visible' });
     await checkOpeningShot(page, 'autoplay opening shot', errors);
+    await checkDemoLabelSize(page, '1920x1080 autoplay demo label', errors);
     await settleFonts(page);
+
+    // Track "Did you send it?" hold duration (>= 1500ms) and friend accept guidance
+    // legibility (>= 24px rendered) & hold duration (>= 2000ms) during live autoplay
+    await page.evaluate(() => {
+      window.__stageMetrics = {
+        confirmShownAt: null,
+        confirmHiddenAt: null,
+        guidanceShownAt: null,
+        guidanceHiddenAt: null,
+        guidanceRenderedPx: null,
+      };
+      const poll = () => {
+        const m = window.__stageMetrics;
+        const leftIframe = document.querySelector('iframe[title="Requester phone"]');
+        const rightIframe = document.querySelector('iframe[title="Friend phone"]');
+        const leftDoc = leftIframe?.contentDocument;
+        const rightDoc = rightIframe?.contentDocument;
+
+        const confirmBtn = leftDoc?.querySelector('[data-testid="sent-confirm"]');
+        if (confirmBtn && m.confirmShownAt === null) {
+          m.confirmShownAt = performance.now();
+        } else if (!confirmBtn && m.confirmShownAt !== null && m.confirmHiddenAt === null) {
+          m.confirmHiddenAt = performance.now();
+        }
+
+        const guidanceLine = rightDoc?.querySelector('.friend-guidance-line');
+        if (guidanceLine) {
+          if (m.guidanceShownAt === null) {
+            m.guidanceShownAt = performance.now();
+          }
+          if (m.guidanceRenderedPx === null && rightIframe) {
+            const scaleEl = rightIframe.closest('.stage-iframe-scale');
+            const rect = rightIframe.getBoundingClientRect();
+            const scale = rect.width / 390;
+            const fs = Number.parseFloat(
+              rightDoc.defaultView?.getComputedStyle(guidanceLine).fontSize || '0',
+            );
+            m.guidanceRenderedPx = Math.round(fs * (scaleEl ? scale : 1) * 10) / 10;
+          }
+        } else if (m.guidanceShownAt !== null && m.guidanceHiddenAt === null) {
+          m.guidanceHiddenAt = performance.now();
+        }
+      };
+      window.__stageMetricsTimer = window.setInterval(poll, 30);
+    });
 
     for (const beat of [1, 2, 3, 4, 5, 6]) {
       await page
         .locator(`[data-stage-root][data-beat-done="${beat}"]`)
-        .waitFor({ state: 'attached', timeout: 25000 });
+        .waitFor({ state: 'attached', timeout: 30000 });
       if (beat === 1) {
         await settleFonts(page);
       }
@@ -375,6 +472,8 @@ async function main() {
           const clangWord = leftDoc?.querySelector('[data-testid="clang-word"]');
           const cups = leftDoc?.querySelector('[data-testid="win-milo-cups"]');
           const cupsStyle = cups && leftWin ? leftWin.getComputedStyle(cups) : null;
+          const actions = leftDoc?.querySelector('[data-testid="clang-actions"]');
+          const actionsStyle = actions && leftWin ? leftWin.getComputedStyle(actions) : null;
           const doneBubble = rightDoc?.querySelector('[data-testid="friend-done-bubble"]');
           const miloMoment = rightDoc?.querySelector('[data-testid="friend-milo-moment"]');
           return {
@@ -382,6 +481,8 @@ async function main() {
             cupsAttr: cups?.getAttribute('data-cups-visible') ?? null,
             cupsVisibility: cupsStyle?.visibility ?? null,
             cupsOpacity: cupsStyle ? parseFloat(cupsStyle.opacity) : null,
+            actionsAttr: actions?.getAttribute('data-actions-visible') ?? null,
+            actionsOpacity: actionsStyle ? parseFloat(actionsStyle.opacity) : null,
             hasEarlyDone: Boolean(doneBubble),
             hasEarlyMilo: Boolean(miloMoment),
           };
@@ -398,6 +499,11 @@ async function main() {
             `Beat 5 expected requester Milo cups to be hidden at CLANG impact frame: ${JSON.stringify(clangCheck)}`,
           );
         }
+        if (clangCheck.actionsAttr !== 'false' || clangCheck.actionsOpacity !== 0) {
+          errors.push(
+            `Beat 5 expected secondary actions to be hidden at CLANG impact frame: ${JSON.stringify(clangCheck)}`,
+          );
+        }
         if (clangCheck.hasEarlyDone || clangCheck.hasEarlyMilo) {
           errors.push(
             `Beat 5 friend thank-you/Milo appeared too early (must wait impact + 700ms): ${JSON.stringify(clangCheck)}`,
@@ -406,13 +512,27 @@ async function main() {
       }
       if (beat === 6) {
         const beat6Check = await page.evaluate(() => {
-          const leftDoc = document.querySelector('iframe[title="Requester phone"]')?.contentDocument;
+          const leftIframe = document.querySelector('iframe[title="Requester phone"]');
+          const leftDoc = leftIframe?.contentDocument;
           const leftWin = leftDoc?.defaultView;
           const rightDoc = document.querySelector('iframe[title="Friend phone"]')?.contentDocument;
           const doneBubble = rightDoc?.querySelector('[data-testid="friend-done-bubble"]');
           const miloMoment = rightDoc?.querySelector('[data-testid="friend-milo-moment"]');
           const cups = leftDoc?.querySelector('[data-testid="win-milo-cups"]');
           const cupsStyle = cups && leftWin ? leftWin.getComputedStyle(cups) : null;
+          const actions = leftDoc?.querySelector('[data-testid="clang-actions"]');
+          const actionsStyle = actions && leftWin ? leftWin.getComputedStyle(actions) : null;
+          const question = leftDoc?.querySelector('.reflection-question');
+          const ratingBtn = leftDoc?.querySelector('[data-testid="rating-3"]');
+          const scale = leftIframe ? leftIframe.getBoundingClientRect().width / 390 : 1;
+          const questionRenderedPx =
+            question && leftWin
+              ? Math.round(Number.parseFloat(leftWin.getComputedStyle(question).fontSize || '0') * scale * 10) / 10
+              : null;
+          const ratingRenderedPx =
+            ratingBtn && leftWin
+              ? Math.round(Number.parseFloat(leftWin.getComputedStyle(ratingBtn).fontSize || '0') * scale * 10) / 10
+              : null;
           const body = leftDoc?.querySelector('.clang-screen');
           const title = leftDoc?.querySelector('.clang-screen .screen-title');
           const result = leftDoc?.querySelector('[data-testid="big-result"]');
@@ -426,6 +546,10 @@ async function main() {
             hasMilo: Boolean(miloMoment && miloMoment.getBoundingClientRect().height > 0),
             cupsAttr: cups?.getAttribute('data-cups-visible') ?? null,
             cupsVisibility: cupsStyle?.visibility ?? null,
+            actionsAttr: actions?.getAttribute('data-actions-visible') ?? null,
+            actionsOpacity: actionsStyle ? parseFloat(actionsStyle.opacity) : null,
+            questionRenderedPx,
+            ratingRenderedPx,
             scrollTop: body ? Math.round(body.scrollTop) : null,
             headingVisible: Boolean(bodyRect && titleRect && titleRect.top >= bodyRect.top - 1),
             resultAboveFooter: Boolean(resultRect && footerRect && resultRect.bottom <= footerRect.top + 1),
@@ -447,6 +571,21 @@ async function main() {
             `Beat 6 expected requester Milo cups to be visible: ${JSON.stringify(beat6Check)}`,
           );
         }
+        if (beat6Check.actionsAttr !== 'true' || beat6Check.actionsOpacity !== 1) {
+          errors.push(
+            `Beat 6 expected secondary actions to be revealed with reflection: ${JSON.stringify(beat6Check)}`,
+          );
+        }
+        if (beat6Check.questionRenderedPx === null || beat6Check.questionRenderedPx < 24) {
+          errors.push(
+            `Beat 6 reflection question rendered size expected >= 24px, got ${beat6Check.questionRenderedPx}px`,
+          );
+        }
+        if (beat6Check.ratingRenderedPx === null || beat6Check.ratingRenderedPx < 24) {
+          errors.push(
+            `Beat 6 rating digits rendered size expected >= 24px, got ${beat6Check.ratingRenderedPx}px`,
+          );
+        }
         if (!beat6Check.headingVisible || !beat6Check.resultAboveFooter || beat6Check.scrollTop !== 0) {
           errors.push(
             `Beat 6 expected heading and 8 -> 3 result to fit without scrolling: ${JSON.stringify(beat6Check)}`,
@@ -454,10 +593,47 @@ async function main() {
         }
       }
       await page.mouse.move(0, 0);
-      await page.waitForTimeout(beat === 5 ? 60 : 120);
+      if (beat !== 5) {
+        await page.waitForTimeout(120);
+      }
       const name = `stage-0${beat}.png`;
       await page.screenshot({ path: path.join(SHOTS_DIR, name) });
       console.log(`saved ${name}`);
+    }
+
+    // Verify hold timings & accept-guidance legibility observed during autoplay
+    const metrics = await page.evaluate(() => {
+      if (window.__stageMetricsTimer) {
+        window.clearInterval(window.__stageMetricsTimer);
+      }
+      const m = window.__stageMetrics || {};
+      return {
+        confirmHoldMs:
+          m.confirmShownAt !== null && m.confirmHiddenAt !== null
+            ? Math.round(m.confirmHiddenAt - m.confirmShownAt)
+            : null,
+        guidanceHoldMs:
+          m.guidanceShownAt !== null && m.guidanceHiddenAt !== null
+            ? Math.round(m.guidanceHiddenAt - m.guidanceShownAt)
+            : null,
+        guidanceRenderedPx: m.guidanceRenderedPx ?? null,
+      };
+    });
+    console.log('Stage autoplay metrics:', metrics);
+    if (metrics.confirmHoldMs === null || metrics.confirmHoldMs < 1500) {
+      errors.push(
+        `Did you send it? hold expected >= 1500ms, got ${metrics.confirmHoldMs}ms`,
+      );
+    }
+    if (metrics.guidanceHoldMs === null || metrics.guidanceHoldMs < 2000) {
+      errors.push(
+        `Friend accept guidance hold expected >= 2000ms, got ${metrics.guidanceHoldMs}ms`,
+      );
+    }
+    if (metrics.guidanceRenderedPx === null || metrics.guidanceRenderedPx < 24) {
+      errors.push(
+        `Friend accept guidance rendered size expected >= 24px, got ${metrics.guidanceRenderedPx}px`,
+      );
     }
 
     // Confirm the second idle Stage tab remained completely untouched by tab 1's run

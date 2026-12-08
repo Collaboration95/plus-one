@@ -18,20 +18,20 @@ import { generateClangWav } from './make-clang.mjs';
 const OUT_WEBM = path.join(RAW_DIR, 'walkthrough.webm');
 const OUT_JSON = path.join(RAW_DIR, 'walkthrough.json');
 const OUT_META = path.join(RAW_DIR, 'walkthrough-meta.json');
+const CLANG_IMPACT_TIMEOUT_MS = 15000;
 
-async function isClangWordVisible(page) {
+async function waitForClangImpact(page, timeoutMs = CLANG_IMPACT_TIMEOUT_MS) {
+  const landedSignal = page.locator(
+    '[data-testid="clang-stage"][data-clang-phase="landed"], [data-testid="clang-word"]',
+  );
   try {
-    return await page.evaluate(() => {
-      const word = document.querySelector('[data-testid="clang-word"]');
-      if (!word) return false;
-      const rect = word.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return false;
-      const style = window.getComputedStyle(word);
-      return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
-    });
-  } catch {
-    return false;
+    await landedSignal.first().waitFor({ state: 'attached', timeout: timeoutMs });
+  } catch (err) {
+    throw new Error(
+      `Walkthrough recording failed: CLANG impact DOM signal ([data-clang-phase="landed"] / [data-testid="clang-word"]) did not arrive within ${timeoutMs}ms: ${err?.message || err}`,
+    );
   }
+  return performance.now();
 }
 
 async function main() {
@@ -84,153 +84,243 @@ async function main() {
     let clangMs = null;
     let posterMs = null;
 
-    async function highlightAndTap(testId, label, opts = {}) {
-      const { holdBefore = 450, calloutMs = 1200, holdAfter = 500 } = opts;
-      const loc = page.getByTestId(testId);
+    async function highlightLocator(loc, label, opts = {}) {
+      const {
+        holdBefore = 500,
+        calloutMs = 1500,
+        holdAfter = 600,
+        click = true,
+        extra = {},
+      } = opts;
       await loc.waitFor({ state: 'visible', timeout: 15000 });
       await loc.scrollIntoViewIfNeeded();
       await page.mouse.move(0, 0);
       if (holdBefore > 0) await page.waitForTimeout(holdBefore);
 
       const box = await loc.boundingBox();
-      if (!box) {
-        throw new Error(`Could not read bounding box for [data-testid="${testId}"]`);
+      if (!box || box.width <= 0 || box.height <= 0) {
+        throw new Error(`Could not read valid bounding box for callout "${label}"`);
       }
 
       const startMs = performance.now();
       rawEvents.push({
         _ms: startMs,
+        duration: roundSec(calloutMs / 1000),
         label,
         x: Math.round(box.x),
         y: Math.round(box.y),
         w: Math.round(box.width),
         h: Math.round(box.height),
+        ...extra,
       });
 
-      // Keep the target on-screen for the entire 1.2 s callout, then click cleanly right after
+      // Keep the target on-screen for the entire callout window, then tap cleanly if requested
       await page.waitForTimeout(calloutMs + 60);
-      await loc.click();
-      await page.mouse.move(0, 0);
+      if (click) {
+        await loc.click();
+        await page.mouse.move(0, 0);
+      }
       if (holdAfter > 0) await page.waitForTimeout(holdAfter);
     }
 
+    async function highlightAndTap(testId, label, opts = {}) {
+      return highlightLocator(page.getByTestId(testId), label, { ...opts, click: true });
+    }
+
+    // Hold opening Choose screen briefly so viewer sees the step options
+    await page.waitForTimeout(900);
+
     // 1. Choose teacher
     await highlightAndTap('rung-teacher', 'Choose a first step', {
-      holdBefore: 800,
-      calloutMs: 1200,
-      holdAfter: 500,
+      holdBefore: 600,
+      calloutMs: 1500,
+      holdAfter: 700,
     });
 
     // 2. Make a +1 Pass
     await highlightAndTap('build-pass', 'Make a +1 Pass', {
-      holdBefore: 350,
-      calloutMs: 1200,
-      holdAfter: 600,
+      holdBefore: 500,
+      calloutMs: 1500,
+      holdAfter: 900,
     });
     await page.getByTestId('pass-preview').waitFor({ state: 'visible', timeout: 10000 });
 
     // 3. Open WhatsApp
     await highlightAndTap('send-whatsapp', 'Open WhatsApp', {
-      holdBefore: 800,
-      calloutMs: 1200,
-      holdAfter: 500,
+      holdBefore: 1100,
+      calloutMs: 1500,
+      holdAfter: 700,
     });
     await page.getByTestId('sent-confirm').waitFor({ state: 'visible', timeout: 10000 });
 
     // 4. I sent it
     await highlightAndTap('sent-confirm', 'Tap: I sent it', {
-      holdBefore: 600,
-      calloutMs: 1200,
-      holdAfter: 700,
+      holdBefore: 900,
+      calloutMs: 1500,
+      holdAfter: 800,
     });
     await page.getByTestId('friend-coming').waitFor({ state: 'visible', timeout: 10000 });
 
-    // 5. Simulate friend reply arriving via BroadcastChannel
-    await page.waitForTimeout(600);
+    // 5. Simulate friend reply arriving via BroadcastChannel and highlight the reply bubble
+    await page.waitForTimeout(700);
     await page.evaluate(() => {
       const ch = new BroadcastChannel('plus-one');
       ch.postMessage({ type: 'friend-reply', yes: true });
       ch.close();
     });
-    await page.getByTestId('requester-friend-reply').waitFor({ state: 'visible', timeout: 10000 });
-    await page.waitForTimeout(1000);
+    const friendReplyLoc = page.getByTestId('requester-friend-reply');
+    await friendReplyLoc.waitFor({ state: 'visible', timeout: 10000 });
+    await highlightLocator(friendReplyLoc, 'Friend replies in chat', {
+      holdBefore: 500,
+      calloutMs: 1600,
+      holdAfter: 900,
+      click: false,
+    });
 
     // 6. My friend is coming -> Doorway
     await highlightAndTap('friend-coming', 'My friend is coming', {
-      holdBefore: 350,
-      calloutMs: 1200,
-      holdAfter: 500,
+      holdBefore: 400,
+      calloutMs: 1500,
+      holdAfter: 700,
     });
     await page.getByTestId('walked-in').waitFor({ state: 'visible', timeout: 10000 });
 
-    // Pause on Doorway screen so viewer sees the scene + first line
-    await page.waitForTimeout(1000);
+    // Pause on Doorway screen so viewer reads "Cher, got a minute?"
+    await page.waitForTimeout(1800);
 
-    // 7. I spoke to my teacher -> Clang
+    // 7. Open practice drawer to show "AI practice · not a real person" (DO NOT TYPE anything)
+    const drawerTrigger = page.locator('.drawer-trigger');
+    await highlightLocator(drawerTrigger, 'Optional practice drawer', {
+      holdBefore: 400,
+      calloutMs: 1500,
+      holdAfter: 500,
+      click: true,
+    });
+    const drawerNote = page.locator('.drawer-note');
+    await drawerNote.waitFor({ state: 'visible', timeout: 10000 });
+    await highlightLocator(drawerNote, 'AI practice · not a real person', {
+      holdBefore: 400,
+      calloutMs: 1800,
+      holdAfter: 900,
+      click: false,
+    });
+    // Close drawer cleanly before tapping completion (nothing typed)
+    await drawerTrigger.click();
+    await drawerNote.waitFor({ state: 'hidden', timeout: 10000 });
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(600);
+
+    // 8. I spoke to my teacher -> Clang (wait for DOM landed signal with generous timeout)
     await highlightAndTap('walked-in', 'I spoke to my teacher', {
-      holdBefore: 350,
-      calloutMs: 1200,
+      holdBefore: 400,
+      calloutMs: 1500,
       holdAfter: 0,
     });
 
-    // Poll for CLANG! impact immediately
-    const clangDeadline = performance.now() + 5000;
-    while (performance.now() < clangDeadline) {
-      if (await isClangWordVisible(page)) {
-        clangMs = performance.now();
-        break;
-      }
-      await new Promise((r) => setTimeout(r, 20));
-    }
+    clangMs = await waitForClangImpact(page, CLANG_IMPACT_TIMEOUT_MS);
 
-    // Wait for reflection card to finish revealing
+    // Wait for reflection card & rating grid to finish revealing after impact + 700ms
+    await page.locator('[data-testid="reflection-card"].is-visible').waitFor({
+      state: 'visible',
+      timeout: 10000,
+    });
     await page.getByTestId('rating-3').waitFor({ state: 'visible', timeout: 10000 });
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(1800);
 
-    // 8. Rating 3 -> 8 -> 3 result
-    await highlightAndTap('rating-3', 'Rate how awkward it felt', {
-      holdBefore: 350,
-      calloutMs: 1200,
-      holdAfter: 400,
+    // 9. Rating 3 -> ring 3 and route connector cleanly below the 1–10 rating grid
+    const rating3Loc = page.getByTestId('rating-3');
+    const rating4Loc = page.getByTestId('rating-4');
+    const ratingGridLoc = page.locator('.rating-grid');
+    await rating3Loc.scrollIntoViewIfNeeded();
+    const [box3, box4, gridBox] = await Promise.all([
+      rating3Loc.boundingBox(),
+      rating4Loc.boundingBox(),
+      ratingGridLoc.boundingBox(),
+    ]);
+    if (!box3 || !box4 || !gridBox) {
+      throw new Error('Could not measure rating grid geometry for rating-3 callout');
+    }
+    const gutterX = Math.round((box3.x + box3.width + box4.x) / 2);
+    const belowY = Math.round(gridBox.y + gridBox.height + 18);
+
+    await highlightLocator(rating3Loc, 'Rate how awkward it felt', {
+      holdBefore: 500,
+      calloutMs: 1600,
+      holdAfter: 450,
+      click: true,
+      extra: {
+        route: 'below',
+        gutterX,
+        belowY,
+      },
     });
     const resultLoc = page.getByTestId('big-result');
     await resultLoc.waitFor({ state: 'visible', timeout: 10000 });
     await resultLoc.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(800);
     posterMs = performance.now();
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(2200);
 
-    // 9. Safety sheet opened and closed
+    // 10. Safety sheet opened ("Talk to a person now", 995 first), held >= 3 s, then closed
     await highlightAndTap('safety-open', 'Talk to a person now', {
-      holdBefore: 300,
-      calloutMs: 1200,
+      holdBefore: 400,
+      calloutMs: 1500,
       holdAfter: 500,
     });
-    await page.getByTestId('safety-sheet').waitFor({ state: 'visible', timeout: 10000 });
-    await page.waitForTimeout(1400);
+    const safetySheet = page.getByTestId('safety-sheet');
+    await safetySheet.waitFor({ state: 'visible', timeout: 10000 });
+    const safetyOpenedAt = performance.now();
+
+    const firstSafetyRow = safetySheet.locator('.safety-row').first();
+    const firstRowText = (await firstSafetyRow.textContent()) || '';
+    if (!firstRowText.includes('995')) {
+      throw new Error(`Expected 995 first in safety sheet, got: ${JSON.stringify(firstRowText)}`);
+    }
+
+    await highlightLocator(firstSafetyRow, '995 emergency first', {
+      holdBefore: 700,
+      calloutMs: 1800,
+      holdAfter: 900,
+      click: false,
+    });
+
+    // Guarantee safety sheet stays visibly held for >= 3.0 s before closing
+    const minSafetyHoldRemaining = Math.max(0, 3200 - (performance.now() - safetyOpenedAt));
+    if (minSafetyHoldRemaining > 0) {
+      await page.waitForTimeout(Math.ceil(minSafetyHoldRemaining));
+    }
 
     await highlightAndTap('safety-back', 'Close safety sheet', {
-      holdBefore: 300,
-      calloutMs: 1200,
-      holdAfter: 450,
+      holdBefore: 350,
+      calloutMs: 1500,
+      holdAfter: 550,
     });
-    await page.getByTestId('safety-sheet').waitFor({ state: 'hidden', timeout: 10000 });
-    await page.waitForTimeout(350);
+    await safetySheet.waitFor({ state: 'hidden', timeout: 10000 });
+    await page.waitForTimeout(450);
 
-    // 10. Friend's Wingman card (#/friend) — instant hash switch, zero reload flash
+    // 11. Friend's Wingman card (#/friend) -> friend taps "I can come" -> highlight friend's reply
     await page.evaluate(() => {
       window.location.hash = '#/friend';
     });
     await page.getByTestId('friend-yes').waitFor({ state: 'visible', timeout: 10000 });
     await settleFonts(page);
-    await page.waitForTimeout(1100);
+    await page.waitForTimeout(1800);
 
     await highlightAndTap('friend-yes', 'Friend taps: I can come', {
-      holdBefore: 350,
-      calloutMs: 1200,
-      holdAfter: 2000,
+      holdBefore: 450,
+      calloutMs: 1500,
+      holdAfter: 700,
     });
-    await page.getByTestId('friend-reply-card').waitFor({ state: 'visible', timeout: 10000 });
+    const friendReplyCard = page.getByTestId('friend-reply-card');
+    await friendReplyCard.waitFor({ state: 'visible', timeout: 10000 });
+    await page.getByTestId('friend-guidance').waitFor({ state: 'visible', timeout: 10000 });
+
+    await highlightLocator(friendReplyCard, "Friend's ready-to-send reply", {
+      holdBefore: 450,
+      calloutMs: 1800,
+      holdAfter: 2000,
+      click: false,
+    });
 
     const rawPath = await video.path();
     await page.close();
@@ -240,23 +330,23 @@ async function main() {
     const probe = await probeMedia(OUT_WEBM);
     const webmDur = probe.duration;
 
+    if (clangMs === null) {
+      throw new Error('Walkthrough recording failed: clangMs was never recorded');
+    }
+
     const toVideoSec = (ms) => {
       const sec = (ms - videoZeroMs) / 1000;
       return roundSec(Math.max(0, Math.min(webmDur, sec)));
     };
 
-    const callouts = rawEvents.map(({ _ms, label, x, y, w, h }) => ({
+    const callouts = rawEvents.map(({ _ms, ...rest }) => ({
       t: toVideoSec(_ms),
-      label,
-      x,
-      y,
-      w,
-      h,
+      ...rest,
     }));
 
     const meta = {
       trimStart: toVideoSec(readyMs),
-      clangAt: clangMs !== null ? toVideoSec(clangMs) : null,
+      clangAt: toVideoSec(clangMs),
       posterAt: posterMs !== null ? toVideoSec(posterMs) : roundSec(Math.max(0, webmDur - 2)),
       duration: roundSec(webmDur),
     };
