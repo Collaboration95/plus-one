@@ -20,18 +20,47 @@ const OUT_JSON = path.join(RAW_DIR, 'walkthrough.json');
 const OUT_META = path.join(RAW_DIR, 'walkthrough-meta.json');
 const CLANG_IMPACT_TIMEOUT_MS = 15000;
 
-async function waitForClangImpact(page, timeoutMs = CLANG_IMPACT_TIMEOUT_MS) {
-  const landedSignal = page.locator(
-    '[data-testid="clang-stage"][data-clang-phase="landed"], [data-testid="clang-word"]',
-  );
-  try {
-    await landedSignal.first().waitFor({ state: 'attached', timeout: timeoutMs });
-  } catch (err) {
-    throw new Error(
-      `Walkthrough recording failed: CLANG impact DOM signal ([data-clang-phase="landed"] / [data-testid="clang-word"]) did not arrive within ${timeoutMs}ms: ${err?.message || err}`,
-    );
-  }
-  return performance.now();
+async function installClangObserver(page) {
+  await page.evaluate(() => {
+    let fired = false;
+
+    const reportIfLanded = () => {
+      if (fired) return true;
+      const stageEl = document.querySelector(
+        '[data-testid="clang-stage"][data-clang-phase="landed"]',
+      );
+      if (!stageEl) return false;
+      fired = true;
+      window.requestAnimationFrame(() => {
+        const svg = stageEl.querySelector('svg') || stageEl;
+        const r = svg.getBoundingClientRect();
+        const box = {
+          x: Math.round(r.left),
+          y: Math.round(r.top),
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+        };
+        if (typeof window.__onWalkthroughClangLanded === 'function') {
+          window.__onWalkthroughClangLanded(box);
+        }
+      });
+      return true;
+    };
+
+    if (reportIfLanded()) return;
+
+    const observer = new MutationObserver(() => {
+      if (reportIfLanded()) {
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-clang-phase'],
+    });
+  });
 }
 
 async function main() {
@@ -82,7 +111,20 @@ async function main() {
 
     const rawEvents = [];
     let clangMs = null;
+    let clangSvgBox = null;
     let posterMs = null;
+
+    let resolveClangPromise;
+    const clangLandedPromise = new Promise((resolve) => {
+      resolveClangPromise = resolve;
+    });
+    await page.exposeFunction('__onWalkthroughClangLanded', (box) => {
+      if (clangMs === null) {
+        clangMs = performance.now();
+        clangSvgBox = box;
+        resolveClangPromise({ clangMs, clangSvgBox });
+      }
+    });
 
     async function highlightLocator(loc, label, opts = {}) {
       const {
@@ -210,14 +252,28 @@ async function main() {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(600);
 
-    // 8. I spoke to my teacher -> Clang (wait for DOM landed signal with generous timeout)
+    // 8. I spoke to my teacher -> Clang (attach MutationObserver + rAF before tap)
+    await installClangObserver(page);
     await highlightAndTap('walked-in', 'I spoke to my teacher', {
       holdBefore: 400,
       calloutMs: 1500,
       holdAfter: 0,
     });
 
-    clangMs = await waitForClangImpact(page, CLANG_IMPACT_TIMEOUT_MS);
+    await Promise.race([
+      clangLandedPromise,
+      new Promise((_, reject) =>
+        setTimeout(
+          () =>
+            reject(
+              new Error(
+                `Walkthrough recording failed: CLANG impact DOM signal ([data-clang-phase="landed"]) did not arrive within ${CLANG_IMPACT_TIMEOUT_MS}ms`,
+              ),
+            ),
+          CLANG_IMPACT_TIMEOUT_MS,
+        ),
+      ),
+    ]);
 
     // Wait for reflection card & rating grid to finish revealing after impact + 700ms
     await page.locator('[data-testid="reflection-card"].is-visible').waitFor({
@@ -257,9 +313,17 @@ async function main() {
     const resultLoc = page.getByTestId('big-result');
     await resultLoc.waitFor({ state: 'visible', timeout: 10000 });
     await resultLoc.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(700);
     posterMs = performance.now();
-    await page.waitForTimeout(2200);
+
+    const fictionalLoc = page.locator('[data-testid="fictional-bars"] .fictional-plain');
+    await highlightLocator(fictionalLoc, 'Fictional example', {
+      holdBefore: 250,
+      calloutMs: 1800,
+      holdAfter: 650,
+      click: false,
+      extra: { fontSize: 24 },
+    });
 
     // 10. Safety sheet opened ("Talk to a person now", 995 first), held >= 3 s, then closed
     await highlightAndTap('safety-open', 'Talk to a person now', {
@@ -313,13 +377,22 @@ async function main() {
     });
     const friendReplyCard = page.getByTestId('friend-reply-card');
     await friendReplyCard.waitFor({ state: 'visible', timeout: 10000 });
-    await page.getByTestId('friend-guidance').waitFor({ state: 'visible', timeout: 10000 });
+    const friendGuidanceLoc = page.getByTestId('friend-guidance');
+    await friendGuidanceLoc.waitFor({ state: 'visible', timeout: 10000 });
 
     await highlightLocator(friendReplyCard, "Friend's ready-to-send reply", {
       holdBefore: 450,
       calloutMs: 1800,
-      holdAfter: 2000,
+      holdAfter: 450,
       click: false,
+    });
+
+    await highlightLocator(friendGuidanceLoc, 'Walk beside them · let them decide', {
+      holdBefore: 250,
+      calloutMs: 2000,
+      holdAfter: 1200,
+      click: false,
+      extra: { fontSize: 24 },
     });
 
     const rawPath = await video.path();
@@ -347,6 +420,7 @@ async function main() {
     const meta = {
       trimStart: toVideoSec(readyMs),
       clangAt: toVideoSec(clangMs),
+      clangSvgBox,
       posterAt: posterMs !== null ? toVideoSec(posterMs) : roundSec(Math.max(0, webmDur - 2)),
       duration: roundSec(webmDur),
     };

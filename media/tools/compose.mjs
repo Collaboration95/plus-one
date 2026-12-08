@@ -8,6 +8,7 @@ import {
   MEDIA_DIR,
   RAW_DIR,
   VIEWPORT,
+  detectFirstCrackedPlateFrame,
   launchBrowser,
   probeMedia,
   roundSec,
@@ -233,6 +234,7 @@ function buildDemoLabelHtml() {
 
 function buildCalloutHtml(entry) {
   const isBelowRoute = entry.route === 'below';
+  const fontSize = typeof entry.fontSize === 'number' ? entry.fontSize : 26;
   const pad = isBelowRoute ? 3 : 6;
   const rx = Math.max(4, Math.round(entry.x - pad));
   const ry = Math.max(4, Math.round(entry.y - pad));
@@ -345,7 +347,7 @@ function buildCalloutHtml(entry) {
     box-shadow: 0 5px 0 #2B2350;
     color: #2B2350;
     font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
-    font-size: 26px;
+    font-size: ${fontSize}px;
     font-weight: 600;
     line-height: 1.15;
     white-space: nowrap;
@@ -406,24 +408,49 @@ async function composeDemo(page, tmpDir) {
 
   const titlePng = path.join(tmpDir, 'demo-title.png');
   const endPng = path.join(tmpDir, 'demo-end.png');
+  const demoLabelPng = path.join(tmpDir, 'demo-label.png');
   await renderHtmlPng(page, buildTitleCardHtml(), titlePng);
   await renderHtmlPng(page, buildEndCardHtml(), endPng);
+  await renderHtmlPng(page, buildDemoLabelHtml(), demoLabelPng, { transparent: true });
 
   const titleDur = roundSec(TITLE_HOLD + TITLE_FADE);
   const endDur = roundSec(END_HOLD + END_FADE);
   const endOffset = roundSec(TITLE_HOLD + mainDur - END_FADE);
   const totalDur = roundSec(TITLE_HOLD + mainDur + END_HOLD);
 
-  const clangAtMain = Math.max(0, Number(meta.clangAt || 0) - trimStart);
+  const approxClangAtMain = Math.max(0, Number(meta.clangAt || 0) - trimStart);
+  const visualClang = await detectFirstCrackedPlateFrame({
+    webmPath: stageWebm,
+    trimStart,
+    approxClangMainSec: approxClangAtMain,
+    clangSvgBox: meta.clangSvgBox,
+    fps: 30,
+  });
+  const clangAtMain = visualClang ? visualClang.mainSec : approxClangAtMain;
   const clangOutputSec = roundSec(TITLE_HOLD + clangAtMain);
   const clangDelayMs = Math.max(0, Math.round(clangOutputSec * 1000));
 
+  if (visualClang) {
+    console.log(
+      `[demo] Visual clang lock: frame=${visualClang.frame} (${visualClang.mainSec}s main -> ${clangOutputSec}s out; DOM est=${roundSec(approxClangAtMain)}s, roiDiff=${visualClang.prevRoiDiff}->${visualClang.atRoiDiff}, chipDiff=${visualClang.prevChipDiff}->${visualClang.atChipDiff})`,
+    );
+  } else {
+    console.warn(`[demo] Visual clang lock unavailable; using DOM estimate ${clangOutputSec}s`);
+  }
+
+  // Inputs:
+  // 0: titlePng
+  // 1: stageWebm
+  // 2: endPng
+  // 3: CLANG_WAV
+  // 4: demoLabelPng (26 px "Dramatised demo" overlaid after fades over entire timeline)
   const filterComplex = [
     `[0:v]fps=30,format=yuv420p,setsar=1[vtitle]`,
     `[1:v]trim=start=${roundSec(trimStart)},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[vmain]`,
     `[2:v]fps=30,format=yuv420p,setsar=1[vend]`,
     `[vtitle][vmain]xfade=transition=fade:duration=${TITLE_FADE}:offset=${TITLE_HOLD}[v01]`,
-    `[v01][vend]xfade=transition=fade:duration=${END_FADE}:offset=${endOffset},format=yuv420p[vout]`,
+    `[v01][vend]xfade=transition=fade:duration=${END_FADE}:offset=${endOffset},format=rgba[vmerged]`,
+    `[vmerged][4:v]overlay=0:0:eof_action=repeat,format=yuv420p[vout]`,
     `anullsrc=r=48000:cl=stereo:d=${totalDur}[asilence]`,
     `[3:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${clangDelayMs}|${clangDelayMs}[aclang]`,
     `[asilence][aclang]amix=inputs=2:duration=first:normalize=0[aout]`,
@@ -451,6 +478,8 @@ async function composeDemo(page, tmpDir) {
     endPng,
     '-i',
     CLANG_WAV,
+    '-i',
+    demoLabelPng,
     '-filter_complex',
     filterComplex,
     '-map',
@@ -581,10 +610,9 @@ async function composeWalkthrough(page, tmpDir) {
   const filters = [
     `[0:v]fps=30,format=yuv420p,setsar=1[vtitle]`,
     `[1:v]trim=start=${roundSec(trimStart)},setpts=PTS-STARTPTS,fps=30,format=rgba,setsar=1[vbase]`,
-    `[vbase][3:v]overlay=0:0:eof_action=repeat[vlabel]`,
   ];
 
-  let prevLabel = 'vlabel';
+  let prevLabel = 'vbase';
   for (let i = 0; i < calloutPngs.length; i += 1) {
     const inputIdx = 5 + i;
     const nextLabel = i === calloutPngs.length - 1 ? 'vmain_rgba' : `vc${i}`;
@@ -595,17 +623,35 @@ async function composeWalkthrough(page, tmpDir) {
     prevLabel = nextLabel;
   }
 
-  const mainFinalLabel = calloutPngs.length > 0 ? 'vmain_rgba' : 'vlabel';
+  const mainFinalLabel = calloutPngs.length > 0 ? 'vmain_rgba' : 'vbase';
   filters.push(`[${mainFinalLabel}]format=yuv420p[vmain]`);
   filters.push(`[2:v]fps=30,format=yuv420p,setsar=1[vend]`);
   filters.push(`[vtitle][vmain]xfade=transition=fade:duration=${TITLE_FADE}:offset=${TITLE_HOLD}[v01]`);
-  filters.push(`[v01][vend]xfade=transition=fade:duration=${END_FADE}:offset=${endOffset},format=yuv420p[vout]`);
+  filters.push(`[v01][vend]xfade=transition=fade:duration=${END_FADE}:offset=${endOffset},format=rgba[vmerged]`);
+  // Overlay the single 26 px "Dramatised demo" label AFTER fades across the entire composed timeline
+  filters.push(`[vmerged][3:v]overlay=0:0:eof_action=repeat,format=yuv420p[vout]`);
 
-  // Audio track: silent bed + clang WAV if clangAt recorded
+  // Audio track: silent bed + clang WAV aligned to the exact first cracked-plate frame
   filters.push(`anullsrc=r=48000:cl=stereo:d=${totalDur}[asilence]`);
   if (typeof meta.clangAt === 'number') {
-    const clangOutSec = roundSec(TITLE_HOLD + Math.max(0, meta.clangAt - trimStart));
+    const approxClangAtMain = Math.max(0, meta.clangAt - trimStart);
+    const visualClang = await detectFirstCrackedPlateFrame({
+      webmPath: walkWebm,
+      trimStart,
+      approxClangMainSec: approxClangAtMain,
+      clangSvgBox: meta.clangSvgBox,
+      fps: 30,
+    });
+    const clangAtMain = visualClang ? visualClang.mainSec : approxClangAtMain;
+    const clangOutSec = roundSec(TITLE_HOLD + clangAtMain);
     const clangDelayMs = Math.max(0, Math.round(clangOutSec * 1000));
+    if (visualClang) {
+      console.log(
+        `[walkthrough] Visual clang lock: frame=${visualClang.frame} (${visualClang.mainSec}s main -> ${clangOutSec}s out; DOM est=${roundSec(approxClangAtMain)}s, roiDiff=${visualClang.prevRoiDiff}->${visualClang.atRoiDiff}, chipDiff=${visualClang.prevChipDiff}->${visualClang.atChipDiff})`,
+      );
+    } else {
+      console.warn(`[walkthrough] Visual clang lock unavailable; using DOM estimate ${clangOutSec}s`);
+    }
     filters.push(
       `[4:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${clangDelayMs}|${clangDelayMs}[aclang]`,
     );
