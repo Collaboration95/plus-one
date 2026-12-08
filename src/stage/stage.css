@@ -15,6 +15,33 @@
   padding: 10px 32px 44px;
 }
 
+.stage-page.has-topbar {
+  padding: 10px 24px 16px;
+  gap: 8px;
+}
+
+.stage-topbar {
+  width: 100%;
+  min-height: 54px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+
+.stage-topbar-center {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+}
+
+.stage-topbar-spacer {
+  justify-self: end;
+}
+
 .stage-demo-label {
   position: fixed;
   top: 14px;
@@ -28,26 +55,30 @@
   line-height: 1.2;
 }
 
+.stage-demo-label.is-inline {
+  position: static;
+  justify-self: start;
+}
+
 .stage-play-btn {
-  position: fixed;
-  top: 14px;
-  right: 24px;
+  position: relative;
   z-index: 20;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 48px;
-  padding: 10px 22px;
+  padding: 8px 24px;
   border-radius: 999px;
   border: 3px solid var(--ink);
   box-shadow: 0 4px 0 var(--ink);
   background: var(--terracotta);
   color: var(--ink-on-terracotta, #29214E);
   font-family: var(--font-ui);
-  font-size: 17px;
+  font-size: 24px;
   font-weight: 600;
   line-height: 1.1;
+  white-space: nowrap;
   transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
 }
 

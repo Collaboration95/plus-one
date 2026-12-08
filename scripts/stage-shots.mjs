@@ -99,6 +99,118 @@ async function checkOpeningShot(page, label, errors) {
   }
 }
 
+async function checkStartButtonLayout(page, label, errors) {
+  const result = await page.evaluate(() => {
+    const btn = document.querySelector('[data-testid="stage-play"]');
+    if (!btn) return { missing: true };
+    const btnRect = btn.getBoundingClientRect();
+    const style = window.getComputedStyle(btn);
+    const fontSize = Number.parseFloat(style.fontSize || '0');
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // Expand pill rect by 4px bottom for drop-shadow safety check
+    const pill = {
+      left: btnRect.left,
+      right: btnRect.right,
+      top: btnRect.top,
+      bottom: btnRect.bottom + 4,
+    };
+
+    const overlaps = (a, b) =>
+      a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+    const obstacles = [...document.querySelectorAll('.stage-bezel, .stage-role-label')];
+    const hits = [];
+    for (const el of obstacles) {
+      const r = el.getBoundingClientRect();
+      if (overlaps(pill, r)) {
+        hits.push({
+          cls: el.className,
+          text: el.textContent?.trim() || '',
+          rect: {
+            left: Math.round(r.left),
+            top: Math.round(r.top),
+            right: Math.round(r.right),
+            bottom: Math.round(r.bottom),
+          },
+        });
+      }
+    }
+
+    return {
+      missing: false,
+      fontSize,
+      outOfBounds: pill.left < 0 || pill.top < 0 || pill.right > vw || pill.bottom > vh,
+      pill: {
+        left: Math.round(pill.left),
+        top: Math.round(pill.top),
+        right: Math.round(pill.right),
+        bottom: Math.round(pill.bottom),
+      },
+      hits,
+    };
+  });
+
+  if (result.missing) {
+    errors.push(`${label}: Start demo with sound button not found`);
+    return;
+  }
+  if (result.fontSize < 24) {
+    errors.push(`${label}: Start button fontSize is ${result.fontSize}px (expected >= 24px)`);
+  }
+  if (result.outOfBounds) {
+    errors.push(`${label}: Start button out of viewport bounds: ${JSON.stringify(result.pill)}`);
+  }
+  if (result.hits.length > 0) {
+    errors.push(
+      `${label}: Start button overlaps phone/label: pill=${JSON.stringify(result.pill)} hits=${JSON.stringify(result.hits)}`,
+    );
+  }
+}
+
+async function checkFriendPaneEmpty(page, label, errors) {
+  const info = await page.evaluate(() => {
+    const iframe = document.querySelector('iframe[title="Friend phone"]');
+    const doc = iframe?.contentDocument;
+    if (!doc) return { ready: false };
+    const chat = doc.querySelector('[data-testid="friend-chat"]');
+    if (!chat) return { ready: false };
+    const text = (chat.textContent || '').replace(/\s+/g, ' ').trim();
+    return {
+      ready: true,
+      hasIncomingPass: Boolean(doc.querySelector('[data-testid="friend-incoming-pass"]')),
+      hasOutgoingReply: Boolean(doc.querySelector('[data-testid="friend-outgoing-reply"]')),
+      hasWaitScene: Boolean(doc.querySelector('[data-testid="friend-wait-scene"]')),
+      hasWaitBubble: Boolean(doc.querySelector('[data-testid="friend-wait-bubble"]')),
+      hasDoneBubble: Boolean(doc.querySelector('[data-testid="friend-done-bubble"]')),
+      hasMiloMoment: Boolean(doc.querySelector('[data-testid="friend-milo-moment"]')),
+      text,
+    };
+  });
+
+  if (!info.ready) {
+    errors.push(`${label}: Friend chat did not mount`);
+    return;
+  }
+  if (
+    info.hasIncomingPass ||
+    info.hasOutgoingReply ||
+    info.hasWaitScene ||
+    info.hasWaitBubble ||
+    info.hasDoneBubble ||
+    info.hasMiloMoment
+  ) {
+    errors.push(`${label}: Friend pane not empty before pass-sent: ${JSON.stringify(info)}`);
+  }
+  const forbidden = ['I can come', 'Where should we meet', "can't come", "I'll wait here", 'Done.'];
+  for (const snippet of forbidden) {
+    if (info.text.includes(snippet)) {
+      errors.push(`${label}: Friend pane unexpectedly contains reply text ${JSON.stringify(snippet)}`);
+    }
+  }
+}
+
 async function main() {
   await fs.mkdir(SHOTS_DIR, { recursive: true });
   const { child } = await ensureServer();
@@ -141,15 +253,36 @@ async function main() {
       }
     });
 
-    // Opening shot in interactive /#/stage start view
+    // Opening shot in interactive /#/stage start view (1920x1080)
     await page.goto(`${BASE_URL}/#/stage`, { waitUntil: 'networkidle' });
     await page.locator('[data-stage-root]').waitFor({ state: 'visible' });
-    await checkOpeningShot(page, 'interactive opening shot', errors);
+    await checkOpeningShot(page, 'interactive opening shot (1920x1080)', errors);
+    await checkFriendPaneEmpty(page, 'interactive initial load', errors);
+    await checkStartButtonLayout(page, '1920x1080 start button', errors);
     await settleFonts(page);
     await page.mouse.move(0, 0);
     await page.waitForTimeout(120);
     await page.screenshot({ path: path.join(SHOTS_DIR, 'stage-00.png') });
     console.log('saved stage-00.png');
+
+    // Verify Start button placement & legibility at 1440x900
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForTimeout(150);
+    await checkStartButtonLayout(page, '1440x900 start button', errors);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.waitForTimeout(100);
+
+    // Open a second idle Stage tab to verify cross-tab run isolation while tab 1 autoplays
+    const idleTab = await context.newPage();
+    idleTab.on('pageerror', (err) => errors.push(`idleTab pageerror: ${err.message}`));
+    idleTab.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        errors.push(`idleTab console.error: ${msg.text()}`);
+      }
+    });
+    await idleTab.goto(`${BASE_URL}/#/stage`, { waitUntil: 'networkidle' });
+    await idleTab.locator('[data-stage-root][data-opening-ready="1"]').waitFor({ state: 'attached', timeout: 15000 });
+    await checkFriendPaneEmpty(idleTab, 'second Stage tab before tab 1 autoplay', errors);
 
     // Autoplay clean 6-beat capture
     await page.goto(`${BASE_URL}/#/stage?autoplay=1&clean=1`, {
@@ -189,12 +322,139 @@ async function main() {
           errors.push('Beat 3 missing visible friend reply on both phones');
         }
       }
+      if (beat === 4) {
+        const doorwayCheck = await page.evaluate(() => {
+          const rightDoc = document.querySelector('iframe[title="Friend phone"]')?.contentDocument;
+          const thread = rightDoc?.querySelector('.friend-chat-thread');
+          if (!rightDoc || !thread) return { ok: false, reason: 'missing thread' };
+          const threadRect = thread.getBoundingClientRect();
+          const ids = ['friend-outgoing-reply', 'friend-wait-scene', 'friend-wait-bubble'];
+          const items = ids.map((id) => {
+            const el = rightDoc.querySelector(`[data-testid="${id}"]`);
+            if (!el) return { id, missing: true };
+            const r = el.getBoundingClientRect();
+            return {
+              id,
+              missing: false,
+              top: Math.round(r.top),
+              bottom: Math.round(r.bottom),
+              clippedTop: r.top < threadRect.top - 1,
+              clippedBottom: r.bottom > threadRect.bottom + 1,
+            };
+          });
+          return {
+            ok: true,
+            scrollTop: thread.scrollTop,
+            hasOldInvite: Boolean(rightDoc.querySelector('[data-testid="friend-incoming-pass"]')),
+            threadTop: Math.round(threadRect.top),
+            threadBottom: Math.round(threadRect.bottom),
+            items,
+          };
+        });
+        if (!doorwayCheck.ok) {
+          errors.push(`Beat 4 doorway framing check failed: ${doorwayCheck.reason}`);
+        } else {
+          if (doorwayCheck.hasOldInvite) {
+            errors.push('Beat 4 Friend pane still renders original invite above doorway items');
+          }
+          if (doorwayCheck.scrollTop !== 0) {
+            errors.push(`Beat 4 Friend chat scrollTop expected 0, got ${doorwayCheck.scrollTop}`);
+          }
+          for (const item of doorwayCheck.items) {
+            if (item.missing || item.clippedTop || item.clippedBottom) {
+              errors.push(`Beat 4 doorway item clipped or missing: ${JSON.stringify(item)}`);
+            }
+          }
+        }
+      }
+      if (beat === 5) {
+        const clangCheck = await page.evaluate(() => {
+          const leftDoc = document.querySelector('iframe[title="Requester phone"]')?.contentDocument;
+          const rightDoc = document.querySelector('iframe[title="Friend phone"]')?.contentDocument;
+          const clangWord = leftDoc?.querySelector('[data-testid="clang-word"]');
+          const doneBubble = rightDoc?.querySelector('[data-testid="friend-done-bubble"]');
+          const miloMoment = rightDoc?.querySelector('[data-testid="friend-milo-moment"]');
+          return {
+            clangVisible: Boolean(clangWord && clangWord.getBoundingClientRect().height > 0),
+            hasEarlyDone: Boolean(doneBubble),
+            hasEarlyMilo: Boolean(miloMoment),
+          };
+        });
+        if (!clangCheck.clangVisible) {
+          errors.push('Beat 5 expected CLANG! to be visible on Requester phone during first 700ms');
+        }
+        if (clangCheck.hasEarlyDone || clangCheck.hasEarlyMilo) {
+          errors.push(
+            `Beat 5 friend thank-you/Milo appeared too early (must wait impact + 700ms): ${JSON.stringify(clangCheck)}`,
+          );
+        }
+      }
+      if (beat === 6) {
+        const beat6Check = await page.evaluate(() => {
+          const rightDoc = document.querySelector('iframe[title="Friend phone"]')?.contentDocument;
+          const doneBubble = rightDoc?.querySelector('[data-testid="friend-done-bubble"]');
+          const miloMoment = rightDoc?.querySelector('[data-testid="friend-milo-moment"]');
+          return {
+            hasDone: Boolean(doneBubble && doneBubble.getBoundingClientRect().height > 0),
+            hasMilo: Boolean(miloMoment && miloMoment.getBoundingClientRect().height > 0),
+          };
+        });
+        const captionText = (await page.getByTestId('stage-caption').textContent())?.trim();
+        if (captionText !== 'Fictional example: 8 → 3') {
+          errors.push(
+            `Beat 6 caption expected "Fictional example: 8 → 3", got ${JSON.stringify(captionText)}`,
+          );
+        }
+        if (!beat6Check.hasDone || !beat6Check.hasMilo) {
+          errors.push(
+            `Beat 6 expected friend thank-you and Milo moment to be visible after impact + 700ms: ${JSON.stringify(beat6Check)}`,
+          );
+        }
+      }
       await page.mouse.move(0, 0);
       await page.waitForTimeout(beat === 5 ? 60 : 120);
       const name = `stage-0${beat}.png`;
       await page.screenshot({ path: path.join(SHOTS_DIR, name) });
       console.log(`saved ${name}`);
     }
+
+    // Confirm the second idle Stage tab remained completely untouched by tab 1's run
+    await checkFriendPaneEmpty(idleTab, 'second Stage tab after tab 1 full run', errors);
+    await idleTab.close();
+
+    // Reset isolation assertion: after reset, Friend pane shows no reply text before pass-sent
+    const prevRunId = await page.locator('[data-stage-root]').getAttribute('data-run-id');
+    await page.evaluate(() => {
+      window.__stage?.reset();
+    });
+    await page.waitForFunction(
+      (oldId) => {
+        const root = document.querySelector('[data-stage-root]');
+        const nextId = root?.getAttribute('data-run-id');
+        if (!nextId || nextId === oldId) return false;
+        const iframe = document.querySelector('iframe[title="Friend phone"]');
+        const doc = iframe?.contentDocument;
+        if (!doc || doc.readyState !== 'complete') return false;
+        const params = new URLSearchParams(doc.location.search);
+        return params.get('run') === nextId && Boolean(doc.querySelector('[data-testid="friend-chat"]'));
+      },
+      prevRunId,
+      { timeout: 10000 },
+    );
+    const resetRunId = await page.locator('[data-stage-root]').getAttribute('data-run-id');
+    // Broadcast stray friend-reply events (no runId, stale runId, and current runId before pass-sent)
+    await page.evaluate(
+      ({ oldId, nextId }) => {
+        const ch = new BroadcastChannel('plus-one');
+        ch.postMessage({ type: 'friend-reply', yes: true });
+        if (oldId) ch.postMessage({ type: 'friend-reply', yes: true, runId: oldId });
+        if (nextId) ch.postMessage({ type: 'friend-reply', yes: true, runId: nextId });
+        ch.close();
+      },
+      { oldId: prevRunId, nextId: resetRunId },
+    );
+    await page.waitForTimeout(150);
+    await checkFriendPaneEmpty(page, 'after reset before pass-sent', errors);
 
     if (errors.length > 0) {
       console.error('Errors detected during stage-shots:');
