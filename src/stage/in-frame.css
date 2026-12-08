@@ -1,0 +1,89 @@
+/* Stage-only overrides scoped under .is-stage (loaded inside Stage iframes only) */
+
+/* 1. Projector button legibility: 20px text inside Stage phones (>=24px on screen at 1440x900) */
+.is-stage .btn-primary,
+.is-stage [data-testid='friend-yes'],
+.is-stage [data-testid='friend-no'],
+.is-stage [data-testid='friend-coming'],
+.is-stage [data-testid='walked-in'],
+.is-stage [data-testid='send-whatsapp'],
+.is-stage [data-testid='sent-confirm'],
+.is-stage [data-testid='send-in-chat'],
+.is-stage .friend-choice-btn,
+.is-stage .friend-action-primary {
+  font-size: 20px;
+}
+
+.is-stage .friend-screen {
+  padding: 4px 16px 14px;
+}
+
+.is-stage .friend-choice-row {
+  gap: 8px;
+}
+
+.is-stage .friend-choice-btn {
+  padding: 10px 4px;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+/* 2. Opening shot ("Your +1 Pass"): keep 48px "Open WhatsApp" fully visible >=12px above footer */
+.is-stage .phone-topbar {
+  padding-top: 0;
+}
+
+.is-stage section.screen-body[aria-label='Your +1 Pass'] {
+  padding: 8px 20px 14px;
+  gap: 9px;
+}
+
+.is-stage section.screen-body[aria-label='Your +1 Pass'] .screen-head.pass-edit-head {
+  gap: 0;
+}
+
+.is-stage section.screen-body[aria-label='Your +1 Pass'] .pass-group {
+  gap: 4px;
+}
+
+.is-stage section.screen-body[aria-label='Your +1 Pass'] .card[data-testid='pass-preview'] {
+  padding: 10px 14px;
+}
+
+.is-stage section.screen-body[aria-label='Your +1 Pass'] .pass-message-quote {
+  font-size: 18px;
+  line-height: 1.24;
+}
+
+.is-stage section.screen-body[aria-label='Your +1 Pass'] .chip-group {
+  gap: 6px;
+}
+
+.is-stage section.screen-body[aria-label='Your +1 Pass'] .link-tile-card {
+  padding: 6px 12px 9px;
+  gap: 4px;
+}
+
+.is-stage section.screen-body[aria-label='Your +1 Pass'] .link-preview-tile {
+  padding: 6px 10px;
+}
+
+.is-stage section.screen-body[aria-label='Your +1 Pass'] .actions-stack {
+  margin-top: 4px;
+  padding-top: 0;
+  gap: 24px;
+}
+
+/* 3. Pass sent beat: keep reply bubble + 20px "My friend is coming" comfortably above footer */
+.is-stage section.screen-body[aria-label='Pass sent'] {
+  padding: 8px 20px 12px;
+  gap: 8px;
+}
+
+.is-stage section.screen-body[aria-label='Pass sent'] .screen-center {
+  gap: 8px;
+}
+
+.is-stage section.screen-body[aria-label='Pass sent'] .pango-slot.is-wingman {
+  margin: -54px 0 -22px;
+}
