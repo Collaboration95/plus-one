@@ -21,3 +21,4 @@
 - 2026-12-08 22:57 · heartbeat · R4: UA4 merged (290 tests) · S4 + UB4 running · local :5190 ok.
 - 2026-12-08 23:05 · R4 merged (UA4, S4, UB4) · 338 tests · shots + 7-beat stage-shots ✓ · MILESTONE DEPLOY main@6da8774: live ta self-harm 409, ms/zh abuse 409, live AI 200 · R4 eval next.
 - 2026-12-08 23:05 · R4 eval started (Sol, Astra, judges on local :5190) · media tooling slice started early (record + compose scripts; content recorded at 07:00).
+- 2026-12-08 23:16 · R4 Astra: RELEASE BLOCKER (completion bypassed rehearsal disclosures) → fixed 197aefb (re-check all typed text, hold while pending, punched/结束生命 cues) · 339 tests · shots ✓ · SAFETY HOTFIX DEPLOY main@197aefb: 8/8 Playwright cases on live, 409/409/200.
