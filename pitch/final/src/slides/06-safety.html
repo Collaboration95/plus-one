@@ -13,9 +13,9 @@
     <span>no accounts</span><span>no destination in the pass</span><span>friends' messages never reach AI</span>
   </div>
   <div class="phone you r1 rise" style="--w:280px;--r:-3deg;--t:.3"><div class="screen ins" style="--sbg:#F3F4F9"><img src="../assets/screens/10-safety-sheet.png" alt="Safety sheet, your phone"></div></div>
-  <span class="owner" style="left:1300px;top:930px">You</span>
+  <span class="owner" style="left:1300px;top:930px;--t:.6">You</span>
   <div class="phone fr r2 rise" style="--w:280px;--r:3deg;--t:.4"><div class="screen ins" style="--sbg:#F3F4F9"><img src="../assets/screens/10-safety-sheet.png" alt="Safety sheet, your friend's phone"></div></div>
-  <span class="owner fr" style="left:1660px;top:950px">Your friend</span>
+  <span class="owner fr" style="left:1660px;top:950px;--t:.7">Your friend</span>
   <div class="still" data-enter style="--t:.2"><img data-inline src="../assets/pango-still.svg" alt="Pango, still"></div>
   <aside class="notes"><b>Say</b>Plus-One is for a first step, not a crisis. Urgent help sits on top of every screen, on both phones. 995 first for immediate danger, then SOS 1767, SOS CareText on WhatsApp, and mindline 1771. There are no accounts. The pass carries no destination or reason, and your friend's messages never reach an AI. The core pass needs no AI at all.</aside>
 </section>
@@ -26,7 +26,8 @@
 #s6 .nums .plate b{font:400 36px/1 var(--d);color:#FFF8EC}
 #s6 .nums .plate.sos{background:linear-gradient(180deg,#E25646,#C93E31);border-color:var(--ink)}
 #s6 .priv{left:660px;top:640px;width:480px;display:flex;flex-direction:column;gap:18px;font:600 30px/1.1 var(--f)}
-#s6 .priv span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:14px;border-radius:50%;background:var(--ink);vertical-align:3px}
+#s6 .priv span{position:relative;padding-left:30px}
+#s6 .priv span::before{content:"";position:absolute;left:0;top:.36em;width:14px;height:14px;border-radius:50%;background:var(--ink)}
 #s6 .r1{position:absolute;left:1160px;top:300px}
 #s6 .r2{position:absolute;left:1520px;top:320px}
 #s6 .still{position:absolute;left:150px;top:690px;width:340px}

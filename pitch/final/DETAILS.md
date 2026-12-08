@@ -24,12 +24,16 @@ services wing → canteen; the two pangolins walk a little further each slide.
 | 3–6 | Real app screens sit below the Dynamic Island, with a status band in the app's own colour | The app's own titles are never cut by the island |
 | 4 | Three objects for three verbs: phone (pick a step) → one big paper of boundary chips, the two picked ones stamped terracotta → phone (pass sent) | The headline is the picture |
 | 5 | The CAN TAHAN plate falls off Pango's back, bounces once, throws dust and leaves a scuff on the walkway that stays | The emotional beat of the product, done physically; the dent is the memory |
-| 5 | "Fictional example: 8 → 3" is its own pinned paper: the 8 greyed and struck by an ink line, the 3 in mint | The hero number, labelled honestly at the size it is read |
+| 5 | "Fictional example: 8 → 3" is its own pinned paper: the 8 greyed and struck by an ink line, the 3 in mint, with its unit underneath (out of 10) | The hero number, labelled honestly at the size it is read |
 | 5 | After the drop, the pair is drawn without the plate or its strap for the rest of the deck | Once dropped, it stays dropped |
 | 6 | The one slide where nobody walks: Pango sits still in calm grey under the rain tree | Safety slows everything down; the app's Still Pango |
 | 6 | 995 is the only red plate, and it stamps first; each number carries its channel | Urgent help first, and how to reach it |
-| 7 | Two lines of footprints, terracotta and lavender, side by side, step toward the row of doors | "Plus-One is the walk there": two walkers, one path, ending at real services |
-| 8 | Each outcome paper has its picture: the CAN TAHAN plate cracked in two, the three moves as 1-2-3, the "I can't today" chip | Each outcome is something you can see happen in the app |
+| 7 | Two lines of footprints, terracotta and lavender, side by side, step toward the row of doors and stop short of the slate credit plate | "Plus-One is the walk there": two walkers, one path, ending at real services |
+| 7 | The credit plate sets today's norm (friends are told to offer) against the flip, in the plate's peach: "Plus-One: you ask, and you set the terms." | Credits the precedents and names the innovation in one object |
+| 8 | The outcome papers run ① ② ③ left to right, each with its picture: the three moves as 1-2-3, a "Zero questions" chip, the CAN TAHAN plate cracked in two | Each outcome is something you can see happen in the app |
 | 9 | The pilot hangs on one string across the canteen wall, papers landing in order as the string draws; cream headline on the dusk sky | A one-month pilot as something you could pin up at school |
 | 10 | The canteen lights come on at dusk (tubes glow, pools of light, stall counters lit); the pair clinks two iced Milos with the plate on the floor; the QR is pinned with a terracotta magnet | "Mark the win, then kopi", in a lit canteen rather than a starry sky |
 | ambient | An MRT crosses the far viaduct every 34 s; students cross the field in pairs; rain-tree leaves fall one at a time; two mynahs hop-hop-peck out of step; one ceiling fan always turns slower | Singapore school life at the edge of attention; pairs everywhere echo the +1 |
+| 3, 6 | "You" and "Your friend" fade in with their own phones, never before them | Each label belongs to a phone, so it arrives with it |
+| 10 | The live URL sits on a cream plate under the QR, and in the PDF both the QR and the URL are clickable links | Judges reading the PDF can open the prototype in one click |
+| PDF | After the appendix grid, each of the nine cards gets its own page, shown open on its pastel paper and pinned with a terracotta magnet; the live deck keeps them as tiles | The proof travels with the PDF; the talk stays at 0–10 |

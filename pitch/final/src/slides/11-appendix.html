@@ -81,3 +81,20 @@
 #s11 .acard ul{margin:26px 0 0;padding-left:30px;font:500 30px/1.35 var(--f);color:var(--ink-2)}
 #s11 .acard li+li{margin-top:12px}
 </style>
+
+<script>
+/* Print only (the PDF judges read): each appendix card also gets its own page, shown open, after the grid
+   (s12 … s20). The live deck is unchanged: still slides 0–10 + this appendix, cards open with 1–9. */
+if (Deck.PRINT) {
+  const grid = document.getElementById('s11'), cols = ['#FFF1C9', '#D9F4E6', '#E6E6FB', '#FFE1CF']
+  let after = grid
+  grid.querySelectorAll('.acard').forEach((c, i) => {
+    const k = +c.dataset.card, sec = document.createElement('section')
+    sec.className = 'slide appendix apage'; sec.id = 's' + (11 + k)
+    sec.setAttribute('aria-label', 'Appendix card ' + k)
+    const paper = document.createElement('div'); paper.className = 'apaper'; paper.style.setProperty('--pc', cols[i % 4])
+    paper.innerHTML = `<span class="ak">${k}</span>` + c.innerHTML
+    sec.append(paper); after.after(sec); after = sec
+  })
+}
+</script>
