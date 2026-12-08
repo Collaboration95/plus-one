@@ -16,7 +16,7 @@ A student might be ready to tell a tutor they're struggling, or to open a counse
 2. **Build the +1 Pass.** Tap boundary chips (`Zero questions`, `Don't read my screen`, `Kopi after`, `Just walk me to the door`), preview the plain text and optional neutral card link, and send it yourself via WhatsApp or Telegram, or continue on your own.
 3. **Open the Wingman card.** Your friend sees three concrete moves, the reminder "You're a friend, not their counsellor", and two equal choices—**I can come** or **I can't today**—replying through the existing chat with no explanation needed.
 4. **Reach the door.** Walk in together or solo with your first line, booking link or WhatsApp shortcut, plus optional drawers for a two-turn rehearsal or a Mandarin, Malay or Tamil parent line after an "Is it safe to tell them?" check.
-5. **Drop the plate.** Tap **Sent / walked in** and Pango's iron "CAN TAHAN" plate clangs off, then optionally record how awkward asking really felt (lower, same, higher or skip).
+5. **Drop the plate.** Tap **I spoke to my teacher** (or your step) and Pango's iron "CAN TAHAN" plate clangs off, then optionally record how awkward asking really felt (lower, same, higher or skip).
 
 ## Safety and privacy
 

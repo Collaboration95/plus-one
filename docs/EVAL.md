@@ -12,3 +12,13 @@ Clinician 7.48 · Youth 6.95 · Funder 7.53 · Designer 7.78 · Tech 7.53. UI/UX
 
 **Next plan (R2)**: safety slice (abuse cue → counsellor + support, turn fix, server parity); 3 UI slices by screen ownership
 (Choose/Build/Safety/shell · Friend card + Stage · Doorway/Clang + door scene + clang sound) from Sol + Astra + panel; README fixes.
+
+## Round 2 · 2026-12-08 ~22:20 SGT · panel 8.18 / 10 (+0.73) · PS gate PASS (9.0)
+Clinician 8.21 · Youth 7.92 · Funder 8.14 · Designer 8.41 · Tech 8.24. UI/UX: Sol (docs/audits/R2-sol.md: 7 of 14 R1 items fixed, rest partial), Astra pending.
+
+**Top 3 weaknesses**
+1. Safety edges: no "Need urgent help now?" above sharing on the pass builder; check-in buttons clip under the footer at 390×844; abuse gate misses Chinese/Malay/Tamil input and never checks the English back-translation; rehearsal abuse shows the generic sheet instead of the abuse card.
+2. Stage timing: "My friend is coming" enabled before the reply; friend's celebration before impact; "8 → 3" caption 500 ms before the tap; art and key text too small on a projector; friend phone idle during the walk.
+3. Repo front door: README lacks evidence / how-it-differs / pilot+cost sections; hero and architecture were stale (hero + "offline" wording fixed by lead this round).
+
+**Next plan (R3)**: safety slice (multilingual abuse cues + back-translation check + rehearsal abuse card); requester UI slice (urgent link on pass builder, check-in layout, pass-sent spacing, solo reflection, contrast #29214E, plain-type pills); Stage + friend slice (Sol R2 1–5, 9); README content slice.
