@@ -52,3 +52,4 @@
 - 2026-12-09 01:37 · heartbeat · R10-S10 conversation-level gate running · live 200 (main@ce20fe7, e2e 59/59) · local 200 · keys OK.
 - 2026-12-09 01:46 · R10 S10 merged (91c16fc: conversation-level gate — completion disabled while any request in flight, one combined check over all turns + drafts, verdicts/acks on turns; 'so done with homework' narrowed) · 485 tests · e2e 69/69 local · shots + stage-shots ✓ · SAFETY DEPLOY · final Astra round next.
 - 2026-12-09 01:57 · heartbeat · final Astra R10 red-team running · live 200 (main@d98c166, e2e 69/69) · local 200 · keys OK.
+- 2026-12-09 02:15 · Astra R10 final: 69/69, R9 fixed; 3 class-A (emergency/harm-to-others → none; parent translation history; unavailable classifier + 'I am safe') → R11-S11 final fail-closed slice started.
