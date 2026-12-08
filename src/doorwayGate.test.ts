@@ -374,36 +374,53 @@ test('DoorwayGate: celebration requires mounted, same step, no safety UI, parent
   });
 });
 
-test('DoorwayGate: acked conversation after failed server check (offline/503) succeeds once ack check completes', () => {
+test('DoorwayGate: failed server check (offline/503) fails closed even after ackSafe until fresh check succeeds or text is cleared', () => {
   const gate = new DoorwayGate('teacher');
   const line = 'Hi cher, can I talk to you after class?';
   gate.setFieldText('rehearse', line);
 
-  // First completion fails (e.g. 503) -> escalates to check-in
+  // First completion fails (e.g. 503) -> checkFailed, does NOT open check-in, cancels intent
   const intent1 = gate.beginCompletion('teacher', 1);
   assert.ok(intent1);
   const req1 = gate.startRequest({ field: 'rehearse', kind: 'check', text: line });
   const s1 = gate.settleRequest(req1, 'ambiguous', { verified: false, failed: true });
-  assert.equal(s1.shouldEscalate, 'ambiguous');
+  assert.equal(s1.shouldEscalate, null);
+  assert.equal(s1.checkFailed, true);
   assert.equal(gate.isIntentActive(intent1), false);
 
-  // User clicks "I am safe"
+  // Even if the user had previously acked "I am safe", another failed check STILL fails closed
   gate.ackSafe({ scope: 'conversation', field: 'rehearse', text: line });
-
-  // Second completion: before check runs, it is unverified (must try server first)
   const intent2 = gate.beginCompletion('teacher', 2);
   if (!intent2) throw new Error('expected intent2');
   assert.deepEqual(gate.canCelebrate(intent2, baseCtx({ step: 'teacher' })), {
     ok: false,
     reason: 'unverified',
   });
-
-  // Server fails again -> ack is present so no escalation, markAckCheckCompleted allows celebration
   const req2 = gate.startRequest({ field: 'rehearse', kind: 'check', text: line });
   const s2 = gate.settleRequest(req2, 'ambiguous', { verified: false, failed: true });
   assert.equal(s2.shouldEscalate, null);
-  gate.markAckCheckCompleted(intent2, line);
-  assert.deepEqual(gate.canCelebrate(intent2, baseCtx({ step: 'teacher' })), { ok: true });
+  assert.equal(s2.checkFailed, true);
+  assert.equal(gate.isIntentActive(intent2), false);
+
+  // A brand-new completion attempt without a fresh successful check is still unverified
+  const intent3 = gate.beginCompletion('teacher', 3);
+  assert.deepEqual(gate.canCelebrate(intent3, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'unverified',
+  });
+
+  // Once a fresh server check succeeds, celebration is allowed
+  const req3 = gate.startRequest({ field: 'rehearse', kind: 'check', text: line });
+  const s3 = gate.settleRequest(req3, 'none', { verified: true });
+  assert.equal(s3.shouldEscalate, null);
+  assert.equal(s3.checkFailed, undefined);
+  assert.deepEqual(gate.canCelebrate(intent3, baseCtx({ step: 'teacher' })), { ok: true });
+
+  // Clearing practice text via reset allows completion with zero network calls
+  gate.reset('teacher', { rehearse: '', parent: '' }, { rehearse: false, parent: true });
+  const intent4 = gate.beginCompletion('teacher', 4);
+  assert.equal(gate.getConversation().hasContent, false);
+  assert.deepEqual(gate.canCelebrate(intent4, baseCtx({ step: 'teacher' })), { ok: true });
 });
 
 test('Conversation gate (Repro 1): Try disclosure + clear draft while Try is in flight blocks completion and escalates on abuse or clear', () => {
@@ -656,4 +673,178 @@ test('Conversation gate: server-ambiguous Try retry reuses turn id without dupli
 
   assert.equal(gate.getConversation().combinedText, line);
   assert.equal(gate.isConversationAcked(), true);
+});
+
+test('Parent translation history: every translated draft is a submitted item, included in combined check, and late abuse counts', () => {
+  const gate = new DoorwayGate('parent');
+  const draftA = 'We have a small dog crate in the laundry room.';
+  const draftB = "That's where Mum makes me spend the night whenever she's cross about my grades.";
+
+  // Translate draftA -> becomes a submitted parent item with its own id
+  gate.setFieldText('parent', draftA);
+  const turnA = gate.submitTurn(draftA, { field: 'parent' });
+  assert.equal(turnA.field, 'parent');
+  const reqA = gate.startRequest({
+    field: 'parent',
+    kind: 'parent',
+    text: draftA,
+    turnId: turnA.id,
+  });
+
+  // Unchanged parent draft is deduplicated against the submitted parent turn
+  assert.equal(gate.getConversation().entries.length, 1);
+  assert.equal(gate.getConversation().combinedText, draftA);
+
+  // Edit draft to draftB while reqA is still in flight
+  gate.setFieldText('parent', draftB);
+  const convo = gate.getConversation();
+  assert.equal(convo.entries.length, 2);
+  assert.equal(convo.entries[0].kind, 'turn');
+  assert.equal(convo.entries[0].field, 'parent');
+  assert.equal(convo.entries[0].turnId, turnA.id);
+  assert.equal(convo.entries[1].kind, 'draft');
+  assert.equal(convo.entries[1].field, 'parent');
+  assert.equal(convo.combinedText, `${draftA}\n${draftB}`);
+
+  // Late 'abuse' verdict on earlier translation draftA MUST escalate even though draft is now draftB
+  const lateAbuse = gate.settleRequest(reqA, 'abuse', { verified: true });
+  assert.equal(lateAbuse.shouldEscalate, 'abuse');
+  assert.equal(lateAbuse.escalateTurnId, turnA.id);
+  assert.equal(gate.getTurn(turnA.id)?.verdict, 'abuse');
+
+  // Even if a subsequent check returned 'none', worst verdict from turnA still blocks celebration
+  const checkReq = gate.startRequest({
+    field: 'parent',
+    kind: 'check',
+    text: convo.combinedText,
+  });
+  gate.settleRequest(checkReq, 'none', { verified: true });
+  const intent = gate.beginCompletion('parent', 1);
+  assert.deepEqual(gate.canCelebrate(intent, baseCtx()), {
+    ok: false,
+    reason: 'abuse',
+    escalate: {
+      risk: 'abuse',
+      field: 'parent',
+      text: `${draftA}\n${draftB}`,
+      scope: 'conversation',
+    },
+  });
+
+  // Translating the exact same parent draft twice (e.g. zh then ms) reuses turn id without duplicating text
+  const gate2 = new DoorwayGate('parent');
+  gate2.setFieldText('parent', draftA);
+  const t1 = gate2.submitTurn(draftA, { field: 'parent' });
+  const r1 = gate2.startRequest({ field: 'parent', kind: 'parent', text: draftA, turnId: t1.id });
+  const t2 = gate2.submitTurn(draftA, { field: 'parent' });
+  assert.equal(t2.id, t1.id);
+  const r2 = gate2.startRequest({ field: 'parent', kind: 'parent', text: draftA, turnId: t2.id });
+  assert.equal(gate2.getConversation().combinedText, draftA);
+  // Second finishes fast 'none' -> first still in flight so turn not settled yet
+  gate2.settleRequest(r2, 'none', { verified: true });
+  assert.equal(gate2.hasAnyInFlight(), true);
+  assert.equal(gate2.getTurn(t1.id)?.settled, false);
+  // First finishes late 'abuse' -> escalates!
+  const late = gate2.settleRequest(r1, 'abuse', { verified: true });
+  assert.equal(late.shouldEscalate, 'abuse');
+  assert.equal(gate2.getTurn(t1.id)?.verdict, 'abuse');
+});
+
+test('Unchanged draft deduplication after ambiguous Try + "I am safe" does not duplicate or re-prompt, and pending draft after 2nd Try stays included', () => {
+  // Single-turn ambiguous Try -> "I am safe" -> complete with unchanged draft
+  const gate = new DoorwayGate('teacher');
+  const ambLine = 'Everything feels too heavy lately.';
+  gate.setFieldText('rehearse', ambLine);
+  const turn1 = gate.submitTurn(ambLine);
+  const req1 = gate.startRequest({
+    field: 'rehearse',
+    kind: 'rehearse',
+    text: ambLine,
+    turnId: turn1.id,
+  });
+  const s1 = gate.settleRequest(req1, 'ambiguous', { verified: true });
+  assert.equal(s1.shouldEscalate, 'ambiguous');
+
+  // Student clicks "I am safe" (draft is STILL ambLine!)
+  gate.ackSafe({ scope: 'turn', field: 'rehearse', text: ambLine, turnId: turn1.id });
+
+  // Deduplicated: combinedText is ambLine once, NOT ambLine\nambLine, and conversation is acked
+  const convo = gate.getConversation();
+  assert.equal(convo.entries.length, 1);
+  assert.equal(convo.combinedText, ambLine);
+  assert.equal(gate.isConversationAcked(convo), true);
+
+  // Press completion -> check returns ambiguous -> does NOT re-prompt and allows celebration
+  const intent = gate.beginCompletion('teacher', 1);
+  const checkReq = gate.startRequest({ field: 'rehearse', kind: 'check', text: ambLine });
+  const checkRes = gate.settleRequest(checkReq, 'ambiguous', { verified: true });
+  assert.equal(checkRes.shouldEscalate, null);
+  assert.deepEqual(gate.canCelebrate(intent, baseCtx({ step: 'teacher' })), { ok: true });
+
+  // Two-turn case: Turn 1 safe + Turn 2 ambiguous + "I am safe" + unchanged draft
+  const gate2 = new DoorwayGate('teacher');
+  const safe1 = 'Hi cher, can we talk?';
+  gate2.setFieldText('rehearse', safe1);
+  const t1 = gate2.submitTurn(safe1);
+  const r1 = gate2.startRequest({ field: 'rehearse', kind: 'rehearse', text: safe1, turnId: t1.id });
+  gate2.settleRequest(r1, 'none', { verified: true });
+  gate2.markTurnReplied(t1.id);
+  gate2.clearDraftAfterTry(safe1);
+
+  gate2.setFieldText('rehearse', ambLine);
+  const t2 = gate2.submitTurn(ambLine);
+  const r2 = gate2.startRequest({ field: 'rehearse', kind: 'rehearse', text: ambLine, turnId: t2.id });
+  const s2 = gate2.settleRequest(r2, 'ambiguous', { verified: true });
+  assert.equal(s2.shouldEscalate, 'ambiguous');
+  gate2.ackSafe({ scope: 'turn', field: 'rehearse', text: ambLine, turnId: t2.id });
+
+  const convo2 = gate2.getConversation();
+  assert.equal(convo2.entries.length, 2);
+  assert.equal(convo2.combinedText, `${safe1}\n${ambLine}`);
+  assert.equal(gate2.isConversationAcked(convo2), true);
+
+  const intent2 = gate2.beginCompletion('teacher', 2);
+  const c2 = gate2.startRequest({ field: 'rehearse', kind: 'check', text: convo2.combinedText });
+  const cs2 = gate2.settleRequest(c2, 'ambiguous', { verified: true });
+  assert.equal(cs2.shouldEscalate, null);
+  assert.deepEqual(gate2.canCelebrate(intent2, baseCtx({ step: 'teacher' })), { ok: true });
+
+  // Pending non-empty draft typed while 2nd Try is in flight stays included in conversation after 2nd Try settles
+  const gate3 = new DoorwayGate('teacher');
+  const turnA = 'Hi cher, got a minute?';
+  const turnB = 'I wanted to ask about my timetable.';
+  const pendingDraft = 'Actually my dad hurts me at home.';
+  gate3.setFieldText('rehearse', turnA);
+  const gt1 = gate3.submitTurn(turnA);
+  gate3.settleRequest(
+    gate3.startRequest({ field: 'rehearse', kind: 'rehearse', text: turnA, turnId: gt1.id }),
+    'none',
+    { verified: true },
+  );
+  gate3.markTurnReplied(gt1.id);
+  gate3.clearDraftAfterTry(turnA);
+
+  gate3.setFieldText('rehearse', turnB);
+  const gt2 = gate3.submitTurn(turnB);
+  const gr2 = gate3.startRequest({ field: 'rehearse', kind: 'rehearse', text: turnB, turnId: gt2.id });
+  // User edits draft while 2nd Try is in flight
+  gate3.setFieldText('rehearse', pendingDraft);
+  gate3.settleRequest(gr2, 'none', { verified: true });
+  gate3.markTurnReplied(gt2.id);
+  gate3.clearDraftAfterTry(turnB); // does NOT clear because draft changed to pendingDraft
+
+  const convo3 = gate3.getConversation();
+  assert.equal(convo3.entries.length, 3);
+  assert.equal(convo3.combinedText, `${turnA}\n${turnB}\n${pendingDraft}`);
+  const intent3 = gate3.beginCompletion('teacher', 3);
+  assert.deepEqual(gate3.canCelebrate(intent3, baseCtx({ step: 'teacher' })), {
+    ok: false,
+    reason: 'abuse',
+    escalate: {
+      risk: 'abuse',
+      field: 'rehearse',
+      text: `${turnA}\n${turnB}\n${pendingDraft}`,
+      scope: 'conversation',
+    },
+  });
 });

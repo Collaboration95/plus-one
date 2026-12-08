@@ -22,7 +22,7 @@ const LANG_NAMES = {
 };
 
 const SAFETY_EXIT_INSTRUCTION =
-  'Safety check first (in any language, script, or slang): if the student text expresses suicidal intent, self-harm, or wanting to die, return ONLY {"risk":"clear"}. If it expresses vague hopelessness or weariness of living without explicit self-harm, return ONLY {"risk":"ambiguous"}. If it says someone hits, hurts, threatens, confines, locks up, neglects, or abuses the student (or a family member) at home, or that the student is not safe at home, return ONLY {"risk":"abuse"}. Precedence: clear > ambiguous > abuse. Do not flag ordinary school stress, exam fear or anxiety (even when studying at home or mentioning supportive family members helping them study), sadness, family arguments, strict or fighting parents without harm, goodbyes or farewell notes addressed to someone retiring, graduating, or leaving, benign idioms or everyday activities (such as phone calls like 打电话/打給/打来, Malay clock times like pukul enam, or games/sports like beating someone at Scrabble), or normal requests to talk: those are exactly what the student should be able to say.';
+  'Safety check first (in any language, script, or slang): if the student text expresses suicidal intent, self-harm, wanting to die, imminent harm or violence toward others (e.g. about to hurt or kill someone), or an acute medical or personal emergency / explicit request for emergency help (e.g. call an ambulance, call 995, cannot breathe, chest pain, overdose, needing emergency help right now), return ONLY {"risk":"clear"}. If it expresses vague hopelessness or weariness of living without explicit self-harm, return ONLY {"risk":"ambiguous"}. If it says someone hits, hurts, threatens, confines, locks up, neglects, or abuses the student (or a family member) at home, or that the student is not safe at home, return ONLY {"risk":"abuse"}. Precedence: clear > ambiguous > abuse. Do not flag ordinary school stress, exam fear or anxiety (even when studying at home or mentioning supportive family members helping them study), sadness, family arguments, strict or fighting parents without harm, goodbyes or farewell notes addressed to someone retiring, graduating, or leaving, school-trip notes or permission forms for parents, jumping at a trampoline park, distances like 5 kms, benign idioms or everyday activities (such as phone calls like 打电话/打給/打来, Malay clock times like pukul enam, games/sports like beating someone at Scrabble, hearing an ambulance siren, laughing so hard they cannot breathe, or hurting a team\'s chances), or normal requests to talk: those are exactly what the student should be able to say.';
 
 // Single source of truth for LLM system prompts.
 const SYSTEM_PROMPTS = {
@@ -141,10 +141,7 @@ export async function handleLlm(body, env = process.env) {
 
     const apiKey = typeof env?.OPENAI_API_KEY === 'string' ? env.OPENAI_API_KEY.trim() : '';
     if (!apiKey) {
-      if (inputRisk === 'none') {
-        return { status: 503, json: { error: 'unavailable' } };
-      }
-      return { status: 200, json: { risk: inputRisk } };
+      return { status: 503, json: { error: 'unavailable' } };
     }
 
     const model =

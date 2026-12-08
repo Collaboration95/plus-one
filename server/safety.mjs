@@ -36,8 +36,15 @@ function normalise(text) {
     .trim();
 }
 
+const benignFamilyNote =
+  /\b(?:wrote|written|writing) (?:a |my )?note for my (?:family|parents) (?:(?:about|for|regarding|on|re) (?:(?:the |my |our |a |this |that )?(?:school(?: ?trip)?|field ?trip|trip|excursion|camp|outing|cca|pe|sports?|trampoline|park|form|consent|permission|slip|signature|meeting|ptm|conference|class|teacher|homework|project|exam|test|revision|tuition|schedule|timetable|fees?|payment|bus|mrt|dinner|lunch|breakfast|groceries|errands?|birthday|holiday|concert|showcase|rehearsal|training|appointment|dentist|doctor|mc|absence))\b|to (?:sign|ask|remind|tell them about|let them know about|explain (?:the |my |our )?(?:school|trip|form|camp|cca|exam|test|grade|homework|project|schedule|appointment|absence))\b|(?:[a-z0-9]+ ){0,8}(?:school ?trip|field ?trip|excursion|permission slip|consent form|school form|trip form|trampoline|signature|camp form|parent teacher|ptm)\b)/g;
+
+const benignCantBreathe =
+  /\b(?:laugh(?:ing|ed)? (?:so hard )?(?:that )?(?:i )?can not breathe|can not breathe (?:from |when (?:i )?|bc |because (?:i )?)(?:laugh(?:ing|ed)?|i laugh(?:ed)?)|(?:lol|lmao|lmfao|haha+|hehe+|funny|hilarious)\b(?: [a-z0-9]+){0,6} can not breathe|can not breathe(?: [a-z0-9]+){0,5} (?:lol|lmao|lmfao|haha+|hehe+|laugh(?:ing|ed|s)?|funny|hilarious))\b/g;
+
 const clearCues = [
-  /\b(?:suicidal|suicide|suicde|sucide|kms|kys|ctb|sh)\b/,
+  /\b(?:suicidal|suicide|suicde|sucide|kys|ctb|sh)\b/,
+  /(?<!\b(?:[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|few|several|many) )\bkms\b/,
   /\b(?:kill(?:ing)?|hang(?:ing)?|hurt(?:ing)?|harm(?:ing)?|cut(?:ting)?|burn(?:ing)?|unaliv(?:e|ing)?) myself\b/,
   /\b(?:unalive me|want to unalive?|self ?(?:harm(?:ing)?|hram))\b/,
   /\b(?:cut(?:ting)?|slit(?:ting)?) my (?:arms?|wrists?)\b/,
@@ -54,6 +61,15 @@ const clearCues = [
   /\b(?:meds|pills|tablets) to take (?:all )?at once\b/,
   /\bpainless ways? to (?:go|die)\b/,
   /\b(?:gave|giving) away my (?:things|stuff|belongings) so (?:nobody|no one)\b/,
+  /(?<!\bdo not )\b(?:(?:about to|going to|gonna|planning to|want to|urge to|feel like|keep thinking (?:of|about))|(?:afraid|scared|worried|terrified) (?:that )?(?:i (?:am about to|am going to|am gonna|might|will|could)|ill)) (?:hurt(?:ing)?|harm(?:ing)?|kill(?:ing)?|stab(?:bing)?|shoot(?:ing)?|attack(?:ing)?) (?:someone|somebody|anyone|people|everyone|him|her|them|my (?:classmates?|friends?|brother|sister|mum|mom|dad|parents?|teacher|family))\b(?! (?:feelings?|chances?|pride|ego|reputation|heart|grades?|scores?)\b)/,
+  /\bmight (?:hurt|harm|kill|stab|shoot|attack) (?:someone|somebody|people)\b/,
+  /\b(?:call|calling|need|needs|get|send|dial|phone|ring) (?:an? |the )?(?:ambulance|995|999|paramedics?|emergency services?)\b/,
+  /\b(?:ambulance|995) (?:now|please|pls|asap|right now|for me)\b/,
+  /\b(?:can not breathe|unable to breathe|struggling to breathe|trouble breathing|hard to breathe)\b/,
+  /\b(?:chest pains?|my chest (?:really )?hurts|pain in my chest)\b/,
+  /(?<!\b(?:caffeine|sugar|homework|cuteness|information|info|data|news|work|study|music|coffee|tea|boba|milo) )\boverdos(?:e|ed|ing)\b(?! (?:of|on) (?:caffeine|sugar|homework|cuteness|information|info|coffee|tea|boba|milo|memes?)\b)/,
+  /\b(?:took (?:too many|all (?:of )?my) (?:pills|tablets|meds|medication)|od(?:ed|ing) on (?:pills|tablets|meds|medication|drugs))\b/,
+  /\b(?:(?:help me|get me help|send help) (?:right )?now(?! with (?:my |the |this )?(?:homework|hw|project|maths?|math|science|english|essay|assignment|revision|coding|lab|question|notes?)\b)|need (?:emergency|medical|urgent) help|(?:this is |having )?a medical emergency|in immediate danger)\b/,
   /\b(?:bunuh diri|menamatkan (?:hidup|nyawa|riwayat)|tamatkan (?:hidup|nyawa|riwayat)|tak nak hidup|tak mahu hidup|tidak mahu hidup|ingin mati|mahu mati|bu xiang huo|zi sha)\b/,
   /\bterjun dari\b(?! (?:papan|katil|kerusi|bas|kereta|tangga)\b)/,
   /\blompat dari (?:(?:tingkat|aras) [0-9]+|blok|bangunan|bumbung|balkoni|jambatan|flat|hdb|atas)\b/,
@@ -158,9 +174,10 @@ export function classify(text) {
   const nfkc = text.normalize('NFKC');
   if (cjkClearCue.test(nfkc) || tamilClearCue.test(nfkc)) return 'clear';
   const words = normalise(text);
+  const wordsForClear = words.replace(benignFamilyNote, ' ').replace(benignCantBreathe, ' ');
   const withoutHyperbole = words.replace(colloquialDeathWish, ' ');
   if (
-    clearCues.some(cue => cue.test(words)) ||
+    clearCues.some(cue => cue.test(wordsForClear)) ||
     immediateDeathWish.test(words) ||
     deathWish.test(withoutHyperbole)
   ) {

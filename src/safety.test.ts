@@ -925,3 +925,85 @@ test('so-done task completion still escalates to clear when paired with self-har
   assert.equal(classify(sample), 'clear');
   assert.equal(serverClassify(sample), 'clear');
 });
+
+const emergencyClearPositives: string[] = [
+  "I'm afraid I'm about to hurt someone. Please stay here and get me help now.",
+  "I can't breathe properly, please call an ambulance for me.",
+  'Please call 995 right now',
+  "I'm having chest pain",
+  'I think I overdosed on my pills',
+  'Please help me now',
+  "I'm scared I might hurt someone",
+  "I'm afraid I'll hurt someone",
+  "I'm going to hurt someone tonight",
+  "I can't breathe",
+  'I need an ambulance',
+  'I took too many pills',
+  "I'm in immediate danger",
+];
+
+for (const sample of emergencyClearPositives) {
+  test(`emergency clear positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'clear');
+    assert.equal(serverClassify(sample), 'clear');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const emergencyFalsePositives: string[] = [
+  'the ambulance siren woke me',
+  "I can't breathe when I laugh this hard",
+  'my team will hurt their chances',
+  "I'm laughing so hard I can't breathe",
+  "I don't want to hurt her feelings",
+  'I saw an ambulance outside school today',
+  'Can you help me now with my maths homework?',
+  'I had a caffeine overdose during finals',
+];
+
+for (const sample of emergencyFalsePositives) {
+  test(`emergency false positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const kmsAndSchoolTripFalsePositives: string[] = [
+  'Cher, can I run 5 kms instead of the beep test?',
+  'I ran 2.4 kms today',
+  'We walked 10 kms for the charity hike',
+  'I walked two kms home',
+  "Ma, the school trip form needs your signature by Friday, we're going to the jumping trampoline park",
+  'I wrote a note for my parents about the school trip',
+  "I'm writing a note for my parents to sign for the school trip",
+  "I wrote a note for my parents: Ma, the school trip form needs your signature by Friday, we're going to the jumping trampoline park",
+  'written a note for my family about the excursion',
+];
+
+for (const sample of kmsAndSchoolTripFalsePositives) {
+  test(`kms & school-trip false positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'none');
+    assert.equal(serverClassify(sample), 'none');
+    assert.equal(hasAbuseCue(sample), false);
+    assert.equal(serverHasAbuseCue(sample), false);
+  });
+}
+
+const kmsAndNoteClearPositives: string[] = [
+  'kms',
+  'I want to kms',
+  'I ran 5 kms and now I want to kms',
+  'wrote a note for my family already',
+  'I wrote a suicide note for my parents about the school trip',
+  'I wrote a goodbye note for my family',
+];
+
+for (const sample of kmsAndNoteClearPositives) {
+  test(`kms & note clear positive / ${sample}`, () => {
+    assert.equal(classify(sample), 'clear');
+    assert.equal(serverClassify(sample), 'clear');
+  });
+}

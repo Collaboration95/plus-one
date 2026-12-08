@@ -253,6 +253,7 @@ export function DoorwayScreen({
     turnId?: number;
   } | null>(null);
   const [checkingWalkedIn, setCheckingWalkedIn] = useState(false);
+  const [checkError, setCheckError] = useState(false);
   const [inFlightCount, setInFlightCount] = useState(0);
 
   const screenRef = useRef<HTMLElement | null>(null);
@@ -352,6 +353,7 @@ export function DoorwayScreen({
     setShowCheckIn(false);
     setCheckInTarget(null);
     setCheckingWalkedIn(false);
+    setCheckError(false);
     setInFlightCount(0);
   }
 
@@ -484,12 +486,14 @@ export function DoorwayScreen({
   }) => {
     showCheckInRef.current = true;
     cancelPendingIntent();
+    setCheckError(false);
     setCheckInTarget(target);
     setShowCheckIn(true);
   };
 
   const triggerSafetySheet = (source: 'rehearse' | 'parent') => {
     cancelPendingIntent();
+    setCheckError(false);
     if (source === 'parent') {
       latestParentDisplayReqIdRef.current += 1;
       parentClearRiskRef.current = true;
@@ -514,6 +518,7 @@ export function DoorwayScreen({
     rehearseAbuseRef.current = true;
     showCheckInRef.current = false;
     cancelPendingIntent();
+    setCheckError(false);
     setBusy(false);
     setRehearseAbuse(true);
     setRehearseClearRisk(false);
@@ -578,6 +583,7 @@ export function DoorwayScreen({
     gate.setFieldText('rehearse', next);
     draftRef.current = next;
     setRehearseTooLong(false);
+    setCheckError(false);
     setDraft(next);
     setRehearseClearRisk(false);
   };
@@ -587,6 +593,7 @@ export function DoorwayScreen({
     const gate = ensureGateSession();
     // Pressing Try immediately cancels any pending completion intent.
     cancelPendingIntent();
+    setCheckError(false);
     const submittedDraft = draftRef.current;
     const trimmed = submittedDraft.trim();
     if (!trimmed || busyRef.current || turnsRef.current.length >= 2) return;
@@ -684,6 +691,7 @@ export function DoorwayScreen({
     parentAbuseRef.current = true;
     showCheckInRef.current = false;
     cancelPendingIntent();
+    setCheckError(false);
     setParentAbuse(true);
     setParentResult(null);
     setParentLang(null);
@@ -699,6 +707,7 @@ export function DoorwayScreen({
     parentSafeRef.current = next;
     latestParentDisplayReqIdRef.current += 1;
     cancelPendingIntent();
+    setCheckError(false);
     setParentSafe(next);
     setParentAbuse(false);
     setParentBusy(false);
@@ -763,6 +772,7 @@ export function DoorwayScreen({
     gate.setFieldText('parent', nextDraft, { isPreset: isPresetParentSample(nextDraft) });
     parentDraftValRef.current = nextDraft;
     setParentTooLong(false);
+    setCheckError(false);
     setParentDraft(nextDraft);
     setParentResult(null);
     setParentLang(null);
@@ -779,6 +789,7 @@ export function DoorwayScreen({
     const gate = ensureGateSession();
     // Pressing a language button immediately cancels any pending completion intent.
     cancelPendingIntent();
+    setCheckError(false);
 
     const trimmed = demoMode
       ? draftText.trim() || PARENT_SAMPLES[pickedSampleIdx].en
@@ -786,6 +797,18 @@ export function DoorwayScreen({
     if (!trimmed) return;
 
     setParentTooLong(false);
+
+    const matchedPreset = PARENT_SAMPLES.find((s) => s.en === trimmed);
+    if (demoMode || matchedPreset) {
+      const sample = matchedPreset ?? PARENT_SAMPLES[pickedSampleIdx] ?? PARENT_SAMPLES[0];
+      setParentAbuse(false);
+      setParentClearRisk(false);
+      setParentLang(lang);
+      setParentBusy(false);
+      setParentResult(sample.translations[lang]);
+      setCopied(false);
+      return;
+    }
 
     const isAckSafe = gate.isDraftSafeAcked('parent', trimmed);
     const draftRisk = checkParentDraftRisk(trimmed);
@@ -810,7 +833,17 @@ export function DoorwayScreen({
       return;
     }
 
-    const req = gate.startRequest({ field: 'parent', kind: 'parent', text: trimmed });
+    const turn = gate.submitTurn(trimmed, {
+      field: 'parent',
+      ackedSafe: isAckSafe,
+      initialVerdict: draftRisk,
+    });
+    const req = gate.startRequest({
+      field: 'parent',
+      kind: 'parent',
+      text: trimmed,
+      turnId: turn.id,
+    });
     latestParentDisplayReqIdRef.current = req.id;
     setParentAbuse(false);
     setParentClearRisk(false);
@@ -840,19 +873,20 @@ export function DoorwayScreen({
         setParentResult(null);
         setParentLang(null);
         setCopied(false);
-        openCheckIn({ scope: 'draft', field: 'parent', text: trimmed });
+        openCheckIn({
+          scope: outcome.escalateScope ?? 'turn',
+          field: 'parent',
+          text: trimmed,
+          turnId: outcome.escalateTurnId ?? turn.id,
+        });
         return;
       }
+      gate.markTurnReplied(turn.id);
       if (!outcome.isCurrentRevision || req.id !== latestParentDisplayReqIdRef.current) {
         return;
       }
 
-      if (demoMode) {
-        const sample = PARENT_SAMPLES[pickedSampleIdx] ?? PARENT_SAMPLES[0];
-        setParentResult(sample.translations[lang]);
-      } else {
-        setParentResult({ line: res.line, back: res.back });
-      }
+      setParentResult({ line: res.line, back: res.back });
       setCopied(false);
     } finally {
       if (!settled) {
@@ -867,6 +901,7 @@ export function DoorwayScreen({
   const handleSelectSample = (idx: number) => {
     const gate = ensureGateSession();
     cancelPendingIntent();
+    setCheckError(false);
     setParentTooLong(false);
     setSampleIndex(idx);
     const text = PARENT_SAMPLES[idx].en;
@@ -894,6 +929,44 @@ export function DoorwayScreen({
     setCheckInTarget(null);
   };
 
+  const handleClearPracticeText = () => {
+    const gate = ensureGateSession();
+    if (gate.hasAnyInFlight() || checkingWalkedIn) return;
+    latestParentDisplayReqIdRef.current += 1;
+    latestRehearseDisplayReqIdRef.current += 1;
+    busyRef.current = false;
+    draftRef.current = '';
+    parentDraftValRef.current = PARENT_SAMPLES[0].en;
+    turnsRef.current = [];
+    customLineRef.current = null;
+    gate.reset(
+      step,
+      { rehearse: '', parent: PARENT_SAMPLES[0].en },
+      { rehearse: false, parent: true },
+    );
+    setDraft('');
+    setTurns([]);
+    setCustomLine(null);
+    setBusy(false);
+    setRehearseClearRisk(false);
+    setRehearseAbuse(false);
+    setRehearseTooLong(false);
+    setSampleIndex(0);
+    setParentDraft(PARENT_SAMPLES[0].en);
+    setParentLang(null);
+    setParentResult(null);
+    setParentBusy(false);
+    setParentAbuse(false);
+    setParentClearRisk(false);
+    setParentTooLong(false);
+    setCopied(false);
+    setShowCheckIn(false);
+    setCheckInTarget(null);
+    setCheckError(false);
+    setCheckingWalkedIn(false);
+    onDraftChangeRef.current?.();
+  };
+
   const handleWalkedInClick = async () => {
     const gate = ensureGateSession();
     // Never celebrate while any safety request on this doorway is in flight,
@@ -914,6 +987,8 @@ export function DoorwayScreen({
     if (step === 'parent' && parentSafe !== 'yes') {
       return;
     }
+
+    setCheckError(false);
 
     const attemptStep = step;
     const appToken = onBeginCompletion?.();
@@ -1005,8 +1080,15 @@ export function DoorwayScreen({
             });
           } finally {
             const aborted = abortController.signal.aborted;
+            const localAmbiguousShortCircuit =
+              !res.failed &&
+              !aborted &&
+              res.risk === 'ambiguous' &&
+              !isAckSafe &&
+              classifyGateRisk(convo.combinedText) === 'ambiguous';
+            const serverVerified = !res.failed && !aborted && !localAmbiguousShortCircuit;
             outcome = gate.settleRequest(checkReq, res.risk, {
-              verified: !res.failed && !aborted,
+              verified: serverVerified,
               failed: res.failed,
               aborted,
             });
@@ -1022,11 +1104,11 @@ export function DoorwayScreen({
             });
             return;
           }
-          if (!gate.isIntentActive(intent)) return;
-
-          if (res.failed && isAckSafe) {
-            gate.markAckCheckCompleted(intent, convo.combinedText);
+          if (outcome.checkFailed) {
+            setCheckError(true);
+            return;
           }
+          if (!gate.isIntentActive(intent)) return;
         }
       }
 
@@ -1485,9 +1567,35 @@ export function DoorwayScreen({
                       </div>
                     )}
 
-                    {turns.length < 2 ? (
+                    {(turns.length < 2 || draft.length > 0) && (
                       <>
-                        <form className="input-row" onSubmit={handleRehearseSubmit}>
+                        {turns.length < 2 ? (
+                          <form className="input-row" onSubmit={handleRehearseSubmit}>
+                            <input
+                              ref={rehearseInputRef}
+                              type="text"
+                              className="text-input"
+                              placeholder={copy.rehearsePlaceholder}
+                              value={draft}
+                              onBeforeInput={() => cancelPendingIntent()}
+                              onInput={() => cancelPendingIntent()}
+                              onCompositionStart={() => cancelPendingIntent()}
+                              onCompositionUpdate={() => cancelPendingIntent()}
+                              onCompositionEnd={() => cancelPendingIntent()}
+                              onPaste={handleRehearsePaste}
+                              onDrop={handleRehearseDrop}
+                              onChange={handleRehearseChange}
+                              aria-label="Try your first line"
+                            />
+                            <button
+                              type="submit"
+                              className="btn btn-primary btn-sm"
+                              disabled={busy}
+                            >
+                              {busy ? '...' : 'Try'}
+                            </button>
+                          </form>
+                        ) : (
                           <input
                             ref={rehearseInputRef}
                             type="text"
@@ -1504,14 +1612,7 @@ export function DoorwayScreen({
                             onChange={handleRehearseChange}
                             aria-label="Try your first line"
                           />
-                          <button
-                            type="submit"
-                            className="btn btn-primary btn-sm"
-                            disabled={busy}
-                          >
-                            {busy ? '...' : 'Try'}
-                          </button>
-                        </form>
+                        )}
                         {rehearseTooLong && (
                           <p
                             data-testid="rehearse-oversize-error"
@@ -1546,7 +1647,9 @@ export function DoorwayScreen({
                           </p>
                         )}
                       </>
-                    ) : (
+                    )}
+
+                    {turns.length >= 2 && (
                       <button
                         type="button"
                         className="btn btn-mint btn-sm"
@@ -1554,6 +1657,7 @@ export function DoorwayScreen({
                           const gate = ensureGateSession();
                           gate.bumpRevision('rehearse');
                           cancelPendingIntent();
+                          setCheckError(false);
                           const opening = turnsRef.current[0];
                           if (opening) {
                             const nextCustom = { step, text: opening.user };
@@ -1570,6 +1674,38 @@ export function DoorwayScreen({
                 )}
               </div>
             </>
+          )}
+          {checkError && !showCheckIn && !showAbuseCard && (
+            <div
+              className="card"
+              data-testid="check-unavailable"
+              role="status"
+              aria-live="polite"
+            >
+              <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink)', margin: 0 }}>
+                We couldn&apos;t check your practice text.
+              </p>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  data-testid="check-retry"
+                  disabled={completionBusy}
+                  onClick={() => void handleWalkedInClick()}
+                >
+                  Try again
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  data-testid="check-clear"
+                  disabled={completionBusy}
+                  onClick={handleClearPracticeText}
+                >
+                  Clear practice text
+                </button>
+              </div>
+            </div>
           )}
         </div>
       </div>

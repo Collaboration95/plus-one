@@ -6,6 +6,7 @@ export type CheckInScope = 'draft' | 'turn' | 'conversation';
 
 export interface SubmittedTurn {
   readonly id: number;
+  readonly field: GateField;
   readonly text: string;
   readonly verdict: GateRisk;
   readonly verified: boolean;
@@ -16,6 +17,7 @@ export interface SubmittedTurn {
 
 interface InternalTurn {
   readonly id: number;
+  readonly field: GateField;
   readonly text: string;
   verdict: GateRisk;
   verified: boolean;
@@ -69,7 +71,6 @@ export interface CompletionIntent {
 interface InternalCompletionIntent extends CompletionIntent {
   cancelPromise: Promise<void>;
   triggerCancel: () => void;
-  ackCheckedConversations: Set<string>;
 }
 
 interface FieldState {
@@ -100,6 +101,7 @@ export interface SettleResult {
   shouldEscalate: 'clear' | 'abuse' | 'ambiguous' | null;
   escalateScope?: CheckInScope;
   escalateTurnId?: number;
+  checkFailed?: boolean;
 }
 
 export interface CelebrationContext {
@@ -345,6 +347,7 @@ export class DoorwayGate {
         state.safeAckText = null;
       }
       this.ackedConversationText = null;
+      this.invalidateVerifiedChecks();
     }
     return state.revision;
   }
@@ -363,39 +366,68 @@ export class DoorwayGate {
   }
 
   /**
-   * Register a submitted rehearsal Try turn in the doorway's conversation.
-   * Each submitted turn gets an id; its verdict and any "I am safe" ack attach to that turn.
+   * Register a submitted rehearsal Try turn or translated parent draft in the doorway's conversation.
+   * Each submitted item gets an id; its verdict and any "I am safe" ack attach to that item.
    */
   submitTurn(
     text: string,
-    opts?: { ackedSafe?: boolean; initialVerdict?: GateRisk },
+    opts?: { field?: GateField; ackedSafe?: boolean; initialVerdict?: GateRisk },
   ): SubmittedTurn {
     this.cancelIntent();
+    const field: GateField = opts?.field ?? 'rehearse';
     const trimmed = text.trim();
     const ackedSafe = Boolean(opts?.ackedSafe);
     const initialVerdict: GateRisk = opts?.initialVerdict ?? 'none';
 
-    this.ackedConversationText = null;
+    const prevConvo = this.getConversation();
+    const wasAcked = this.isConversationAcked(prevConvo);
 
-    // If retrying a turn that was previously halted by server-ambiguous check-in (no reply yet),
+    const lastForField = [...this.turns].reverse().find((t) => t.field === field);
+
+    // For parent translations of the exact same text as the most recent submitted parent item
+    // (e.g. overlapping language switches or retries), reuse that item id so the combined
+    // conversation text is not duplicated while worst-wins still covers every request.
+    if (field === 'parent' && lastForField && lastForField.text === trimmed) {
+      lastForField.ackedSafe = lastForField.ackedSafe || ackedSafe;
+      lastForField.verdict = worstRisk(lastForField.verdict, initialVerdict);
+      lastForField.settled = false;
+      const nextConvo = this.getConversation();
+      if (wasAcked && nextConvo.combinedText === prevConvo.combinedText) {
+        this.ackedConversationText = nextConvo.combinedText;
+      } else {
+        this.ackedConversationText = null;
+        this.invalidateVerifiedChecks();
+      }
+      return { ...lastForField };
+    }
+
+    // If retrying a rehearsal turn that was previously halted by server-ambiguous check-in (no reply yet),
     // reuse that turn id instead of duplicating the exact same text in the conversation.
-    const last = this.turns[this.turns.length - 1];
     if (
-      last &&
-      !last.hasReply &&
-      last.settled &&
-      last.text === trimmed &&
-      last.verdict === 'ambiguous' &&
-      (last.ackedSafe || ackedSafe)
+      field === 'rehearse' &&
+      lastForField &&
+      !lastForField.hasReply &&
+      lastForField.settled &&
+      lastForField.text === trimmed &&
+      lastForField.verdict === 'ambiguous' &&
+      (lastForField.ackedSafe || ackedSafe)
     ) {
-      last.ackedSafe = last.ackedSafe || ackedSafe;
-      last.verdict = worstRisk(last.verdict, initialVerdict);
-      last.settled = false;
-      return { ...last };
+      lastForField.ackedSafe = lastForField.ackedSafe || ackedSafe;
+      lastForField.verdict = worstRisk(lastForField.verdict, initialVerdict);
+      lastForField.settled = false;
+      const nextConvo = this.getConversation();
+      if (wasAcked && nextConvo.combinedText === prevConvo.combinedText) {
+        this.ackedConversationText = nextConvo.combinedText;
+      } else {
+        this.ackedConversationText = null;
+        this.invalidateVerifiedChecks();
+      }
+      return { ...lastForField };
     }
 
     const turn: InternalTurn = {
       id: ++this.nextTurnId,
+      field,
       text: trimmed,
       verdict: initialVerdict,
       verified: false,
@@ -404,6 +436,15 @@ export class DoorwayGate {
       hasReply: false,
     };
     this.turns.push(turn);
+    const nextConvo = this.getConversation();
+    if (wasAcked && ackedSafe && nextConvo.combinedText === prevConvo.combinedText) {
+      this.ackedConversationText = nextConvo.combinedText;
+    } else {
+      this.ackedConversationText = null;
+      if (nextConvo.combinedText !== prevConvo.combinedText) {
+        this.invalidateVerifiedChecks();
+      }
+    }
     return { ...turn };
   }
 
@@ -445,15 +486,23 @@ export class DoorwayGate {
       const turn = this.turns.find((t) => t.id === opts.turnId);
       if (turn) {
         turn.ackedSafe = true;
+        if (this.fields[turn.field].text.trim() === trimmed) {
+          this.fields[turn.field].safeAckText = trimmed;
+        }
       }
-      if (this.fields.rehearse.text.trim() === trimmed) {
-        this.fields.rehearse.safeAckText = trimmed;
+      const convo = this.getConversation();
+      if (convo.hasContent) {
+        this.ackedConversationText = convo.combinedText;
       }
       return;
     }
 
     if (opts.scope === 'draft') {
       this.fields[opts.field].safeAckText = trimmed;
+      const convo = this.getConversation();
+      if (convo.hasContent) {
+        this.ackedConversationText = convo.combinedText;
+      }
       return;
     }
 
@@ -484,9 +533,9 @@ export class DoorwayGate {
 
   /**
    * Build the ordered conversation snapshot for this doorway:
-   * every submitted Try turn (including one still in flight),
-   * plus the current rehearsal draft (if non-empty and non-preset),
-   * plus the current parent draft (if non-empty and non-preset).
+   * every submitted Try turn and translated parent draft (including ones still in flight),
+   * plus any non-empty, non-preset current rehearsal or parent draft that differs from the
+   * most recent submitted item for that field (deduplicating unchanged drafts).
    */
   getConversation(): ConversationSnapshot {
     const entries: ConversationEntry[] = [];
@@ -495,7 +544,7 @@ export class DoorwayGate {
       if (!turn.text) continue;
       entries.push({
         kind: 'turn',
-        field: 'rehearse',
+        field: turn.field,
         turnId: turn.id,
         text: turn.text,
         verdict: turn.verdict,
@@ -504,34 +553,59 @@ export class DoorwayGate {
       });
     }
 
-    const rehearseState = this.fields.rehearse;
-    const rehearseTrimmed = rehearseState.text.trim();
-    const inFlightSameAsRehearse = this.turns.some(
-      (t) => !t.settled && t.text === rehearseTrimmed,
-    );
-    if (!rehearseState.isPreset && rehearseTrimmed && !inFlightSameAsRehearse) {
-      entries.push({
-        kind: 'draft',
-        field: 'rehearse',
-        text: rehearseTrimmed,
-        verdict: worstRisk(rehearseState.verdict, this.getRevisionVerdict('rehearse')),
-        verified: rehearseState.verified || this.isRevisionVerified('rehearse'),
-        ackedSafe: this.isDraftSafeAcked('rehearse', rehearseTrimmed),
-      });
-    }
+    const appendOrMergeDraft = (field: GateField) => {
+      const state = this.fields[field];
+      const trimmed = state.text.trim();
+      if (state.isPreset || !trimmed) return;
 
-    const parentState = this.fields.parent;
-    const parentTrimmed = parentState.text.trim();
-    if (!parentState.isPreset && parentTrimmed) {
+      const draftVerdict = worstRisk(state.verdict, this.getRevisionVerdict(field));
+      const draftVerified = state.verified || this.isRevisionVerified(field);
+      const draftAckedSafe = this.isDraftSafeAcked(field, trimmed);
+
+      const inFlightSame = this.turns.some(
+        (t) => t.field === field && !t.settled && t.text === trimmed,
+      );
+      let lastFieldTurnIdx = -1;
+      for (let i = entries.length - 1; i >= 0; i -= 1) {
+        if (entries[i].kind === 'turn' && entries[i].field === field) {
+          lastFieldTurnIdx = i;
+          break;
+        }
+      }
+      const sameAsLastTurn =
+        lastFieldTurnIdx >= 0 && entries[lastFieldTurnIdx].text === trimmed;
+
+      if (inFlightSame || sameAsLastTurn) {
+        const matchIdx =
+          sameAsLastTurn
+            ? lastFieldTurnIdx
+            : entries.findIndex(
+                (e) => e.kind === 'turn' && e.field === field && e.text === trimmed,
+              );
+        if (matchIdx >= 0) {
+          const existing = entries[matchIdx];
+          entries[matchIdx] = {
+            ...existing,
+            verdict: worstRisk(existing.verdict, draftVerdict),
+            verified: existing.verified || draftVerified,
+            ackedSafe: existing.ackedSafe || draftAckedSafe,
+          };
+        }
+        return;
+      }
+
       entries.push({
         kind: 'draft',
-        field: 'parent',
-        text: parentTrimmed,
-        verdict: worstRisk(parentState.verdict, this.getRevisionVerdict('parent')),
-        verified: parentState.verified || this.isRevisionVerified('parent'),
-        ackedSafe: this.isDraftSafeAcked('parent', parentTrimmed),
+        field,
+        text: trimmed,
+        verdict: draftVerdict,
+        verified: draftVerified,
+        ackedSafe: draftAckedSafe,
       });
-    }
+    };
+
+    appendOrMergeDraft('rehearse');
+    appendOrMergeDraft('parent');
 
     const combinedText = entries.map((e) => e.text).join('\n');
     return {
@@ -666,15 +740,27 @@ export class DoorwayGate {
     let escalateScope: CheckInScope | undefined;
     let escalateTurnId: number | undefined;
     let worstForRevision: GateRisk = 'none';
+    let checkFailed = false;
 
-    if (internal.kind === 'rehearse' && internal.turnId !== undefined) {
+    if ((internal.kind === 'rehearse' || internal.kind === 'parent') && internal.turnId !== undefined) {
       const turn = this.turns.find((t) => t.id === internal.turnId);
       if (turn) {
         if (!aborted && !failed) {
           turn.verdict = worstRisk(turn.verdict, verdict);
           turn.verified = turn.verified || verified;
+          if (isCurrentRevision && (verdict !== 'none' || verified)) {
+            const revVerified = verified && (matchesCurrentText || currentTrimmed === '');
+            this.upsertRevisionVerdict(internal.field, internal.revision, verdict, revVerified);
+            fieldState.verdict = worstRisk(fieldState.verdict, verdict);
+            fieldState.verified = fieldState.verified || revVerified;
+          }
         }
-        turn.settled = true;
+        const stillInFlightForTurn = Array.from(this.inFlight).some(
+          (r) => r.sessionId === this.sessionId && r.turnId === turn.id,
+        );
+        if (!stillInFlightForTurn) {
+          turn.settled = true;
+        }
         worstForRevision = turn.verdict;
 
         if (verdict === 'clear' || turn.verdict === 'clear') {
@@ -687,6 +773,7 @@ export class DoorwayGate {
           escalateTurnId = turn.id;
         } else if (
           !aborted &&
+          !failed &&
           (verdict === 'ambiguous' || turn.verdict === 'ambiguous') &&
           !turn.ackedSafe
         ) {
@@ -700,14 +787,20 @@ export class DoorwayGate {
         this.upsertConversationCheck(internal.text, verdict, verified);
       }
       const convoRec = internal.text ? this.conversationChecks.get(internal.text) : undefined;
-      worstForRevision = convoRec ? worstRisk(convoRec.worst, verdict) : verdict;
+      worstForRevision = failed
+        ? (convoRec?.worst ?? 'none')
+        : convoRec
+          ? worstRisk(convoRec.worst, verdict)
+          : verdict;
 
-      if (verdict === 'clear' || worstForRevision === 'clear') {
+      if (worstForRevision === 'clear' || (!failed && verdict === 'clear')) {
         shouldEscalate = 'clear';
         escalateScope = 'conversation';
-      } else if (verdict === 'abuse' || worstForRevision === 'abuse') {
+      } else if (worstForRevision === 'abuse' || (!failed && verdict === 'abuse')) {
         shouldEscalate = 'abuse';
         escalateScope = 'conversation';
+      } else if (failed && !aborted) {
+        checkFailed = true;
       } else if (
         !aborted &&
         (verdict === 'ambiguous' || worstForRevision === 'ambiguous') &&
@@ -770,7 +863,7 @@ export class DoorwayGate {
       }
     }
 
-    if (shouldEscalate !== null) {
+    if (shouldEscalate !== null || checkFailed) {
       this.cancelIntent();
     }
 
@@ -784,6 +877,7 @@ export class DoorwayGate {
       shouldEscalate,
       escalateScope,
       escalateTurnId,
+      ...(checkFailed ? { checkFailed: true } : {}),
     };
   }
 
@@ -860,7 +954,6 @@ export class DoorwayGate {
       appToken,
       cancelPromise,
       triggerCancel,
-      ackCheckedConversations: new Set(),
     };
     this.pendingIntent = intent;
     return intent;
@@ -878,18 +971,6 @@ export class DoorwayGate {
       this.turns.length === intent.turnCount &&
       convo.combinedText === intent.conversationText
     );
-  }
-
-  /**
-   * Mark that an acknowledged-safe conversation completed its check attempt during this intent
-   * (used when the network/server failed with 503/offline/400 after the student confirmed "I am safe").
-   */
-  markAckCheckCompleted(intent: CompletionIntent, combinedText: string): void {
-    if (!this.isIntentActive(intent) || !this.pendingIntent) return;
-    const trimmed = combinedText.trim();
-    if (trimmed) {
-      this.pendingIntent.ackCheckedConversations.add(trimmed);
-    }
   }
 
   /**
@@ -916,10 +997,10 @@ export class DoorwayGate {
    * - active completion intent created by a completion action;
    * - zero in-flight safety requests on this doorway (regardless of draft revision);
    * - if conversation has student content:
-   *   - conversation `check` verdict has settled (or acked + ack-check attempted on server failure);
-   *   - worst verdict across the conversation check, every submitted turn, and every active draft
-   *     is 'none', OR 'ambiguous' where the student acknowledged "I am safe" for exactly that
-   *     conversation content and nothing is 'clear' or 'abuse'.
+   *   - a fresh successful server `check` verdict has settled for exactly the current conversation;
+   *   - worst verdict across the conversation check, every submitted turn/translation, and every
+   *     active draft is 'none', OR 'ambiguous' where the student acknowledged "I am safe" for
+   *     exactly that conversation content and nothing is 'clear' or 'abuse'.
    */
   canCelebrate(intent: CompletionIntent | null, ctx: CelebrationContext): CelebrationDecision {
     if (!ctx.mounted) return { ok: false, reason: 'unmounted' };
@@ -1013,23 +1094,7 @@ export class DoorwayGate {
 
     const convoVerified = convoRec?.verified === true;
     if (!convoVerified) {
-      const ackChecked = this.pendingIntent.ackCheckedConversations.has(convo.combinedText);
-      if (!(convoAcked && ackChecked)) {
-        return { ok: false, reason: 'unverified' };
-      }
-    }
-
-    if (worst === 'ambiguous' && !convoAcked) {
-      return {
-        ok: false,
-        reason: 'ambiguous',
-        escalate: {
-          risk: 'ambiguous',
-          field: escalationField,
-          text: convo.combinedText,
-          scope: 'conversation',
-        },
-      };
+      return { ok: false, reason: 'unverified' };
     }
 
     return { ok: true };
@@ -1083,6 +1148,16 @@ export class DoorwayGate {
         worst: worstRisk(prev.worst, verdict),
         verified: prev.verified || verified,
       });
+    }
+  }
+
+  private invalidateVerifiedChecks(): void {
+    for (const [key, rec] of this.conversationChecks) {
+      if (rec.worst === 'clear' || rec.worst === 'abuse') {
+        this.conversationChecks.set(key, { worst: rec.worst, verified: false });
+      } else {
+        this.conversationChecks.delete(key);
+      }
     }
   }
 }
