@@ -4,3 +4,4 @@
 - 2026-12-08 21:22 · R1 start · 5 Neon worktree slices: A core app, B1/B2 Pango art (pick one), C safety+LLM+server, D Lightsail scripts.
 - 2026-12-08 21:35 · R1 merged D, C, A · build ✓ · shots ✓ (0 console errors) · 243/243 safety tests · secret scan clean · LIVE https://56-10-183-89.sslip.io (live AI ✓) · R2 started: Stage view, README/architecture; waiting on Pango B1/B2.
 - 2026-12-08 21:37 · heartbeat · 3 delegates running (Pango B1, B2, Stage) · README+architecture merged · live healthz ok · no new round.
+- 2026-12-08 21:40 · R1 Pango B1 merged + deployed · audits started (Sol, Astra, Neon judges) · note: deploy.sh rewritten by another session for shared host yih-care-label (SSH key rejected); own instance deploys via deploy/deploy-instance.sh.
