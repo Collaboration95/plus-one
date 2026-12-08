@@ -23,3 +23,4 @@
 - 2026-12-08 23:05 · R4 eval started (Sol, Astra, judges on local :5190) · media tooling slice started early (record + compose scripts; content recorded at 07:00).
 - 2026-12-08 23:16 · R4 Astra: RELEASE BLOCKER (completion bypassed rehearsal disclosures) → fixed 197aefb (re-check all typed text, hold while pending, punched/结束生命 cues) · 339 tests · shots ✓ · SAFETY HOTFIX DEPLOY main@197aefb: 8/8 Playwright cases on live, 409/409/200.
 - 2026-12-08 23:17 · heartbeat · R4 Sol, judge panel, media tooling still running · live healthz 200 (main@197aefb) · local :5190 ok · EVAL R4 + R5 start when results land.
+- 2026-12-08 23:25 · R4 scored 8.86 (PS 9.5) · Sol R4 saved · media tooling merged (b7548a0) · R5 starting: S5 safety, UA5 requester, UB5 Stage.

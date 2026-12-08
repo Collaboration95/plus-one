@@ -32,3 +32,13 @@ Clinician 8.59 · Youth 8.29 · Funder 8.60 · Designer 8.76 · Tech 8.58. UI/UX
 3. Small-screen + copy: 375×667 everyday Choose screen hides "Make a +1 Pass" under the footer; mindline subtitle invites calling the WhatsApp number; README architecture clips a word; README lacks the minors/DPO safeguarding line.
 
 **Next plan (R4, polish)**: S4 safety + doorway (multilingual self-harm/abuse, rehearsal abuse card, remove local fallback, hide first line during check-in, CHAT URL, counsellor next step); UA4 requester + clang (reply gate on pass-sent, remote rungs hide door chip, compact-height layout, mindline row, clang pill + CLANG placement + reflection wording, explicit-sound under reduced motion); UB4 Stage (reply beat + caption, opening framing, projector button sizes, friend card guidance lines); docs (architecture clip, hero, safeguarding line).
+
+## Round 4 · 2026-12-08 ~23:25 SGT · panel 8.86 / 10 (+0.30) · PS gate PASS (9.5)
+Clinician 8.85 · Youth 8.71 · Funder 8.86 · Designer 9.01 · Tech 8.86. UI/UX: Astra (docs/audits/R4-astra.md: release blocker, completion bypassed typed disclosures → fixed 197aefb + hotfix deploy), Sol (docs/audits/R4-sol.md: 6 of 10 R3 items fixed). Media tooling merged (record + compose + frame extraction).
+
+**Top 3 weaknesses**
+1. Regex-only gate long tail: 6 novel crisis phrasings (EN "jumping down from the 12th floor", ZH 活着没意思/去死/割手, MS terjun/tak larat nak hidup, TA செத்து…) got live roleplay replies; the model has no structured safety exit.
+2. Stage robustness for recording: overlapping runs leak the friend's yes before the pass; opening pass gets 0.9 s; thank-you + Milo compete with CLANG; clipped invite at top of Friend pane; sound button overlaps the Friend bezel at 1440×900.
+3. Copy + small screens: "Your +1 came with you" blurs where the friend stopped; reflection doesn't say what was asked; decline path still celebrates; 320×568 everyday hides two choices, 375×667 hides the slider; heavy focus box on safety headings; README hero/copy stale; no solo-app/helpline comparison.
+
+**Next plan (R5)**: S5 safety (6 phrasings + model-level risk exit → 409); UA5 requester copy/layout (Sol 4–7, compact heights, focus-visible, CHAT URL); UB5 Stage (Sol 1–3, 8, sound button); docs (hero, README copy, how-it-differs rows) after merge.
