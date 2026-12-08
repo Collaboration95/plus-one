@@ -11,17 +11,16 @@ declare global {
   }
 }
 
-const LEFT_SRC = '/?demo=1&clean=1&stage=1#/';
-const RIGHT_SRC = '/?demo=1&clean=1&stage=1#/friend';
-
-const STAGE_NATURAL_W = 940;
-const STAGE_NATURAL_H = 874;
+const PHONE_W = 390;
+const PHONE_H = 800;
+const BEZEL_BORDER = 4; // 4px each side -> +8px total
+const RATINGS_KEY = 'plus-one-ratings-v1';
 
 const BEAT_CAPTIONS: Record<number, string> = {
   0: 'Send one friend a +1 Pass',
   1: 'Send one friend a +1 Pass',
   2: 'They can say yes, or no, freely',
-  3: 'Meet at the canteen · walk to the door',
+  3: 'Walk to the door together',
   4: 'Drop the plate',
   5: 'Fictional example: 8 → 3',
 };
@@ -38,17 +37,36 @@ function isAutoplayParam(): boolean {
   return readQueryFlag('autoplay') === '1';
 }
 
-function computeStageScale(): number {
-  if (typeof window === 'undefined') return 1;
-  const availW = Math.max(320, window.innerWidth - 64);
-  const availH = Math.max(320, window.innerHeight - 136);
-  return Math.min(1, availW / STAGE_NATURAL_W, availH / STAGE_NATURAL_H);
+function computePhoneScale(): number {
+  if (typeof window === 'undefined') return 1.16;
+  // Reserve space for page padding (32), role pill + gap (46), bezel border + shadow (15), caption + gap (62)
+  const availH = Math.max(320, window.innerHeight - 144 - BEZEL_BORDER * 2);
+  // Two phones + gap + horizontal page padding
+  const gap = Math.max(48, Math.min(120, Math.round(window.innerWidth * 0.06)));
+  const availW = Math.max(320, window.innerWidth - 64 - gap - BEZEL_BORDER * 4);
+  const scaleH = availH / PHONE_H;
+  const scaleW = availW / (PHONE_W * 2);
+  return Math.max(0.45, Math.min(1.25, scaleH, scaleW));
+}
+
+function clearStageStorage(): void {
+  try {
+    window.localStorage.removeItem(RATINGS_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => {
     window.requestAnimationFrame(() => resolve());
   });
+}
+
+function isElementInteractive(el: Element): boolean {
+  if (el instanceof HTMLButtonElement && el.disabled) return false;
+  if (el.getAttribute('aria-disabled') === 'true') return false;
+  return true;
 }
 
 export function Stage() {
@@ -72,7 +90,7 @@ export function Stage() {
   const [beat, setBeat] = useState<number>(initialBeat ?? 0);
   const [beatDone, setBeatDone] = useState<number>(0);
   const [playing, setPlaying] = useState(false);
-  const [scale, setScale] = useState<number>(() => computeStageScale());
+  const [phoneScale, setPhoneScale] = useState<number>(() => computePhoneScale());
 
   const leftRef = useRef<HTMLIFrameElement | null>(null);
   const rightRef = useRef<HTMLIFrameElement | null>(null);
@@ -80,7 +98,11 @@ export function Stage() {
   const hasStartedRunRef = useRef(false);
 
   useEffect(() => {
-    const onResize = () => setScale(computeStageScale());
+    clearStageStorage();
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => setPhoneScale(computePhoneScale());
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -107,24 +129,31 @@ export function Stage() {
     [isActive],
   );
 
-  const waitForSelector = useCallback(
-    async <T extends Element = HTMLElement>(
-      ref: React.RefObject<HTMLIFrameElement | null>,
-      selector: string,
+  const waitForAny = useCallback(
+    async (
+      targets: Array<{
+        ref: React.RefObject<HTMLIFrameElement | null>;
+        selector: string;
+        requireEnabled?: boolean;
+      }>,
       token: number,
       timeoutMs = 10000,
-    ): Promise<T | null> => {
+    ): Promise<{ el: Element; selector: string } | null> => {
       const deadline = performance.now() + timeoutMs;
       while (performance.now() < deadline) {
         if (!isActive(token)) return null;
-        try {
-          const doc = ref.current?.contentDocument;
-          if (doc && doc.readyState === 'complete') {
-            const found = doc.querySelector<T>(selector);
-            if (found) return found;
+        for (const t of targets) {
+          try {
+            const doc = t.ref.current?.contentDocument;
+            if (doc && doc.readyState === 'complete') {
+              const found = doc.querySelector(t.selector);
+              if (found && (!t.requireEnabled || isElementInteractive(found))) {
+                return { el: found, selector: t.selector };
+              }
+            }
+          } catch {
+            // Ignore transient cross-navigation access while iframe reloads
           }
-        } catch {
-          // Ignore transient cross-navigation access while iframe reloads
         }
         const ok = await waitMs(35, token);
         if (!ok) return null;
@@ -134,18 +163,59 @@ export function Stage() {
     [isActive, waitMs],
   );
 
+  const waitForSelector = useCallback(
+    async <T extends Element = HTMLElement>(
+      ref: React.RefObject<HTMLIFrameElement | null>,
+      selector: string,
+      token: number,
+      timeoutMs = 10000,
+      requireEnabled = false,
+    ): Promise<T | null> => {
+      const hit = await waitForAny([{ ref, selector, requireEnabled }], token, timeoutMs);
+      return hit ? (hit.el as T) : null;
+    },
+    [waitForAny],
+  );
+
   const clickTestId = useCallback(
     async (
       ref: React.RefObject<HTMLIFrameElement | null>,
       testId: string,
       token: number,
     ): Promise<boolean> => {
-      const el = await waitForSelector<HTMLElement>(ref, `[data-testid="${testId}"]`, token);
+      const el = await waitForSelector<HTMLElement>(
+        ref,
+        `[data-testid="${testId}"]`,
+        token,
+        10000,
+        true,
+      );
       if (!el || !isActive(token)) return false;
       el.click();
       return true;
     },
     [isActive, waitForSelector],
+  );
+
+  const clickFirstTestId = useCallback(
+    async (
+      ref: React.RefObject<HTMLIFrameElement | null>,
+      testIds: string[],
+      token: number,
+    ): Promise<string | null> => {
+      const hit = await waitForAny(
+        testIds.map((id) => ({
+          ref,
+          selector: `[data-testid="${id}"]`,
+          requireEnabled: true,
+        })),
+        token,
+      );
+      if (!hit || !isActive(token)) return null;
+      (hit.el as HTMLElement).click();
+      return hit.selector;
+    },
+    [isActive, waitForAny],
   );
 
   const setSliderValue = useCallback(
@@ -176,6 +246,23 @@ export function Stage() {
     [isActive, waitForSelector],
   );
 
+  const isCleanInitialState = useCallback((): boolean => {
+    try {
+      const leftDoc = leftRef.current?.contentDocument;
+      const rightDoc = rightRef.current?.contentDocument;
+      if (!leftDoc || !rightDoc) return false;
+      if (leftDoc.readyState !== 'complete' || rightDoc.readyState !== 'complete') return false;
+      const hasRung = Boolean(leftDoc.querySelector('[data-testid="rung-teacher"]'));
+      const hasFriendChat = Boolean(rightDoc.querySelector('[data-testid="friend-chat"]'));
+      const hasLeftoverPass = Boolean(rightDoc.querySelector('[data-testid="friend-incoming-pass"]'));
+      const hasLeftoverReply = Boolean(rightDoc.querySelector('[data-testid="friend-outgoing-reply"]'));
+      const hasLeftoverMilo = Boolean(rightDoc.querySelector('[data-testid="friend-milo-moment"]'));
+      return hasRung && hasFriendChat && !hasLeftoverPass && !hasLeftoverReply && !hasLeftoverMilo;
+    } catch {
+      return false;
+    }
+  }, []);
+
   const waitIframesReady = useCallback(
     async (token: number): Promise<boolean> => {
       const [leftReady, rightReady] = await Promise.all([
@@ -193,6 +280,7 @@ export function Stage() {
     async (token: number): Promise<boolean> => {
       const prevLeft = leftRef.current;
       const prevRight = rightRef.current;
+      clearStageStorage();
       setBeat(0);
       setBeatDone(0);
       setResetCount((c) => c + 1);
@@ -217,35 +305,74 @@ export function Stage() {
   const reset = useCallback(() => {
     runTokenRef.current += 1;
     hasStartedRunRef.current = false;
+    clearStageStorage();
     setPlaying(false);
     setBeat(0);
     setBeatDone(0);
     setResetCount((c) => c + 1);
   }, []);
 
+  // Confirm pass send (supports R2 sent-confirm AND R1 immediate pass-sent fallback)
+  const confirmSendAndWaitPass = useCallback(
+    async (
+      token: number,
+      pauseBeforeConfirm?: () => Promise<boolean>,
+    ): Promise<boolean> => {
+      const hit = await waitForAny(
+        [
+          { ref: leftRef, selector: '[data-testid="sent-confirm"]', requireEnabled: true },
+          { ref: rightRef, selector: '[data-testid="open-pass-tile"]' },
+        ],
+        token,
+      );
+      if (!hit || !isActive(token)) return false;
+
+      if (hit.selector === '[data-testid="sent-confirm"]') {
+        if (pauseBeforeConfirm && !(await pauseBeforeConfirm())) return false;
+        const confirmBtn = leftRef.current?.contentDocument?.querySelector<HTMLElement>(
+          '[data-testid="sent-confirm"]',
+        );
+        (confirmBtn ?? (hit.el as HTMLElement)).click();
+        const tile = await waitForSelector(rightRef, '[data-testid="open-pass-tile"]', token);
+        return Boolean(tile && isActive(token));
+      }
+
+      // If open-pass-tile appeared immediately while sent-confirm also exists, still confirm
+      const maybeConfirm = leftRef.current?.contentDocument?.querySelector<HTMLElement>(
+        '[data-testid="sent-confirm"]',
+      );
+      if (maybeConfirm && isElementInteractive(maybeConfirm)) {
+        if (pauseBeforeConfirm && !(await pauseBeforeConfirm())) return false;
+        maybeConfirm.click();
+      }
+      return isActive(token);
+    },
+    [isActive, waitForAny, waitForSelector],
+  );
+
   const jumpToBeat = useCallback(
     async (targetBeat: number, token: number, needsFreshIframes: boolean): Promise<void> => {
-      if (needsFreshIframes) {
+      clearStageStorage();
+      if (needsFreshIframes || !isCleanInitialState()) {
         if (!(await remountIframes(token))) return;
       }
 
       if (!(await waitIframesReady(token))) return;
       hasStartedRunRef.current = true;
 
-      // Beat 1: Build Pass (teacher, awkward 8, default chips) -> send
+      // Beat 1: Build Pass (teacher, awkward 8, default chips) -> Open WhatsApp -> I sent it -> friend bubble
       setBeat(1);
       if (!(await clickTestId(leftRef, 'rung-teacher', token))) return;
       if (!(await setSliderValue(leftRef, 'awkward-slider', 8, token))) return;
       if (!(await clickTestId(leftRef, 'build-pass', token))) return;
-      if (!(await waitForSelector(leftRef, '[data-testid="send-whatsapp"]', token))) return;
       if (!(await clickTestId(leftRef, 'send-whatsapp', token))) return;
-      if (!(await waitForSelector(rightRef, '[data-testid="open-pass-tile"]', token))) return;
+      if (!(await confirmSendAndWaitPass(token))) return;
       if (targetBeat === 1) {
         setBeatDone(1);
         return;
       }
 
-      // Beat 2: Friend opens card -> taps "I can come" -> sends reply in chat
+      // Beat 2: Friend opens card -> "I can come" -> reply bubble on both phones
       setBeat(2);
       if (!(await clickTestId(rightRef, 'open-pass-tile', token))) return;
       if (!(await clickTestId(rightRef, 'friend-yes', token))) return;
@@ -253,45 +380,73 @@ export function Stage() {
       if (!(await waitForSelector(rightRef, '[data-testid="friend-outgoing-reply"]', token))) {
         return;
       }
-      if (!(await waitForSelector(leftRef, '[data-testid="requester-friend-reply"]', token))) {
-        return;
-      }
+      await waitForAny(
+        [
+          { ref: leftRef, selector: '[data-testid="requester-friend-reply"]' },
+          { ref: leftRef, selector: '[data-testid="friend-coming"]', requireEnabled: true },
+        ],
+        token,
+        2500,
+      );
       if (targetBeat === 2) {
         setBeatDone(2);
         return;
       }
 
-      // Beat 3: Requester goes to Doorway (teacher, Together)
+      // Beat 3: Requester taps "My friend is coming" (fallback: next-door) -> Door scene
       setBeat(3);
-      if (!(await clickTestId(leftRef, 'next-door', token))) return;
+      if (!(await clickFirstTestId(leftRef, ['friend-coming', 'next-door'], token))) return;
       if (!(await waitForSelector(leftRef, '[data-testid="walked-in"]', token))) return;
       if (targetBeat === 3) {
         setBeatDone(3);
         return;
       }
 
-      // Beat 4: Requester taps "Sent / walked in" -> clang
+      // Beat 4: Requester taps completion (walked-in) -> clang + friend Milo moment
       setBeat(4);
       if (!(await clickTestId(leftRef, 'walked-in', token))) return;
-      if (!(await waitForSelector(leftRef, '[data-testid="clang"]', token))) return;
+      const [clangReady, miloReady] = await Promise.all([
+        waitForSelector(leftRef, '[data-testid="clang"]', token),
+        waitForSelector(rightRef, '[data-testid="friend-milo-moment"]', token),
+      ]);
+      if (!clangReady || !miloReady || !isActive(token)) return;
       if (targetBeat === 4) {
         setBeatDone(4);
         return;
       }
 
-      // Beat 5: Requester taps rating 3 -> Fictional example: 8 -> 3 bars
+      // Beat 5: Requester taps rating 3 -> big "8 -> 3" (fallback: fictional-bars)
       setBeat(5);
       if (!(await clickTestId(leftRef, 'rating-3', token))) return;
-      if (!(await waitForSelector(leftRef, '[data-testid="fictional-bars"]', token))) return;
+      const resultShown = await waitForAny(
+        [
+          { ref: leftRef, selector: '[data-testid="big-result"]' },
+          { ref: leftRef, selector: '[data-testid="fictional-bars"]' },
+        ],
+        token,
+      );
+      if (!resultShown || !isActive(token)) return;
       setBeatDone(5);
     },
-    [clickTestId, remountIframes, setSliderValue, waitForSelector, waitIframesReady],
+    [
+      clickFirstTestId,
+      clickTestId,
+      confirmSendAndWaitPass,
+      isActive,
+      isCleanInitialState,
+      remountIframes,
+      setSliderValue,
+      waitForAny,
+      waitForSelector,
+      waitIframesReady,
+    ],
   );
 
   const play = useCallback(async (): Promise<void> => {
     const token = ++runTokenRef.current;
+    clearStageStorage();
 
-    if (hasStartedRunRef.current) {
+    if (hasStartedRunRef.current || !isCleanInitialState()) {
       if (!(await remountIframes(token))) return;
     }
 
@@ -308,69 +463,85 @@ export function Stage() {
     const waitUntil = (elapsedMs: number) =>
       waitMs(Math.max(0, startTime + elapsedMs - performance.now()), token);
 
-    // Beat 1 (0–4 s): Build Pass (teacher, awkward 8, default chips) -> send
+    // Beat 1 (0–4 s): Build Pass -> Open WhatsApp -> I sent it -> friend bubble
     setBeat(1);
     if (!(await clickTestId(leftRef, 'rung-teacher', token))) return;
     if (!(await setSliderValue(leftRef, 'awkward-slider', 8, token))) return;
     if (!(await clickTestId(leftRef, 'build-pass', token))) return;
     if (!(await waitForSelector(leftRef, '[data-testid="send-whatsapp"]', token))) return;
 
-    if (!(await waitUntil(2800))) return;
+    if (!(await waitUntil(1800))) return;
     if (!(await clickTestId(leftRef, 'send-whatsapp', token))) return;
-    if (!(await waitForSelector(rightRef, '[data-testid="open-pass-tile"]', token))) return;
+    if (!(await confirmSendAndWaitPass(token, () => waitUntil(2600)))) return;
 
-    if (!(await waitUntil(3200))) return;
+    if (!(await waitUntil(3300))) return;
     setBeatDone(1);
     if (!(await waitUntil(4000))) return;
 
-    // Beat 2 (4–9 s): Friend sees bubble -> opens card -> "I can come" -> reply bubble
+    // Beat 2 (4–9 s): Friend bubble -> card -> "I can come" -> reply bubble on both phones
     setBeat(2);
-    if (!(await waitUntil(4700))) return;
+    if (!(await waitUntil(4600))) return;
     if (!(await clickTestId(rightRef, 'open-pass-tile', token))) return;
 
-    if (!(await waitUntil(6700))) return;
+    if (!(await waitUntil(6400))) return;
     if (!(await clickTestId(rightRef, 'friend-yes', token))) return;
 
-    if (!(await waitUntil(7700))) return;
+    if (!(await waitUntil(7600))) return;
     if (!(await clickTestId(rightRef, 'send-in-chat', token))) return;
     if (!(await waitForSelector(rightRef, '[data-testid="friend-outgoing-reply"]', token))) {
       return;
     }
-    if (!(await waitForSelector(leftRef, '[data-testid="requester-friend-reply"]', token))) {
-      return;
-    }
+    await waitForAny(
+      [
+        { ref: leftRef, selector: '[data-testid="requester-friend-reply"]' },
+        { ref: leftRef, selector: '[data-testid="friend-coming"]', requireEnabled: true },
+      ],
+      token,
+      2500,
+    );
 
-    if (!(await waitUntil(8200))) return;
+    if (!(await waitUntil(8300))) return;
     setBeatDone(2);
     if (!(await waitUntil(9000))) return;
 
-    // Beat 3 (9–13 s): Requester goes to Doorway (teacher, Together)
+    // Beat 3 (9–13 s): "My friend is coming" (fallback: next-door) -> Door scene
     setBeat(3);
     if (!(await waitUntil(9500))) return;
-    if (!(await clickTestId(leftRef, 'next-door', token))) return;
+    if (!(await clickFirstTestId(leftRef, ['friend-coming', 'next-door'], token))) return;
     if (!(await waitForSelector(leftRef, '[data-testid="walked-in"]', token))) return;
 
     if (!(await waitUntil(12100))) return;
     setBeatDone(3);
     if (!(await waitUntil(13000))) return;
 
-    // Beat 4 (13–16 s): Requester taps "Sent / walked in" -> clang
+    // Beat 4 (13–16 s): Completion (walked-in) -> clang + friend Milo moment
     setBeat(4);
     if (!(await waitUntil(13400))) return;
     if (!(await clickTestId(leftRef, 'walked-in', token))) return;
-    if (!(await waitForSelector(leftRef, '[data-testid="clang"]', token))) return;
+    const [clangReady, miloReady] = await Promise.all([
+      waitForSelector(leftRef, '[data-testid="clang"]', token),
+      waitForSelector(rightRef, '[data-testid="friend-milo-moment"]', token),
+    ]);
+    if (!clangReady || !miloReady || !isActive(token)) return;
 
-    if (!(await waitUntil(15100))) return;
+    if (!(await waitUntil(15200))) return;
     setBeatDone(4);
     if (!(await waitUntil(16000))) return;
 
-    // Beat 5 (16–20 s): Requester taps rating 3 -> Fictional example: 8 -> 3 bars
+    // Beat 5 (16–20 s): Rating 3 -> big "8 -> 3" (fallback: fictional-bars)
     setBeat(5);
     if (!(await waitUntil(16500))) return;
     if (!(await clickTestId(leftRef, 'rating-3', token))) return;
-    if (!(await waitForSelector(leftRef, '[data-testid="fictional-bars"]', token))) return;
+    const resultShown = await waitForAny(
+      [
+        { ref: leftRef, selector: '[data-testid="big-result"]' },
+        { ref: leftRef, selector: '[data-testid="fictional-bars"]' },
+      ],
+      token,
+    );
+    if (!resultShown || !isActive(token)) return;
 
-    if (!(await waitUntil(19100))) return;
+    if (!(await waitUntil(19000))) return;
     setBeatDone(5);
     if (!(await waitUntil(20000))) return;
 
@@ -378,10 +549,14 @@ export function Stage() {
       setPlaying(false);
     }
   }, [
+    clickFirstTestId,
     clickTestId,
+    confirmSendAndWaitPass,
     isActive,
+    isCleanInitialState,
     remountIframes,
     setSliderValue,
+    waitForAny,
     waitForSelector,
     waitIframesReady,
     waitMs,
@@ -407,7 +582,7 @@ export function Stage() {
     if (autoplay) {
       const timer = window.setTimeout(() => {
         void play();
-      }, 1000);
+      }, 600);
       return () => {
         window.clearTimeout(timer);
         runTokenRef.current += 1;
@@ -420,9 +595,12 @@ export function Stage() {
   }, [autoplay, hashKey, initialBeat, jumpToBeat, play]);
 
   const caption = BEAT_CAPTIONS[beat] ?? BEAT_CAPTIONS[0];
-  const scaledW = Math.round(STAGE_NATURAL_W * scale);
-  const scaledH = Math.round(STAGE_NATURAL_H * scale);
-  const applyTransform = scale < 0.999;
+  const innerW = Math.round(PHONE_W * phoneScale);
+  const innerH = Math.round(PHONE_H * phoneScale);
+  const bezelW = innerW + BEZEL_BORDER * 2;
+  const bezelH = innerH + BEZEL_BORDER * 2;
+  const leftSrc = `/?demo=1&clean=1&stage=1&run=${resetCount}#/`;
+  const rightSrc = `/?demo=1&clean=1&stage=1&run=${resetCount}#/friend`;
 
   return (
     <div
@@ -445,36 +623,44 @@ export function Stage() {
         </button>
       )}
 
-      <div
-        className="stage-scaler"
-        style={{ width: `${scaledW}px`, height: `${scaledH}px` }}
-      >
-        <div
-          className="stage-phones"
-          style={applyTransform ? { transform: `scale(${scale})` } : undefined}
-        >
-          <div className="stage-phone-col">
-            <span className="stage-role-pill is-requester">Requester</span>
-            <div className="stage-bezel">
+      <div className="stage-phones">
+        <div className="stage-phone-col">
+          <span className="stage-role-pill is-requester">Requester</span>
+          <div
+            className="stage-bezel"
+            style={{ width: `${bezelW}px`, height: `${bezelH}px` }}
+          >
+            <div
+              className="stage-iframe-scale"
+              style={{ transform: `scale(${phoneScale})` }}
+            >
               <iframe
                 key={`left-${resetCount}`}
                 ref={leftRef}
                 className="stage-iframe"
                 title="Requester phone"
-                src={LEFT_SRC}
+                src={leftSrc}
               />
             </div>
           </div>
+        </div>
 
-          <div className="stage-phone-col">
-            <span className="stage-role-pill is-friend">Friend</span>
-            <div className="stage-bezel">
+        <div className="stage-phone-col">
+          <span className="stage-role-pill is-friend">Friend</span>
+          <div
+            className="stage-bezel"
+            style={{ width: `${bezelW}px`, height: `${bezelH}px` }}
+          >
+            <div
+              className="stage-iframe-scale"
+              style={{ transform: `scale(${phoneScale})` }}
+            >
               <iframe
                 key={`right-${resetCount}`}
                 ref={rightRef}
                 className="stage-iframe"
                 title="Friend phone"
-                src={RIGHT_SRC}
+                src={rightSrc}
               />
             </div>
           </div>

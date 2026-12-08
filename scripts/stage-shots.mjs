@@ -89,6 +89,16 @@ async function main() {
     page.on('pageerror', (err) => {
       errors.push(`pageerror: ${err.message}`);
     });
+    page.on('crash', () => {
+      errors.push('page crashed');
+    });
+    page.on('requestfailed', (req) => {
+      const url = req.url();
+      const failure = req.failure()?.errorText || 'unknown error';
+      if (url.startsWith(BASE_URL) && failure !== 'net::ERR_ABORTED') {
+        errors.push(`requestfailed (${url}): ${failure}`);
+      }
+    });
 
     await page.goto(`${BASE_URL}/#/stage?autoplay=1&clean=1`, {
       waitUntil: 'networkidle',
@@ -100,8 +110,11 @@ async function main() {
       await page
         .locator(`[data-stage-root][data-beat-done="${beat}"]`)
         .waitFor({ state: 'attached', timeout: 25000 });
+      if (beat === 1) {
+        await settleFonts(page);
+      }
       await page.mouse.move(0, 0);
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(120);
       const name = `stage-0${beat}.png`;
       await page.screenshot({ path: path.join(SHOTS_DIR, name) });
       console.log(`saved ${name}`);
