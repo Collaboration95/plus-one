@@ -5,9 +5,9 @@ const CHANNEL_NAME = 'plus-one';
 export type AppRoute = 'requester' | 'friend' | 'stage';
 
 export type SyncEvent =
-  | { type: 'pass-sent'; message?: string }
-  | { type: 'friend-reply'; yes: boolean }
-  | { type: 'walked-in' };
+  | { type: 'pass-sent'; message?: string; runId?: string }
+  | { type: 'friend-reply'; yes: boolean; runId?: string }
+  | { type: 'walked-in'; runId?: string };
 
 export interface StoredRatings {
   guessed: number | null;
@@ -93,11 +93,28 @@ export function saveRatings(guessed: number | null, actual: number | null): void
   }
 }
 
+const passSentByRun = new Set<string>();
+
+function normalizeRunId(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function currentChannelRunId(): string | null {
+  return normalizeRunId(readQueryFlag('run'));
+}
+
 export function broadcastEvent(event: SyncEvent): void {
   try {
+    const runId = normalizeRunId(event.runId) ?? currentChannelRunId();
+    if (event.type === 'pass-sent') {
+      passSentByRun.add(runId ?? '');
+    }
     if (typeof BroadcastChannel === 'undefined') return;
     const ch = new BroadcastChannel(CHANNEL_NAME);
-    ch.postMessage(event);
+    const payload: SyncEvent = runId ? { ...event, runId } : { ...event };
+    ch.postMessage(payload);
     ch.close();
   } catch {
     // Ignore when BroadcastChannel is unavailable
@@ -109,9 +126,20 @@ export function subscribeEvents(handler: (event: SyncEvent) => void): () => void
     if (typeof BroadcastChannel === 'undefined') return () => {};
     const ch = new BroadcastChannel(CHANNEL_NAME);
     const onMessage = (e: MessageEvent<SyncEvent>) => {
-      if (e.data && typeof e.data.type === 'string') {
-        handler(e.data);
+      const data = e.data;
+      if (!data || typeof data.type !== 'string') return;
+      const localRunId = currentChannelRunId();
+      const msgRunId = normalizeRunId(data.runId);
+      if (localRunId !== msgRunId) {
+        return;
       }
+      const runKey = localRunId ?? '';
+      if (data.type === 'pass-sent') {
+        passSentByRun.add(runKey);
+      } else if (data.type === 'friend-reply' && !passSentByRun.has(runKey)) {
+        return;
+      }
+      handler(data);
     };
     ch.addEventListener('message', onMessage);
     return () => {

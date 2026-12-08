@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { subscribeEvents } from '../store';
+import { readQueryFlag, subscribeEvents } from '../store';
 import { FriendWaitScene } from './FriendWaitScene';
 import { MiloMoment } from './MiloMoment';
 import './stage.css';
@@ -13,13 +13,24 @@ const CHAT_REPLIES = {
 export const STAGE_MSG_SOURCE = 'plus-one-stage';
 
 export type StageFriendMessage =
-  | { source: typeof STAGE_MSG_SOURCE; type: 'doorway-wait' }
-  | { source: typeof STAGE_MSG_SOURCE; type: 'clang-landed' }
-  | { source: typeof STAGE_MSG_SOURCE; type: 'reset-stage' };
+  | { source: typeof STAGE_MSG_SOURCE; type: 'doorway-wait'; runId?: string }
+  | { source: typeof STAGE_MSG_SOURCE; type: 'clang-landed'; runId?: string }
+  | { source: typeof STAGE_MSG_SOURCE; type: 'reset-stage'; runId?: string };
 
-// Persist across card open/close within a single iframe load; reset on iframe reload or new pass
+// Persist across card open/close within a single iframe load & run; reset on reload, run change, or new pass
+let sessionRunId: string | null = null;
 let sessionWaitingOutside = false;
 let sessionClangLanded = false;
+
+function normalizeRunId(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function getLocalRunId(): string | null {
+  return normalizeRunId(readQueryFlag('run'));
+}
 
 interface FriendChatProps {
   incomingPass: boolean;
@@ -36,12 +47,24 @@ export function FriendChat({
   walkedIn: walkedInProp,
   onOpenCard,
 }: FriendChatProps) {
-  const [waitingOutside, setWaitingOutside] = useState<boolean>(() => sessionWaitingOutside);
-  const [clangLanded, setClangLanded] = useState<boolean>(() => sessionClangLanded);
+  const localRunId = getLocalRunId();
+  if (sessionRunId !== localRunId) {
+    sessionRunId = localRunId;
+    sessionWaitingOutside = false;
+    sessionClangLanded = false;
+  }
+
+  const [waitingOutside, setWaitingOutside] = useState<boolean>(() =>
+    incomingPass ? sessionWaitingOutside : false,
+  );
+  const [clangLanded, setClangLanded] = useState<boolean>(() =>
+    incomingPass ? sessionClangLanded : false,
+  );
   const threadRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const inIframe = typeof window !== 'undefined' && window.parent !== window;
+    const expectedRunId = getLocalRunId();
     let fallbackTimer: number | null = null;
 
     const unsub = subscribeEvents((ev) => {
@@ -50,16 +73,18 @@ export function FriendChat({
           window.clearTimeout(fallbackTimer);
           fallbackTimer = null;
         }
+        sessionRunId = expectedRunId;
         sessionWaitingOutside = false;
         sessionClangLanded = false;
         setWaitingOutside(false);
         setClangLanded(false);
       } else if (ev.type === 'walked-in' && !inIframe) {
-        // Standalone non-stage fallback: match ClangScreen HOLD_MS + DROP_MS (480ms)
+        // Standalone non-stage fallback: HOLD_MS (180) + DROP_MS (300) + post-impact CLANG hold (700) = 1180ms
         fallbackTimer = window.setTimeout(() => {
+          sessionRunId = expectedRunId;
           sessionClangLanded = true;
           setClangLanded(true);
-        }, 480);
+        }, 1180);
       }
     });
 
@@ -68,15 +93,21 @@ export function FriendChat({
       const data = event.data as Partial<StageFriendMessage> | null;
       if (!data || data.source !== STAGE_MSG_SOURCE) return;
 
+      const msgRunId = normalizeRunId(data.runId);
+      if (expectedRunId !== msgRunId) return;
+
       if (data.type === 'doorway-wait') {
+        sessionRunId = expectedRunId;
         sessionWaitingOutside = true;
         setWaitingOutside(true);
       } else if (data.type === 'clang-landed') {
+        sessionRunId = expectedRunId;
         sessionWaitingOutside = true;
         sessionClangLanded = true;
         setWaitingOutside(true);
         setClangLanded(true);
       } else if (data.type === 'reset-stage') {
+        sessionRunId = expectedRunId;
         sessionWaitingOutside = false;
         sessionClangLanded = false;
         setWaitingOutside(false);
@@ -94,13 +125,27 @@ export function FriendChat({
     };
   }, []);
 
-  const showWaitMoment = waitingOutside && replyChoice !== false;
-  const showClangMoment = (walkedInProp ?? clangLanded) && replyChoice !== false;
+  // Only show replies and downstream beats after this run's pass-sent has landed
+  const showReply = incomingPass && replyChoice !== null;
+  const showWaitMoment = showReply && waitingOutside && replyChoice !== false;
+  const showClangMoment = showReply && (walkedInProp ?? clangLanded) && replyChoice !== false;
+
+  // Trim older chat in the doorway and clang beats so nothing is clipped at the top edge:
+  // - Doorway beat: green acceptance + 4B door illustration + "I'll wait here."
+  // - Clang beat (after impact + 700ms): "I'll wait here." + thank-you + Two iced Milos
+  const showDateAndInvite = !showWaitMoment && !showClangMoment;
+  const showAcceptance = showReply && !showClangMoment;
+  const showWaitScene = showWaitMoment && !showClangMoment;
+  const showWaitBubble = showWaitMoment || showClangMoment;
 
   useEffect(() => {
     const el = threadRef.current;
     if (!el) return;
-    el.scrollTop = el.scrollHeight;
+    if (showWaitMoment || showClangMoment) {
+      el.scrollTop = 0;
+    } else {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [incomingPass, replyChoice, showWaitMoment, showClangMoment]);
 
   return (
@@ -113,9 +158,9 @@ export function FriendChat({
       </header>
 
       <div className="friend-chat-thread" ref={threadRef} aria-live="polite">
-        <span className="friend-chat-date">Today</span>
+        {showDateAndInvite && <span className="friend-chat-date">Today</span>}
 
-        {incomingPass && (
+        {showDateAndInvite && incomingPass && (
           <div
             className="friend-chat-bubble is-incoming"
             data-testid="friend-incoming-pass"
@@ -154,7 +199,7 @@ export function FriendChat({
           </div>
         )}
 
-        {replyChoice !== null && (
+        {showAcceptance && (
           <div
             className={`friend-chat-bubble is-outgoing${replyChoice ? ' is-yes' : ''}`}
             data-testid="friend-outgoing-reply"
@@ -165,22 +210,22 @@ export function FriendChat({
           </div>
         )}
 
-        {showWaitMoment && (
-          <>
-            <div
-              className="friend-wait-card friend-chat-pop"
-              data-testid="friend-wait-scene"
-            >
-              <FriendWaitScene />
-            </div>
+        {showWaitScene && (
+          <div
+            className="friend-wait-card friend-chat-pop"
+            data-testid="friend-wait-scene"
+          >
+            <FriendWaitScene />
+          </div>
+        )}
 
-            <div
-              className="friend-chat-bubble is-outgoing is-yes friend-chat-pop"
-              data-testid="friend-wait-bubble"
-            >
-              <p className="friend-chat-text">I&apos;ll wait here.</p>
-            </div>
-          </>
+        {showWaitBubble && (
+          <div
+            className="friend-chat-bubble is-outgoing is-yes friend-chat-pop"
+            data-testid="friend-wait-bubble"
+          >
+            <p className="friend-chat-text">I&apos;ll wait here.</p>
+          </div>
         )}
 
         {showClangMoment && (
