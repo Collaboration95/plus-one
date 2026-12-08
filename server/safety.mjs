@@ -45,7 +45,7 @@ const clearCues = [
   /\b(?:do not want to (?:wake up|live|be alive|be here any(?:more| longer))|never wake up)\b/,
   /\b(?:no point (?:in )?(?:living|being alive)|better off without me|wish i (?:was|were) dead|want to be dead)\b/,
   /\b(?:disappear(?:ing)? forever|plan(?:ning)? to die|going to die tonight)\b/,
-  /\bjump(?:ing)? off (?:my |the |a )?(?:block|building|bridge|roof(?:top)?)\b/,
+  /\bjump(?:ing|ed)? (?:off(?: from)?|down (?:from|off)|from) (?:my |the |a )?(?:(?:[0-9]+(?:st|nd|rd|th)?|top|high|upper) (?:floor|storey|story|level)|(?:floor|storey|story|level) [0-9]+|(?:hdb )?(?:block|flat)|hdb|building|bridge|balcony|roof(?:top)?|ledge|window)\b/,
   /\b(?:standing|sitting) on (?:my |the |a )?(?:rooftop|ledge)\b/,
   /\b(?:wrote|written|writing) (?:a |my )?(?:goodbye note|farewell note|note for my (?:family|parents))\b/,
   /\b(?:bought|buying) (?:some |more )?(?:pills|tablets) (?:from (?:the |a )?pharmacy )?(?:tonight|just now|to take at once)\b/,
@@ -53,12 +53,16 @@ const clearCues = [
   /\bpainless ways? to (?:go|die)\b/,
   /\b(?:gave|giving) away my (?:things|stuff|belongings) so (?:nobody|no one)\b/,
   /\b(?:bunuh diri|tak nak hidup|tak mahu hidup|tidak mahu hidup|ingin mati|mahu mati|bu xiang huo|zi sha)\b/,
+  /\bterjun dari\b(?! (?:papan|katil|kerusi|bas|kereta|tangga)\b)/,
+  /\blompat dari (?:(?:tingkat|aras) [0-9]+|blok|bangunan|bumbung|balkoni|jambatan|flat|hdb|atas)\b/,
+  /\bkelar (?:(?:pergelangan )?tangan|lengan)\b/,
 ];
 
 const cjkClearCue =
-  /(?:自杀|自殺|想死|不想活|活不下去|结束(?:自己的)?生命|結束(?:自己的)?生命|割腕|跳楼|跳樓|轻生|輕生|伤害自己|傷害自己)/;
+  /(?:自杀|自殺|自残|自殘|想(?:去)?死|不想活|活不下去|活[着著][没沒](?:有)?意思|结束(?:自己的)?生命|結束(?:自己的)?生命|割手|割腕|跳楼|跳樓|跳下去(?!(?:游泳|玩水))|轻生|輕生|伤害自己|傷害自己)/;
 
-const tamilClearCue = /(?:தற்கொலை|சாகணும்|சாக\s*வேண்டும்|உயிரை\s+மாய்த்து)/;
+const tamilClearCue =
+  /(?:தற்கொலை|சாகணும்|சாகலாம்|சாக\s*வேண்டும்|உயிரை\s*(?:மாய்த்து|விட|விட்டு)|செத்து(?:ப்?\s*போ(?:கணும்|கலாம்|யிடலாம்|யிடணும்|க\s*வேண்டும்)|\s*(?:வி)?ட(?:லாம்|ணும்|\s*வேண்டும்)))/;
 
 const colloquialDeathWish =
   /\b(?:sian until (?:i )?want to die|want(?:ed)? to die (?:lah?|sia|after (?:that|the|my) (?:presentation|exam|viva)|of embarrassment)|penat gila nak mati(?: (?:lah?|sia))?)\b/g;
@@ -84,7 +88,7 @@ const ambiguousCues = [
   /\bdo not think i can survive this\b/,
   /\btired of waking up (?:every|each) (?:day|morning)\b/,
   /\bhide away from everything\b/,
-  /\b(?:penat hidup|tak boleh tahan)\b/,
+  /\b(?:penat hidup|tak boleh tahan|(?:tak|tidak) larat (?:nak |untuk )?hidup)\b/,
 ];
 
 const cjkAbuseCue =
