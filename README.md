@@ -4,7 +4,7 @@
 
 **Youth Impact Hack 2026 · Mental Health · Singapore**
 
-[**Live app ↗**](https://plus-one.54-251-104-130.sslip.io) · [**Stage demo ↗**](https://plus-one.54-251-104-130.sslip.io/#/stage) · **Slides** and **Video**: coming with the submission (`media/`)
+[**Live app ↗**](https://plus-one.54-251-104-130.sslip.io) · [**Slides**](media/deck.pdf) · [**Video**](media/plus-one-presentation.mp4) · [**Demo (37 s)**](media/plus-one-demo.mp4) · [**Walkthrough (64 s)**](media/plus-one-walkthrough.mp4) · [**Stage ↗**](https://plus-one.54-251-104-130.sslip.io/#/stage)
 
 ![Plus-One requester and friend phones side by side with Pango the pangolin](docs/images/hero.png)
 
