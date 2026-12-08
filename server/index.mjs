@@ -102,6 +102,10 @@ function checkRateLimit(ip) {
 }
 
 function clientIp(req) {
+  const peer = req.socket?.remoteAddress || 'unknown';
+  // Only our local reverse proxy (Caddy on loopback) may set x-forwarded-for.
+  const fromLoopback = peer === '127.0.0.1' || peer === '::1' || peer === '::ffff:127.0.0.1';
+  if (!fromLoopback) return peer;
   const raw = req.headers['x-forwarded-for'];
   const forwarded = Array.isArray(raw) ? raw.join(',') : raw;
   if (typeof forwarded === 'string' && forwarded.trim()) {

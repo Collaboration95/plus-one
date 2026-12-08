@@ -52,3 +52,13 @@ Clinician 9.15 · Youth 8.99 · Funder 9.01 · Designer 9.18 · Tech 9.16. UI/UX
 3. Credibility edges: completion pill reads "walked you to the door" for counsellor/parent/friend rungs; no "AI practice" label on rehearsal; spoofable x-forwarded-for rate limit, no CSP; Telegram share without url when link off; README lacked the organisers' Beyond the Label anchor (added this round).
 
 **Next plan (R6)**: S6 completion safety gate (server check on exact revision, race, Forward, check-in memory, false positives, committed e2e); UA6 requester/Stage polish + server hardening; lead adds "AI practice" label after S6.
+
+## Round 6 · 2026-12-09 ~00:25 SGT · panel 9.31 / 10 (+0.21) · PS gate PASS (9.6)
+Clinician 9.37 · Youth 9.21 · Funder 9.23 · Designer 9.38 · Tech 9.37. UI/UX: Astra R6 red-team (docs/audits/R6-astra.md: 3 race/failure blockers → fixed in R7-S7, live e2e 34/34), Sol R6 (docs/audits/R6-sol.md: not record-ready → UB7 running). Panel found the live gate holding under multilingual and prompt-injection attempts.
+
+**Top 3 weaknesses**
+1. Completion-gate edges under slow/failed checks (stale token, Parent No while pending, demo fail-open, >500 chars) — fixed in S7 and deployed (main@1b0809a).
+2. Recording readiness: exports too short (22 s / 37 s), 16 px "Dramatised demo" label, Choose flash at sound start, rating callout overlap — UB7.
+3. Copy/hardening edges: counsellor pill says "walked you to the door" though its doorway is a booking message; Telegram link-off still sent an app URL; XFF trusted from any peer — Telegram and XFF fixed by lead this round; counsellor pill after UB7 merges.
+
+**Next plan (R7)**: merge UB7, counsellor pill, Astra R7 red-team result, then the 06:30 freeze + pre-media deploy.

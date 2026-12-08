@@ -79,8 +79,9 @@ export function buildWhatsAppShareUrl(message: string, includeLink: boolean): st
 }
 
 export function buildTelegramShareUrl(message: string, includeLink: boolean): string {
-  const url = includeLink ? getFriendCardUrl() : getNeutralAppUrl();
-  return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(message)}`;
+  // Telegram requires `url`; with the card link off, the message itself goes there so no link is sent.
+  if (!includeLink) return `https://t.me/share/url?url=${encodeURIComponent(message)}`;
+  return `https://t.me/share/url?url=${encodeURIComponent(getFriendCardUrl())}&text=${encodeURIComponent(message)}`;
 }
 
 export const FRIEND_MOVES: string[] = [
