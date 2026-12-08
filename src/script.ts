@@ -163,7 +163,7 @@ export const SAFETY_CONTACTS: SafetyContact[] = [
   {
     id: '995',
     name: 'Emergency ambulance',
-    meta: '24h',
+    meta: '24h · Police 999 if someone is in danger',
     href: 'tel:995',
     actionLabel: 'Call 995',
     ariaLabel: 'Call 995',

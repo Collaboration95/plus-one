@@ -47,7 +47,7 @@ A student might be ready to tell a tutor they're struggling, or to open a counse
 
 ## Safety and privacy
 
-- **Talk to a person now, on every screen.** A persistent help sheet sits on both phones, and "Need urgent help now?" sits above sharing and on the friend's card: **995** first for an immediate medical emergency, **SOS 1767**, **SOS CareText** (WhatsApp `9151 1767`), and **mindline 1771** (WhatsApp `+65 6669 1771`).
+- **Talk to a person now, on every screen.** A persistent help sheet sits on both phones, and "Need urgent help now?" sits above sharing and on the friend's card: **995** first for an immediate medical emergency (Police **999** if someone is in danger), **SOS 1767**, **SOS CareText** (WhatsApp `9151 1767`), and **mindline 1771** (WhatsApp `+65 6669 1771`).
 - **Deterministic safety check before any AI.** Every line typed into rehearsal or the parent drawer runs through `src/safety.ts` (and its server mirror `server/safety.mjs`) before any model request; clear risk opens human help immediately, and ambiguous phrasing opens a check-in with help visible.
 - **No celebration without a check.** Before "You did it", everything typed on that screen is checked together, including earlier practice lines and translations. If the check can't run, Plus-One asks to try again or clear the practice text instead of celebrating. `npm run e2e:safety` runs these paths in a real browser.
 - **No accounts, no server database.** Plus-One stores nothing on a server. Optional awkwardness ratings stay in local browser storage and expire after 7 days; friend replies travel through WhatsApp or Telegram, never through our server.

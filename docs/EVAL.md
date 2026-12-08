@@ -72,3 +72,13 @@ Clinician 9.44 · Youth 9.27 · Funder 9.32 · Designer 9.42 · Tech 9.48. Safet
 3. Teacher rung skewed secondary-school ("Tell my form teacher") for a 16–25 audience; hero was stale; 30 req/min could throttle judges on one venue Wi-Fi. Fixed by lead ("Tell my tutor / form teacher", hero refreshed from stage-06, 60 req/min).
 
 **Next plan**: MT2 media sync + label; Astra R8 final red-team; 06:30 freeze + pre-media deploy; media from 07:00.
+
+## Round 8 · 2026-12-09 ~03:00 SGT · panel 9.43 / 10 (+0.04) · PS gate PASS (9.6)
+Clinician 9.51 · Youth 9.30 · Funder 9.36 · Designer 9.44 · Tech 9.54. Safety: R9–R11 slices made the doorway gate structural, then conversation-level, then fail-closed; live `npm run e2e:safety` 84/84 (+4 no-key checks). Astra's final round (docs/audits/R10-astra.md) closed under the supervisor time-box; remaining limits are in README "Known limits". Sol R11: 6 small-screen/copy fixes → UA8.
+
+**Top 3 weaknesses**
+1. No primary youth or counsellor validation yet (pilot week 1); partners and costs unconfirmed (stated in README).
+2. Small-screen states on the doorway (failure card, check-in, abuse card, drawer) and the reflection actions fall below the fold at 320×568; busy completion looks ignored → UA8.
+3. Copy edges: harm-to-others lacked a police number (lead added "Police 999 if someone is in danger"); Choose says "tutor / form teacher" while the demo doorway stays "Form teacher's door" (kept; the scripted scenario is a form teacher).
+
+**Next plan**: merge UA8, final checks, 06:30 freeze + pre-media deploy, slides ping, media from 07:00.
