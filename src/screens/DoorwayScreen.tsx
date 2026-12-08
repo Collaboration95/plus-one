@@ -6,11 +6,16 @@ import {
   hasServerVerdict,
   parentLine,
   rehearseReply,
-  worstRisk,
   type GateRisk,
   type ParentLang,
   type StepId,
 } from '../llm';
+import {
+  DoorwayGate,
+  type CelebrationContext,
+  type GateField,
+  type RequiredTextCheck,
+} from '../doorwayGate';
 import { DoorScene } from '../pango/DoorScene';
 import { Pango } from '../pango/Pango';
 import { classify, hasAbuseCue } from '../safety';
@@ -240,10 +245,9 @@ export function DoorwayScreen({
   const [showCheckIn, setShowCheckIn] = useState(false);
   const [checkInSource, setCheckInSource] = useState<'rehearse' | 'parent' | null>(null);
   const [checkInText, setCheckInText] = useState<string | null>(null);
-  const [safeDraftAck, setSafeDraftAck] = useState<string | null>(null);
-  const [safeParentDraftAck, setSafeParentDraftAck] = useState<string | null>(null);
   const [checkingWalkedIn, setCheckingWalkedIn] = useState(false);
 
+  const screenRef = useRef<HTMLElement | null>(null);
   const abuseTitleRef = useRef<HTMLHeadingElement | null>(null);
   const rehearseInputRef = useRef<HTMLInputElement | null>(null);
   const parentDraftRef = useRef<HTMLTextAreaElement | null>(null);
@@ -257,27 +261,18 @@ export function DoorwayScreen({
   const parentAbuseRef = useRef<boolean>(parentAbuse);
   const rehearseClearRiskRef = useRef<boolean>(rehearseClearRisk);
   const parentClearRiskRef = useRef<boolean>(parentClearRisk);
-  const parentReqIdRef = useRef(0);
-  const rehearseReqIdRef = useRef(0);
-  const walkedInReqIdRef = useRef(0);
-  const walkedInAbortRef = useRef<AbortController | null>(null);
-  const textRevisionRef = useRef(0);
   const draftRef = useRef(draft);
   const parentDraftValRef = useRef(parentDraft);
+  const turnsRef = useRef<Turn[]>(turns);
+  const customLineRef = useRef(customLine);
   const busyRef = useRef(busy);
-  const parentBusyRef = useRef(parentBusy);
-  const rehearseInFlightRef = useRef<{
-    reqId: number;
-    text: string;
-    promise: Promise<GateRisk>;
-  } | null>(null);
-  const parentInFlightRef = useRef<{
-    reqId: number;
-    text: string;
-    promise: Promise<GateRisk>;
-  } | null>(null);
-  const draftVerdictsRef = useRef<Map<string, GateRisk>>(new Map());
-  const safeTurnsAckRef = useRef<Set<string>>(new Set());
+  const onDraftChangeRef = useRef(onDraftChange);
+  const latestParentDisplayReqIdRef = useRef(0);
+  const latestRehearseDisplayReqIdRef = useRef(0);
+  const gateRef = useRef<DoorwayGate | null>(null);
+  if (gateRef.current === null) {
+    gateRef.current = new DoorwayGate(step, { rehearse: '', parent: PARENT_SAMPLES[0].en });
+  }
 
   stepRef.current = step;
   safetyOpenRef.current = safetyOpen;
@@ -289,22 +284,24 @@ export function DoorwayScreen({
   parentClearRiskRef.current = parentClearRisk;
   draftRef.current = draft;
   parentDraftValRef.current = parentDraft;
+  turnsRef.current = turns;
+  customLineRef.current = customLine;
+  onDraftChangeRef.current = onDraftChange;
 
-  const recordDraftVerdict = (text: string, risk: GateRisk): GateRisk => {
-    const trimmed = text.trim();
-    if (!trimmed) return 'none';
-    const prev = draftVerdictsRef.current.get(trimmed);
-    const next = prev ? worstRisk(prev, risk) : risk;
-    draftVerdictsRef.current.set(trimmed, next);
-    return next;
+  const ensureGateSession = (): DoorwayGate => {
+    const gate = gateRef.current!;
+    if (gate.getStep() !== stepRef.current) {
+      gate.reset(stepRef.current, {
+        rehearse: draftRef.current,
+        parent: parentDraftValRef.current,
+      });
+    }
+    return gate;
   };
 
-  const cancelWalkedIn = (updateState = true) => {
-    walkedInReqIdRef.current += 1;
-    if (walkedInAbortRef.current) {
-      walkedInAbortRef.current.abort();
-      walkedInAbortRef.current = null;
-    }
+  const cancelPendingIntent = (updateState = true) => {
+    gateRef.current?.cancelIntent();
+    onDraftChangeRef.current?.();
     if (updateState && mountedRef.current) {
       setCheckingWalkedIn(false);
     }
@@ -334,8 +331,6 @@ export function DoorwayScreen({
     setShowCheckIn(false);
     setCheckInSource(null);
     setCheckInText(null);
-    setSafeDraftAck(null);
-    setSafeParentDraftAck(null);
     setCheckingWalkedIn(false);
   }
 
@@ -343,51 +338,62 @@ export function DoorwayScreen({
 
   useEffect(() => {
     mountedRef.current = true;
+    const node = screenRef.current;
+    const inputEvents = [
+      'beforeinput',
+      'input',
+      'change',
+      'paste',
+      'drop',
+      'compositionstart',
+      'compositionupdate',
+      'compositionend',
+    ] as const;
+    const onNativeInputEvent = () => {
+      cancelPendingIntent();
+    };
+    if (node) {
+      for (const type of inputEvents) {
+        node.addEventListener(type, onNativeInputEvent, true);
+      }
+    }
     return () => {
       mountedRef.current = false;
-      parentReqIdRef.current += 1;
-      rehearseReqIdRef.current += 1;
-      walkedInReqIdRef.current += 1;
-      busyRef.current = false;
-      parentBusyRef.current = false;
-      rehearseInFlightRef.current = null;
-      parentInFlightRef.current = null;
-      if (walkedInAbortRef.current) {
-        walkedInAbortRef.current.abort();
-        walkedInAbortRef.current = null;
+      if (node) {
+        for (const type of inputEvents) {
+          node.removeEventListener(type, onNativeInputEvent, true);
+        }
       }
+      busyRef.current = false;
+      latestParentDisplayReqIdRef.current += 1;
+      latestRehearseDisplayReqIdRef.current += 1;
+      gateRef.current?.dispose();
     };
   }, []);
 
   useEffect(() => {
-    parentReqIdRef.current += 1;
-    rehearseReqIdRef.current += 1;
-    walkedInReqIdRef.current += 1;
+    latestParentDisplayReqIdRef.current += 1;
+    latestRehearseDisplayReqIdRef.current += 1;
     busyRef.current = false;
-    parentBusyRef.current = false;
-    rehearseInFlightRef.current = null;
-    parentInFlightRef.current = null;
-    draftVerdictsRef.current.clear();
-    if (walkedInAbortRef.current) {
-      walkedInAbortRef.current.abort();
-      walkedInAbortRef.current = null;
-    }
-    textRevisionRef.current += 1;
-    safeTurnsAckRef.current.clear();
+    draftRef.current = '';
+    parentDraftValRef.current = PARENT_SAMPLES[0].en;
+    turnsRef.current = [];
+    customLineRef.current = null;
     pendingFocusRef.current = null;
+    gateRef.current?.reset(step, { rehearse: '', parent: PARENT_SAMPLES[0].en });
   }, [step]);
 
   const showAbuseCard = !showCheckIn && (parentAbuse || rehearseAbuse);
 
   useEffect(() => {
     if (safetyOpen) {
-      cancelWalkedIn();
+      cancelPendingIntent();
     }
   }, [safetyOpen]);
 
   useEffect(() => {
     if (showAbuseCard || showCheckIn) {
-      cancelWalkedIn();
+      cancelPendingIntent();
     }
   }, [showAbuseCard, showCheckIn]);
 
@@ -436,18 +442,16 @@ export function DoorwayScreen({
 
   const openCheckIn = (source: 'rehearse' | 'parent', text: string) => {
     showCheckInRef.current = true;
-    cancelWalkedIn();
+    cancelPendingIntent();
     setCheckInSource(source);
     setCheckInText(text);
     setShowCheckIn(true);
   };
 
   const triggerSafetySheet = (source: 'rehearse' | 'parent') => {
-    cancelWalkedIn();
+    cancelPendingIntent();
     if (source === 'parent') {
-      parentReqIdRef.current += 1;
-      parentInFlightRef.current = null;
-      parentBusyRef.current = false;
+      latestParentDisplayReqIdRef.current += 1;
       parentClearRiskRef.current = true;
       setParentBusy(false);
       setParentClearRisk(true);
@@ -455,8 +459,7 @@ export function DoorwayScreen({
       setParentLang(null);
       setCopied(false);
     } else {
-      rehearseReqIdRef.current += 1;
-      rehearseInFlightRef.current = null;
+      latestRehearseDisplayReqIdRef.current += 1;
       busyRef.current = false;
       rehearseClearRiskRef.current = true;
       setBusy(false);
@@ -466,12 +469,11 @@ export function DoorwayScreen({
   };
 
   const triggerRehearseAbuse = () => {
-    rehearseReqIdRef.current += 1;
-    rehearseInFlightRef.current = null;
+    latestRehearseDisplayReqIdRef.current += 1;
     busyRef.current = false;
     rehearseAbuseRef.current = true;
     showCheckInRef.current = false;
-    cancelWalkedIn();
+    cancelPendingIntent();
     setBusy(false);
     setRehearseAbuse(true);
     setRehearseClearRisk(false);
@@ -480,135 +482,157 @@ export function DoorwayScreen({
     setCheckInText(null);
   };
 
-  const handleRehearsePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    const rawPasted = e.clipboardData.getData('text');
-    if (!rawPasted) return;
-    const pasted = rawPasted.replace(/[\r\n]+/g, '');
-    const el = e.currentTarget;
-    const start = el.selectionStart ?? draft.length;
-    const end = el.selectionEnd ?? draft.length;
-    const nextValue = draft.slice(0, start) + pasted + draft.slice(end);
+  const rejectOversizeRehearseInput = (
+    el: HTMLInputElement,
+    rawInserted: string,
+    prevent: () => void,
+  ) => {
+    const gate = ensureGateSession();
+    cancelPendingIntent();
+    if (!rawInserted) return;
+    const inserted = rawInserted.replace(/[\r\n]+/g, '');
+    const prev = draftRef.current;
+    const start = el.selectionStart ?? prev.length;
+    const end = el.selectionEnd ?? prev.length;
+    const nextValue = prev.slice(0, start) + inserted + prev.slice(end);
     if (nextValue.length > MAX_DRAFT_CHARS) {
-      e.preventDefault();
+      prevent();
+      gate.setFieldText('rehearse', prev, { accepted: false });
       setRehearseTooLong(true);
     }
   };
 
+  const handleRehearsePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const rawPasted = e.clipboardData.getData('text');
+    rejectOversizeRehearseInput(e.currentTarget, rawPasted, () => e.preventDefault());
+  };
+
+  const handleRehearseDrop = (e: React.DragEvent<HTMLInputElement>) => {
+    const rawDropped =
+      e.dataTransfer?.getData('text/plain') || e.dataTransfer?.getData('text') || '';
+    rejectOversizeRehearseInput(e.currentTarget, rawDropped, () => e.preventDefault());
+  };
+
   const handleRehearseChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const gate = ensureGateSession();
+    cancelPendingIntent();
     const next = e.target.value;
     if (next.length > MAX_DRAFT_CHARS) {
       const prev = draftRef.current;
       const singleAtLimit = isSingleCharAtLimit(prev, next);
-      const sel = Math.max(0, (e.currentTarget.selectionStart ?? prev.length) - (next.length - prev.length));
+      const sel = Math.max(
+        0,
+        (e.currentTarget.selectionStart ?? prev.length) - (next.length - prev.length),
+      );
       e.currentTarget.value = prev;
       try {
         e.currentTarget.setSelectionRange(sel, sel);
       } catch {
         // Ignore selection errors on unsupported input states
       }
+      gate.setFieldText('rehearse', prev, { accepted: false });
       if (!singleAtLimit) {
         setRehearseTooLong(true);
       }
       return;
     }
-    textRevisionRef.current += 1;
-    cancelWalkedIn();
+    gate.setFieldText('rehearse', next);
+    draftRef.current = next;
     setRehearseTooLong(false);
     setDraft(next);
     setRehearseClearRisk(false);
-    setSafeDraftAck(null);
-    onDraftChange?.();
   };
 
   const handleRehearseSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const submittedDraft = draft;
+    const gate = ensureGateSession();
+    // Pressing Try immediately cancels any pending completion intent.
+    cancelPendingIntent();
+    const submittedDraft = draftRef.current;
     const trimmed = submittedDraft.trim();
-    if (!trimmed || busyRef.current || turns.length >= 2) return;
+    if (!trimmed || busyRef.current || turnsRef.current.length >= 2) return;
 
-    // Starting Try immediately cancels any pending completion attempt.
-    cancelWalkedIn();
-    onDraftChange?.();
     setRehearseTooLong(false);
 
-    const isAckSafe = safeDraftAck === trimmed;
-
+    const isAckSafe = gate.isSafeAcked('rehearse', trimmed);
     const localRisk = classify(trimmed);
     if (localRisk === 'clear') {
-      recordDraftVerdict(trimmed, 'clear');
+      gate.recordLocalVerdict('rehearse', trimmed, 'clear');
       triggerSafetySheet('rehearse');
       return;
     }
     if (localRisk === 'ambiguous' && !isAckSafe) {
-      recordDraftVerdict(trimmed, 'ambiguous');
+      gate.recordLocalVerdict('rehearse', trimmed, 'ambiguous');
       openCheckIn('rehearse', trimmed);
       return;
     }
     if (hasAbuseCue(trimmed)) {
-      recordDraftVerdict(trimmed, 'abuse');
+      gate.recordLocalVerdict('rehearse', trimmed, 'abuse');
       triggerRehearseAbuse();
       return;
     }
 
-    const reqId = ++rehearseReqIdRef.current;
+    const req = gate.startRequest({ field: 'rehearse', kind: 'rehearse', text: trimmed });
+    latestRehearseDisplayReqIdRef.current = req.id;
     busyRef.current = true;
     setBusy(true);
-    let resolveInFlight!: (risk: GateRisk) => void;
-    const inFlightPromise = new Promise<GateRisk>((resolve) => {
-      resolveInFlight = resolve;
-    });
-    const inFlightEntry = { reqId, text: trimmed, promise: inFlightPromise };
-    rehearseInFlightRef.current = inFlightEntry;
-    let settledRisk: GateRisk = 'none';
+    let settled = false;
     try {
-      const nextTurn = turns.length + 1;
+      const nextTurn = turnsRef.current.length + 1;
       const res = await rehearseReply(step, trimmed, nextTurn, { allowAmbiguous: isAckSafe });
-      settledRisk = res.risk;
-      if (!mountedRef.current || reqId !== rehearseReqIdRef.current) return;
-      const worst = recordDraftVerdict(trimmed, res.risk);
-      settledRisk = worst;
-      if (worst === 'clear') {
+      const serverVerified =
+        !demoMode &&
+        (res.risk !== 'none' ||
+          hasServerVerdict(trimmed) ||
+          (isAckSafe && getServerVerdict(trimmed) === 'ambiguous'));
+      const outcome = gate.settleRequest(req, res.risk, { verified: serverVerified });
+      settled = true;
+
+      if (outcome.staleSession || !mountedRef.current) return;
+      if (outcome.shouldEscalate === 'clear') {
         triggerSafetySheet('rehearse');
         return;
       }
-      if (worst === 'abuse') {
+      if (outcome.shouldEscalate === 'abuse') {
         triggerRehearseAbuse();
         return;
       }
-      if (worst === 'ambiguous' && !isAckSafe) {
+      if (outcome.shouldEscalate === 'ambiguous') {
         openCheckIn('rehearse', trimmed);
         return;
       }
-      if (isAckSafe) {
-        safeTurnsAckRef.current.add(trimmed);
-      }
+      if (req.id !== latestRehearseDisplayReqIdRef.current) return;
+
       setRehearseClearRisk(false);
       setRehearseAbuse(false);
-      setTurns((prev) => [...prev, { user: trimmed, reply: res.reply }]);
-      const unchanged = draftRef.current === submittedDraft;
-      setDraft((current) => (current === submittedDraft ? '' : current));
-      if (unchanged) {
-        setSafeDraftAck(null);
+      const nextTurns = [...turnsRef.current, { user: trimmed, reply: res.reply }];
+      turnsRef.current = nextTurns;
+      setTurns(nextTurns);
+      gate.clearDraftAfterTry(submittedDraft, isAckSafe);
+      if (draftRef.current === submittedDraft) {
+        draftRef.current = '';
+        setDraft('');
       }
     } finally {
-      if (rehearseInFlightRef.current === inFlightEntry) {
-        rehearseInFlightRef.current = null;
+      if (!settled) {
+        gate.settleRequest(req, 'none', { verified: false, failed: true });
       }
-      if (mountedRef.current && (reqId === rehearseReqIdRef.current || !rehearseInFlightRef.current)) {
+      if (
+        mountedRef.current &&
+        (req.id === latestRehearseDisplayReqIdRef.current ||
+          gate.getInFlightForField('rehearse', 'rehearse').length === 0)
+      ) {
         busyRef.current = false;
         setBusy(false);
       }
-      resolveInFlight(settledRisk);
     }
   };
 
   const triggerParentAbuse = () => {
-    parentReqIdRef.current += 1;
-    parentInFlightRef.current = null;
-    parentBusyRef.current = false;
+    latestParentDisplayReqIdRef.current += 1;
     parentAbuseRef.current = true;
     showCheckInRef.current = false;
-    cancelWalkedIn();
+    cancelPendingIntent();
     setParentAbuse(true);
     setParentResult(null);
     setParentLang(null);
@@ -621,33 +645,50 @@ export function DoorwayScreen({
   };
 
   const handleParentSafeChange = (next: ParentSafety) => {
+    ensureGateSession();
     parentSafeRef.current = next;
-    parentReqIdRef.current += 1;
-    parentInFlightRef.current = null;
-    parentBusyRef.current = false;
-    cancelWalkedIn();
+    latestParentDisplayReqIdRef.current += 1;
+    cancelPendingIntent();
     setParentSafe(next);
     setParentAbuse(false);
     setParentBusy(false);
     setParentTooLong(false);
-    onDraftChange?.();
   };
 
-  const handleParentPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    const rawPasted = e.clipboardData.getData('text');
-    if (!rawPasted) return;
-    const pasted = rawPasted.replace(/\r\n/g, '\n');
-    const el = e.currentTarget;
-    const start = el.selectionStart ?? parentDraft.length;
-    const end = el.selectionEnd ?? parentDraft.length;
-    const nextValue = parentDraft.slice(0, start) + pasted + parentDraft.slice(end);
+  const rejectOversizeParentInput = (
+    el: HTMLTextAreaElement,
+    rawInserted: string,
+    prevent: () => void,
+  ) => {
+    const gate = ensureGateSession();
+    cancelPendingIntent();
+    if (!rawInserted) return;
+    const inserted = rawInserted.replace(/\r\n/g, '\n');
+    const prev = parentDraftValRef.current;
+    const start = el.selectionStart ?? prev.length;
+    const end = el.selectionEnd ?? prev.length;
+    const nextValue = prev.slice(0, start) + inserted + prev.slice(end);
     if (nextValue.length > MAX_DRAFT_CHARS) {
-      e.preventDefault();
+      prevent();
+      gate.setFieldText('parent', prev, { accepted: false });
       setParentTooLong(true);
     }
   };
 
+  const handleParentPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const rawPasted = e.clipboardData.getData('text');
+    rejectOversizeParentInput(e.currentTarget, rawPasted, () => e.preventDefault());
+  };
+
+  const handleParentDrop = (e: React.DragEvent<HTMLTextAreaElement>) => {
+    const rawDropped =
+      e.dataTransfer?.getData('text/plain') || e.dataTransfer?.getData('text') || '';
+    rejectOversizeParentInput(e.currentTarget, rawDropped, () => e.preventDefault());
+  };
+
   const handleParentDraftChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const gate = ensureGateSession();
+    cancelPendingIntent();
     const nextDraft = e.target.value;
     if (nextDraft.length > MAX_DRAFT_CHARS) {
       const prev = parentDraftValRef.current;
@@ -662,56 +703,55 @@ export function DoorwayScreen({
       } catch {
         // Ignore selection errors on unsupported textarea states
       }
+      gate.setFieldText('parent', prev, { accepted: false });
       if (!singleAtLimit) {
         setParentTooLong(true);
       }
       return;
     }
-    parentReqIdRef.current += 1;
-    parentInFlightRef.current = null;
-    parentBusyRef.current = false;
-    textRevisionRef.current += 1;
-    cancelWalkedIn();
+    latestParentDisplayReqIdRef.current += 1;
+    gate.setFieldText('parent', nextDraft);
+    parentDraftValRef.current = nextDraft;
     setParentTooLong(false);
     setParentDraft(nextDraft);
     setParentResult(null);
     setParentLang(null);
     setParentBusy(false);
     setParentClearRisk(false);
-    setSafeParentDraftAck(null);
     setCopied(false);
-    onDraftChange?.();
   };
 
-  const runParentTranslation = async (lang: ParentLang, draftText: string, pickedSampleIdx: number) => {
+  const runParentTranslation = async (
+    lang: ParentLang,
+    draftText: string,
+    pickedSampleIdx: number,
+  ) => {
+    const gate = ensureGateSession();
+    // Pressing a language button immediately cancels any pending completion intent.
+    cancelPendingIntent();
+
     const trimmed = demoMode
-      ? (draftText.trim() || PARENT_SAMPLES[pickedSampleIdx].en)
+      ? draftText.trim() || PARENT_SAMPLES[pickedSampleIdx].en
       : draftText.trim();
     if (!trimmed) return;
 
-    // Starting a translation immediately cancels any pending completion attempt.
-    cancelWalkedIn();
-    onDraftChange?.();
     setParentTooLong(false);
 
-    const isAckSafe = safeParentDraftAck === trimmed;
-
+    const isAckSafe = gate.isSafeAcked('parent', trimmed);
     const draftRisk = checkParentDraftRisk(trimmed);
     if (draftRisk === 'clear') {
-      recordDraftVerdict(trimmed, 'clear');
+      gate.recordLocalVerdict('parent', trimmed, 'clear');
       triggerSafetySheet('parent');
       return;
     }
     if (draftRisk === 'abuse') {
-      recordDraftVerdict(trimmed, 'abuse');
+      gate.recordLocalVerdict('parent', trimmed, 'abuse');
       triggerParentAbuse();
       return;
     }
     if (draftRisk === 'ambiguous' && !isAckSafe) {
-      recordDraftVerdict(trimmed, 'ambiguous');
-      parentReqIdRef.current += 1;
-      parentInFlightRef.current = null;
-      parentBusyRef.current = false;
+      gate.recordLocalVerdict('parent', trimmed, 'ambiguous');
+      latestParentDisplayReqIdRef.current += 1;
       setParentBusy(false);
       setParentResult(null);
       setParentLang(null);
@@ -720,53 +760,40 @@ export function DoorwayScreen({
       return;
     }
 
-    const reqId = ++parentReqIdRef.current;
-    parentBusyRef.current = true;
+    const req = gate.startRequest({ field: 'parent', kind: 'parent', text: trimmed });
+    latestParentDisplayReqIdRef.current = req.id;
     setParentAbuse(false);
     setParentClearRisk(false);
     setParentLang(lang);
     setParentBusy(true);
-    let resolveInFlight!: (risk: GateRisk) => void;
-    const inFlightPromise = new Promise<GateRisk>((resolve) => {
-      resolveInFlight = resolve;
-    });
-    const inFlightEntry = { reqId, text: trimmed, promise: inFlightPromise };
-    parentInFlightRef.current = inFlightEntry;
-    let settledRisk: GateRisk = 'none';
+    let settled = false;
     try {
       const res = await parentLine(lang, trimmed, { allowAmbiguous: isAckSafe });
-      settledRisk = res.risk;
-      if (!mountedRef.current) return;
+      const serverVerified =
+        !demoMode &&
+        (res.risk !== 'none' ||
+          hasServerVerdict(trimmed) ||
+          (isAckSafe && getServerVerdict(trimmed) === 'ambiguous'));
+      const outcome = gate.settleRequest(req, res.risk, { verified: serverVerified });
+      settled = true;
 
-      const sameActiveParentDraft =
-        stepRef.current === 'parent' &&
-        (demoMode || parentDraftValRef.current.trim() === trimmed);
-      if (reqId !== parentReqIdRef.current) {
-        if (sameActiveParentDraft && (res.risk === 'clear' || res.risk === 'abuse')) {
-          recordDraftVerdict(trimmed, res.risk);
-          if (res.risk === 'clear') {
-            triggerSafetySheet('parent');
-          } else {
-            triggerParentAbuse();
-          }
-        }
-        return;
-      }
-
-      const worst = recordDraftVerdict(trimmed, res.risk);
-      settledRisk = worst;
-      if (worst === 'clear') {
+      if (outcome.staleSession || !mountedRef.current) return;
+      if (outcome.shouldEscalate === 'clear') {
         triggerSafetySheet('parent');
         return;
       }
-      if (worst === 'abuse') {
+      if (outcome.shouldEscalate === 'abuse') {
         triggerParentAbuse();
         return;
       }
-      if (worst === 'ambiguous' && !isAckSafe) {
+      if (outcome.shouldEscalate === 'ambiguous') {
         setParentResult(null);
         setParentLang(null);
+        setCopied(false);
         openCheckIn('parent', trimmed);
+        return;
+      }
+      if (!outcome.isCurrentRevision || req.id !== latestParentDisplayReqIdRef.current) {
         return;
       }
 
@@ -778,46 +805,45 @@ export function DoorwayScreen({
       }
       setCopied(false);
     } finally {
-      if (parentInFlightRef.current === inFlightEntry) {
-        parentInFlightRef.current = null;
+      if (!settled) {
+        gate.settleRequest(req, 'none', { verified: false, failed: true });
       }
-      if (mountedRef.current && (reqId === parentReqIdRef.current || !parentInFlightRef.current)) {
-        parentBusyRef.current = false;
+      if (mountedRef.current && gate.getInFlightForField('parent', 'parent').length === 0) {
         setParentBusy(false);
       }
-      resolveInFlight(settledRisk);
     }
   };
 
   const handleSelectSample = (idx: number) => {
-    textRevisionRef.current += 1;
-    cancelWalkedIn();
+    const gate = ensureGateSession();
+    cancelPendingIntent();
     setParentTooLong(false);
     setSampleIndex(idx);
     const text = PARENT_SAMPLES[idx].en;
+    gate.setFieldText('parent', text);
+    parentDraftValRef.current = text;
     setParentDraft(text);
-    setSafeParentDraftAck(null);
     setCopied(false);
-    onDraftChange?.();
     if (parentLang) {
       void runParentTranslation(parentLang, text, idx);
     }
   };
 
   const handleDismissCheckIn = () => {
-    if (checkInText) {
-      if (checkInSource === 'parent') {
-        setSafeParentDraftAck(checkInText);
-      } else if (checkInSource === 'rehearse') {
-        setSafeDraftAck(checkInText);
-        if (
-          turns.some((t) => t.user.trim() === checkInText) ||
-          (customLine && customLine.step === step && customLine.text.trim() === checkInText)
-        ) {
-          safeTurnsAckRef.current.add(checkInText);
-        }
-      }
+    const gate = ensureGateSession();
+    if (checkInText && checkInSource) {
+      const isTurn =
+        checkInSource === 'rehearse' &&
+        (turnsRef.current.some((t) => t.user.trim() === checkInText) ||
+          (customLineRef.current !== null &&
+            customLineRef.current.step === step &&
+            customLineRef.current.text.trim() === checkInText));
+      gate.ackSafe(checkInSource, checkInText, { alsoTurn: isTurn });
+    } else {
+      gate.cancelIntent();
     }
+    onDraftChangeRef.current?.();
+    setCheckingWalkedIn(false);
     showCheckInRef.current = false;
     pendingFocusRef.current = checkInSource;
     setShowCheckIn(false);
@@ -826,6 +852,7 @@ export function DoorwayScreen({
   };
 
   const handleWalkedInClick = async () => {
+    const gate = ensureGateSession();
     // Never celebrate while a completion check is already running or any safety UI is open.
     if (
       safetyOpenRef.current ||
@@ -834,7 +861,8 @@ export function DoorwayScreen({
       parentAbuseRef.current ||
       rehearseClearRiskRef.current ||
       parentClearRiskRef.current ||
-      checkingWalkedIn
+      checkingWalkedIn ||
+      gate.getPendingIntent() !== null
     ) {
       return;
     }
@@ -843,267 +871,208 @@ export function DoorwayScreen({
     }
 
     const attemptStep = step;
-    const attemptRev = textRevisionRef.current;
-    const attemptRehearseReqId = rehearseReqIdRef.current;
-    const attemptParentReqId = parentReqIdRef.current;
-    const attemptReqId = ++walkedInReqIdRef.current;
-    if (walkedInAbortRef.current) {
-      walkedInAbortRef.current.abort();
-    }
-    const abortController = new AbortController();
-    walkedInAbortRef.current = abortController;
     const appToken = onBeginCompletion?.();
-
-    const isStillCurrent = (allowInFlight = false): boolean =>
-      mountedRef.current &&
-      !abortController.signal.aborted &&
-      walkedInReqIdRef.current === attemptReqId &&
-      stepRef.current === attemptStep &&
-      textRevisionRef.current === attemptRev &&
-      rehearseReqIdRef.current === attemptRehearseReqId &&
-      parentReqIdRef.current === attemptParentReqId &&
-      (allowInFlight ||
-        (!busyRef.current &&
-          !parentBusyRef.current &&
-          !rehearseInFlightRef.current &&
-          !parentInFlightRef.current)) &&
-      !safetyOpenRef.current &&
-      !showCheckInRef.current &&
-      !rehearseAbuseRef.current &&
-      !parentAbuseRef.current &&
-      !rehearseClearRiskRef.current &&
-      !parentClearRiskRef.current &&
-      (attemptStep !== 'parent' || parentSafeRef.current === 'yes');
+    const intent = gate.beginCompletion(attemptStep, appToken);
+    if (!intent) return;
 
     let setBusyFlag = false;
     const markChecking = () => {
-      if (!setBusyFlag) {
+      if (!setBusyFlag && mountedRef.current && gate.isIntentActive(intent)) {
         setBusyFlag = true;
         setCheckingWalkedIn(true);
       }
     };
 
-    try {
-      // Wait for any in-flight Try or translation for this screen before running completion checks.
-      let waitedRisk: GateRisk = 'none';
-      let waitedText: string | null = null;
-      const waitedSource: 'rehearse' | 'parent' = attemptStep === 'parent' ? 'parent' : 'rehearse';
-      while (
-        (attemptStep === 'parent' ? parentInFlightRef.current : rehearseInFlightRef.current) !== null
-      ) {
-        const inFlight =
-          attemptStep === 'parent' ? parentInFlightRef.current : rehearseInFlightRef.current;
-        if (!inFlight) break;
-        markChecking();
-        const settledRisk = await inFlight.promise;
-        const nextWorst = worstRisk(waitedRisk, settledRisk);
-        if (nextWorst !== waitedRisk) {
-          waitedRisk = nextWorst;
-          waitedText = inFlight.text;
-        }
-        if (!isStillCurrent(true)) {
-          return;
-        }
-      }
-
-      if (!isStillCurrent(false)) {
-        return;
-      }
-
-      if (waitedRisk === 'clear') {
-        triggerSafetySheet(waitedSource);
-        return;
-      }
-      if (waitedRisk === 'abuse') {
-        if (waitedSource === 'parent') triggerParentAbuse();
-        else triggerRehearseAbuse();
-        return;
-      }
-      if (waitedRisk === 'ambiguous' && waitedText) {
-        const ack =
-          waitedSource === 'parent'
-            ? safeParentDraftAck === waitedText
-            : waitedText === safeDraftAck || safeTurnsAckRef.current.has(waitedText);
-        if (!ack) {
-          if (waitedSource === 'parent') {
-            setParentResult(null);
-            setParentLang(null);
-            setCopied(false);
-          }
-          openCheckIn(waitedSource, waitedText);
-          return;
-        }
-      }
-
-      // Parent draft (any mode once the student said it is safe to tell them).
+    const buildRequiredTexts = (): RequiredTextCheck[] => {
+      const list: RequiredTextCheck[] = [];
       if (attemptStep === 'parent') {
-        const currentText = parentDraft.trim();
+        const currentText = parentDraftValRef.current.trim();
         const isPresetSample = PARENT_SAMPLES.some((s) => s.en === currentText);
         if (currentText && !isPresetSample) {
-          const isAckSafe = safeParentDraftAck === currentText;
-          const localRisk = checkParentDraftRisk(currentText);
-          const known = worstRisk(
-            draftVerdictsRef.current.get(currentText) ?? 'none',
-            getServerVerdict(currentText) ?? 'none',
-          );
-          let worst = worstRisk(localRisk, known);
-          if (worst === 'clear') {
-            triggerSafetySheet('parent');
-            return;
-          }
-          if (worst === 'abuse') {
-            triggerParentAbuse();
-            return;
-          }
-          if (worst === 'ambiguous' && !isAckSafe) {
-            setParentResult(null);
-            setParentLang(null);
-            setCopied(false);
-            openCheckIn('parent', currentText);
-            return;
-          }
+          list.push({
+            field: 'parent',
+            text: currentText,
+            localRisk: checkParentDraftRisk(currentText),
+            externalServerVerdict: getServerVerdict(currentText),
+            externalVerified: hasServerVerdict(currentText),
+          });
+        }
+        return list;
+      }
 
-          if (!hasServerVerdict(currentText)) {
-            markChecking();
-            const res = await checkTextRisk(currentText, {
+      const seen = new Set<string>();
+      const currentDraft = draftRef.current.trim();
+      if (currentDraft) {
+        seen.add(currentDraft);
+        list.push({
+          field: 'rehearse',
+          text: currentDraft,
+          localRisk: checkParentDraftRisk(currentDraft),
+          externalServerVerdict: getServerVerdict(currentDraft),
+          externalVerified: hasServerVerdict(currentDraft),
+        });
+      }
+      for (const turn of turnsRef.current) {
+        const trimmedTurn = turn.user.trim();
+        if (trimmedTurn && !seen.has(trimmedTurn)) {
+          seen.add(trimmedTurn);
+          list.push({
+            field: 'rehearse',
+            text: trimmedTurn,
+            isTurn: true,
+            localRisk: checkParentDraftRisk(trimmedTurn),
+            externalServerVerdict: getServerVerdict(trimmedTurn),
+            externalVerified: hasServerVerdict(trimmedTurn),
+          });
+        }
+      }
+      const custom =
+        customLineRef.current && customLineRef.current.step === attemptStep
+          ? customLineRef.current.text.trim()
+          : '';
+      if (custom && !seen.has(custom)) {
+        seen.add(custom);
+        list.push({
+          field: 'rehearse',
+          text: custom,
+          isTurn: true,
+          localRisk: checkParentDraftRisk(custom),
+          externalServerVerdict: getServerVerdict(custom),
+          externalVerified: hasServerVerdict(custom),
+        });
+      }
+      return list;
+    };
+
+    const makeContext = (requiredTexts: RequiredTextCheck[]): CelebrationContext => ({
+      mounted: mountedRef.current,
+      step: stepRef.current,
+      safetyOpen: safetyOpenRef.current,
+      checkInOpen: showCheckInRef.current,
+      abuseOpen: rehearseAbuseRef.current || parentAbuseRef.current,
+      clearRiskOpen: rehearseClearRiskRef.current || parentClearRiskRef.current,
+      parentSafe: parentSafeRef.current,
+      requiredTexts,
+    });
+
+    const handleEscalation = (esc: {
+      risk: 'clear' | 'abuse' | 'ambiguous';
+      field: GateField;
+      text: string;
+    }) => {
+      if (esc.risk === 'clear') {
+        triggerSafetySheet(esc.field);
+      } else if (esc.risk === 'abuse') {
+        if (esc.field === 'parent') triggerParentAbuse();
+        else triggerRehearseAbuse();
+      } else if (esc.risk === 'ambiguous') {
+        if (esc.field === 'parent') {
+          setParentResult(null);
+          setParentLang(null);
+          setCopied(false);
+        }
+        openCheckIn(esc.field, esc.text);
+      }
+    };
+
+    try {
+      // Wait for ALL in-flight requests (Try, every overlapping translation, etc.)
+      // for the current revision before making any decision.
+      if (gate.getCurrentInFlight().length > 0) {
+        markChecking();
+        const stillActive = await gate.waitForInFlight(intent);
+        if (!stillActive || !mountedRef.current) return;
+      }
+
+      let requiredTexts = buildRequiredTexts();
+      let decision = gate.canCelebrate(intent, makeContext(requiredTexts));
+      if (!decision.ok && decision.escalate) {
+        handleEscalation(decision.escalate);
+        return;
+      }
+
+      if (!decision.ok && decision.reason === 'unverified') {
+        const toCheck = requiredTexts.filter((item) => !gate.isTextVerified(item));
+        for (const item of toCheck) {
+          if (!gate.isIntentActive(intent) || !mountedRef.current) return;
+          markChecking();
+          const isAckSafe = gate.isSafeAcked(item.field, item.text, {
+            allowTurnAck: item.isTurn,
+          });
+          const abortController = new AbortController();
+          const checkReq = gate.startRequest({
+            field: item.field,
+            kind: 'check',
+            revision: intent.revisions[item.field],
+            text: item.text,
+            abortController,
+          });
+          let res: { risk: GateRisk; failed: boolean } = { risk: 'ambiguous', failed: true };
+          let outcome: ReturnType<DoorwayGate['settleRequest']> | null = null;
+          try {
+            res = await checkTextRisk(item.text, {
               demo: demoMode,
               allowAmbiguous: isAckSafe,
               signal: abortController.signal,
             });
-            if (!isStillCurrent(false)) {
-              return;
-            }
-            worst = worstRisk(
-              worst,
-              worstRisk(res.risk, getServerVerdict(currentText) ?? 'none'),
-            );
-            if (worst === 'clear') {
-              recordDraftVerdict(currentText, 'clear');
-              triggerSafetySheet('parent');
-              return;
-            }
-            if (worst === 'abuse') {
-              recordDraftVerdict(currentText, 'abuse');
-              triggerParentAbuse();
-              return;
-            }
-            if (worst === 'ambiguous' && !isAckSafe) {
-              if (!res.failed) recordDraftVerdict(currentText, 'ambiguous');
-              setParentResult(null);
-              setParentLang(null);
-              setCopied(false);
-              openCheckIn('parent', currentText);
-              return;
-            }
+          } finally {
+            const aborted = abortController.signal.aborted;
+            outcome = gate.settleRequest(checkReq, res.risk, {
+              verified: !res.failed && !aborted,
+              failed: res.failed,
+              aborted,
+            });
+          }
+
+          if (!mountedRef.current || outcome.staleSession) return;
+          if (outcome.shouldEscalate) {
+            handleEscalation({
+              risk: outcome.shouldEscalate,
+              field: item.field,
+              text: item.text,
+            });
+            return;
+          }
+          if (!gate.isIntentActive(intent)) return;
+
+          if (res.failed && isAckSafe) {
+            gate.markAckCheckCompleted(intent, item.field, item.text);
+          }
+
+          requiredTexts = buildRequiredTexts();
+          decision = gate.canCelebrate(intent, makeContext(requiredTexts));
+          if (!decision.ok && decision.escalate) {
+            handleEscalation(decision.escalate);
+            return;
           }
         }
       }
 
-      // Everything the student typed on this screen: the unsent rehearsal line,
-      // earlier rehearsal turns, and their own opening line.
-      const typed = Array.from(
-        new Set(
-          [
-            draft,
-            ...turns.map((t) => t.user),
-            customLine && customLine.step === attemptStep ? customLine.text : '',
-          ]
-            .map((t) => t.trim())
-            .filter(Boolean),
-        ),
-      );
-
-      const isRehearseAckSafe = (text: string) =>
-        text === safeDraftAck || safeTurnsAckRef.current.has(text);
-
-      for (const text of typed) {
-        const known = worstRisk(
-          classify(text),
-          worstRisk(
-            draftVerdictsRef.current.get(text) ?? 'none',
-            getServerVerdict(text) ?? 'none',
-          ),
-        );
-        if (known === 'clear') {
-          triggerSafetySheet('rehearse');
-          return;
-        }
-      }
-      for (const text of typed) {
-        const known = worstRisk(
-          hasAbuseCue(text) ? 'abuse' : 'none',
-          worstRisk(
-            draftVerdictsRef.current.get(text) ?? 'none',
-            getServerVerdict(text) ?? 'none',
-          ),
-        );
-        if (known === 'abuse') {
-          triggerRehearseAbuse();
-          return;
-        }
-      }
-      for (const text of typed) {
-        const known = worstRisk(
-          classify(text),
-          worstRisk(
-            draftVerdictsRef.current.get(text) ?? 'none',
-            getServerVerdict(text) ?? 'none',
-          ),
-        );
-        if (known === 'ambiguous' && !isRehearseAckSafe(text)) {
-          openCheckIn('rehearse', text);
-          return;
-        }
-      }
-
-      const unverified = typed.filter((t) => !hasServerVerdict(t));
-      if (unverified.length > 0) {
+      // Final structural gate check: zero in-flight requests and all invariants satisfied.
+      if (gate.getCurrentInFlight().length > 0) {
         markChecking();
-        for (const text of unverified) {
-          const isAckSafe = isRehearseAckSafe(text);
-          const res = await checkTextRisk(text, {
-            demo: demoMode,
-            allowAmbiguous: isAckSafe,
-            signal: abortController.signal,
-          });
-          if (!isStillCurrent(false)) {
-            return;
-          }
-          const worst = worstRisk(res.risk, getServerVerdict(text) ?? 'none');
-          if (worst === 'clear') {
-            recordDraftVerdict(text, 'clear');
-            triggerSafetySheet('rehearse');
-            return;
-          }
-          if (worst === 'abuse') {
-            recordDraftVerdict(text, 'abuse');
-            triggerRehearseAbuse();
-            return;
-          }
-          if (worst === 'ambiguous' && !isAckSafe) {
-            if (!res.failed) recordDraftVerdict(text, 'ambiguous');
-            openCheckIn('rehearse', text);
-            return;
-          }
-        }
+        const stillActive = await gate.waitForInFlight(intent);
+        if (!stillActive || !mountedRef.current) return;
       }
 
-      if (!isStillCurrent(false)) {
+      requiredTexts = buildRequiredTexts();
+      decision = gate.canCelebrate(intent, makeContext(requiredTexts));
+      if (!decision.ok) {
+        if (decision.escalate) {
+          handleEscalation(decision.escalate);
+        }
         return;
       }
-      if (walkedInAbortRef.current === abortController) {
-        walkedInAbortRef.current = null;
-      }
+
+      if (!gate.consumeIntent(intent)) return;
       unlockAudio();
-      onWalkedIn({ token: appToken, step: attemptStep });
+      onWalkedIn({ token: intent.appToken, step: intent.step });
     } finally {
-      if (walkedInReqIdRef.current === attemptReqId && mountedRef.current) {
-        if (walkedInAbortRef.current === abortController) {
-          walkedInAbortRef.current = null;
-        }
-        if (setBusyFlag) {
-          setCheckingWalkedIn(false);
-        }
+      if (mountedRef.current && gate.getPendingIntent()?.token === intent.token) {
+        gate.cancelIntent();
+      }
+      if (mountedRef.current && setBusyFlag) {
+        setCheckingWalkedIn(false);
       }
     }
   };
@@ -1117,14 +1086,21 @@ export function DoorwayScreen({
     (step !== 'parent' || (parentSafe === 'yes' && !parentAbuse && !parentClearRisk));
 
   return (
-    <section className="screen-body is-spaced door-screen" aria-label={copy.title}>
+    <section
+      ref={screenRef}
+      className="screen-body is-spaced door-screen"
+      aria-label={copy.title}
+    >
       <div className="screen-head">
         <div className="mode-toggle" role="group" aria-label="Company mode">
           <button
             type="button"
             className="mode-btn"
             aria-pressed={!solo}
-            onClick={() => onChangeSolo(false)}
+            onClick={() => {
+              cancelPendingIntent();
+              onChangeSolo(false);
+            }}
           >
             {!solo && <span className="check-glyph" aria-hidden="true">&#10003;</span>}
             Together
@@ -1133,7 +1109,10 @@ export function DoorwayScreen({
             type="button"
             className="mode-btn"
             aria-pressed={solo}
-            onClick={() => onChangeSolo(true)}
+            onClick={() => {
+              cancelPendingIntent();
+              onChangeSolo(true);
+            }}
           >
             {solo && <span className="check-glyph" aria-hidden="true">&#10003;</span>}
             On my own
@@ -1162,7 +1141,10 @@ export function DoorwayScreen({
         <div className="door-content-stack">
           {showCheckIn ? (
             <AmbiguousCheckIn
-              onOpenSafety={onOpenSafety}
+              onOpenSafety={() => {
+                cancelPendingIntent();
+                onOpenSafety();
+              }}
               onDismiss={handleDismissCheckIn}
             />
           ) : showAbuseCard ? (
@@ -1336,7 +1318,13 @@ export function DoorwayScreen({
                           className="text-area"
                           rows={3}
                           value={parentDraft}
+                          onBeforeInput={() => cancelPendingIntent()}
+                          onInput={() => cancelPendingIntent()}
+                          onCompositionStart={() => cancelPendingIntent()}
+                          onCompositionUpdate={() => cancelPendingIntent()}
+                          onCompositionEnd={() => cancelPendingIntent()}
                           onPaste={handleParentPaste}
+                          onDrop={handleParentDrop}
                           onChange={handleParentDraftChange}
                         />
                         {parentTooLong && (
@@ -1525,7 +1513,13 @@ export function DoorwayScreen({
                             className="text-input"
                             placeholder={copy.rehearsePlaceholder}
                             value={draft}
+                            onBeforeInput={() => cancelPendingIntent()}
+                            onInput={() => cancelPendingIntent()}
+                            onCompositionStart={() => cancelPendingIntent()}
+                            onCompositionUpdate={() => cancelPendingIntent()}
+                            onCompositionEnd={() => cancelPendingIntent()}
                             onPaste={handleRehearsePaste}
+                            onDrop={handleRehearseDrop}
                             onChange={handleRehearseChange}
                             aria-label="Try your first line"
                           />
@@ -1576,10 +1570,15 @@ export function DoorwayScreen({
                         type="button"
                         className="btn btn-mint btn-sm"
                         onClick={() => {
-                          textRevisionRef.current += 1;
-                          cancelWalkedIn();
-                          const opening = turns[0];
-                          if (opening) setCustomLine({ step, text: opening.user });
+                          const gate = ensureGateSession();
+                          gate.bumpRevision('rehearse');
+                          cancelPendingIntent();
+                          const opening = turnsRef.current[0];
+                          if (opening) {
+                            const nextCustom = { step, text: opening.user };
+                            customLineRef.current = nextCustom;
+                            setCustomLine(nextCustom);
+                          }
                           setDrawerOpen(false);
                         }}
                       >

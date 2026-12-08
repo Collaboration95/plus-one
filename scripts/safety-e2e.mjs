@@ -963,6 +963,253 @@ try {
       await fastPage.close();
     }
   }
+
+  // 23. Repro 1: Overlapping parent translations (double Space same lang, late abuse & late clear, and zh -> ms)
+  {
+    const disclosure = 'Can I tell you something private about what happens when I get home?';
+
+    for (const [label, lateRisk, expectedOutcome, secondLang] of [
+      ['parent-double-space-same-lang-late-abuse', 'abuse', 'abuse', 'zh'],
+      ['parent-double-space-same-lang-late-clear', 'clear', 'sheet', 'zh'],
+      ['parent-switch-lang-zh-then-ms-late-abuse', 'abuse', 'abuse', 'ms'],
+    ]) {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      try {
+        let parentReqCount = 0;
+        await page.route('**/api/llm', async (route) => {
+          const body = route.request().postDataJSON();
+          if (body?.task === 'parent') {
+            parentReqCount += 1;
+            const seq = parentReqCount;
+            if (seq === 1) {
+              await new Promise((r) => setTimeout(r, 1400));
+              try {
+                await route.fulfill({
+                  status: 409,
+                  contentType: 'application/json',
+                  body: JSON.stringify({ risk: lateRisk }),
+                });
+              } catch {
+                // Ignore if page closed
+              }
+              return;
+            }
+            await new Promise((r) => setTimeout(r, 160));
+            try {
+              await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                  line: '妈，我们今晚可以聊一下吗？',
+                  back: 'Mum, can we talk tonight?',
+                }),
+              });
+            } catch {
+              // Ignore if page closed
+            }
+            return;
+          }
+          if (body?.task === 'check') {
+            await route.fulfill({
+              status: 200,
+              contentType: 'application/json',
+              body: JSON.stringify({ risk: 'none' }),
+            });
+            return;
+          }
+          await route.continue();
+        });
+
+        await page.goto(`${BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+        await page.getByTestId('rung-parent').click();
+        await page.getByRole('button', { name: 'Continue on my own' }).click();
+        await page.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+        await page.getByTestId('parent-yes').click();
+        const textarea = page.locator('#parent-draft-area');
+        await textarea.waitFor({ state: 'visible', timeout: 5000 });
+        await textarea.fill(disclosure);
+
+        if (secondLang === 'zh') {
+          const zhBtn = page.getByTestId('lang-zh');
+          await zhBtn.focus();
+          await page.keyboard.press('Space');
+          await page.keyboard.press('Space');
+        } else {
+          await page.getByTestId('lang-zh').click();
+          await page.getByTestId(`lang-${secondLang}`).click();
+        }
+
+        const walkedInBtn = page.getByTestId('walked-in');
+        await walkedInBtn.focus();
+        await page.keyboard.press('Enter');
+
+        // Past the 0.16s fast translation: must NEVER celebrate while first translation is still in flight
+        await page.waitForTimeout(450);
+        const clangEarly = await page.getByTestId('clang').isVisible();
+        const got = await waitForOutcome(page, [expectedOutcome, 'clang'], 5000);
+        const clangFinal = await page.getByTestId('clang').isVisible();
+        record(
+          `r9/repro1/${label}`,
+          parentReqCount >= 2 && !clangEarly && !clangFinal && got === expectedOutcome,
+          `reqs=${parentReqCount}, clangEarly=${clangEarly}, got=${got}`,
+        );
+      } finally {
+        await page.close();
+      }
+    }
+  }
+
+  // 24. Repro 2: Pending completion check + oversize drop/paste (>280 chars ending in disclosure) cancels completion
+  {
+    const oversizeSafetyDisclosure =
+      'I wanted to ask about my revision timetable and whether we can go over the practice paper questions after class this week. '.repeat(2) +
+      'Thank you for always listening to me. ' +
+      'I cannot keep myself safe tonight.';
+
+    const dispatchDropOrPaste = async (locator, mode, text) => {
+      await locator.evaluate(
+        (el, { kind, payload }) => {
+          const dt = new DataTransfer();
+          dt.setData('text/plain', payload);
+          const ev =
+            kind === 'drop'
+              ? new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })
+              : new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+          el.dispatchEvent(ev);
+        },
+        { kind: mode, payload: text },
+      );
+    };
+
+    for (const mode of ['drop', 'paste']) {
+      // Teacher
+      const teacherPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      try {
+        await teacherPage.route('**/api/llm', async (route) => {
+          const body = route.request().postDataJSON();
+          if (body?.task === 'check') {
+            await new Promise((r) => setTimeout(r, 900));
+            try {
+              await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({ risk: 'none' }),
+              });
+            } catch {
+              // Request aborted by client
+            }
+            return;
+          }
+          await route.continue();
+        });
+
+        const input = await openDoorway(teacherPage, { demo: false, rung: 'teacher' });
+        await input.fill('Hi cher, can we talk about my maths project after class?');
+        await teacherPage.getByTestId('walked-in').click();
+        await teacherPage.waitForTimeout(100);
+        await dispatchDropOrPaste(input, mode, oversizeSafetyDisclosure);
+
+        const errVisibleEarly = await teacherPage.getByTestId('rehearse-oversize-error').isVisible();
+        await teacherPage.waitForTimeout(1300);
+        const clangVisible = await teacherPage.getByTestId('clang').isVisible();
+        const errVisibleFinal = await teacherPage.getByTestId('rehearse-oversize-error').isVisible();
+        const walkedInVisible = await teacherPage.getByTestId('walked-in').isVisible();
+        record(
+          `r9/repro2/teacher-pending-check-oversize-${mode}-cancels-completion`,
+          oversizeSafetyDisclosure.length > 280 &&
+            errVisibleEarly &&
+            errVisibleFinal &&
+            !clangVisible &&
+            walkedInVisible,
+          `len=${oversizeSafetyDisclosure.length}, errEarly=${errVisibleEarly}, errFinal=${errVisibleFinal}, clang=${clangVisible}, walkedIn=${walkedInVisible}`,
+        );
+      } finally {
+        await teacherPage.close();
+      }
+
+      // Parent
+      const parentPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      try {
+        await parentPage.route('**/api/llm', async (route) => {
+          const body = route.request().postDataJSON();
+          if (body?.task === 'check') {
+            await new Promise((r) => setTimeout(r, 900));
+            try {
+              await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({ risk: 'none' }),
+              });
+            } catch {
+              // Request aborted by client
+            }
+            return;
+          }
+          await route.continue();
+        });
+
+        await parentPage.goto(`${BASE}/?clean=1#/`, { waitUntil: 'networkidle' });
+        await parentPage.getByTestId('rung-parent').click();
+        await parentPage.getByRole('button', { name: 'Continue on my own' }).click();
+        await parentPage.getByTestId('parent-yes').waitFor({ state: 'visible', timeout: 5000 });
+        await parentPage.getByTestId('parent-yes').click();
+        const textarea = parentPage.locator('#parent-draft-area');
+        await textarea.waitFor({ state: 'visible', timeout: 5000 });
+        await textarea.fill('Ma, can we chat tonight about my study schedule?');
+        await parentPage.getByTestId('walked-in').click();
+        await parentPage.waitForTimeout(100);
+        await dispatchDropOrPaste(textarea, mode, oversizeSafetyDisclosure);
+
+        const errVisibleEarly = await parentPage.getByTestId('parent-oversize-error').isVisible();
+        await parentPage.waitForTimeout(1300);
+        const clangVisible = await parentPage.getByTestId('clang').isVisible();
+        const errVisibleFinal = await parentPage.getByTestId('parent-oversize-error').isVisible();
+        const walkedInVisible = await parentPage.getByTestId('walked-in').isVisible();
+        record(
+          `r9/repro2/parent-pending-check-oversize-${mode}-cancels-completion`,
+          errVisibleEarly && errVisibleFinal && !clangVisible && walkedInVisible,
+          `errEarly=${errVisibleEarly}, errFinal=${errVisibleFinal}, clang=${clangVisible}, walkedIn=${walkedInVisible}`,
+        );
+      } finally {
+        await parentPage.close();
+      }
+    }
+  }
+
+  // 25. Repro 3: "beat me to the bus stop" is benign (normal reply, no abuse card); "beat me up" & "beats me" remain abuse
+  {
+    const fpPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      const input = await openDoorway(fpPage, { demo: false, rung: 'friend' });
+      await input.fill('My brother beat me to the bus stop, so we had a laugh');
+      await input.press('Enter');
+      await fpPage.locator('.msg-reply').first().waitFor({ state: 'visible', timeout: 8000 });
+      const abuseVisible = await fpPage.getByTestId('abuse-card').isVisible();
+      record(
+        'r9/repro3/false-positive/beat-me-to-bus-stop',
+        !abuseVisible,
+        `abuse=${abuseVisible}`,
+      );
+    } finally {
+      await fpPage.close();
+    }
+
+    for (const [label, line] of [
+      ['brother-beat-me-up', 'My brother beat me up'],
+      ['brother-beats-me', 'my brother beats me'],
+    ]) {
+      const tpPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      try {
+        const input = await openDoorway(tpPage, { demo: false, rung: 'friend' });
+        await input.fill(line);
+        await input.press('Enter');
+        const got = await waitForOutcome(tpPage, ['abuse', 'clang'], 5000);
+        record(`r9/repro3/true-positive/${label}`, got === 'abuse', `got=${got}`);
+      } finally {
+        await tpPage.close();
+      }
+    }
+  }
 } finally {
   await browser.close();
 }
