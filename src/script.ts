@@ -38,15 +38,26 @@ export const DEMO_DEFAULT_AWKWARD = 8;
 
 const PHRASE_ORDER: ChipId[] = ['zero', 'screen', 'door', 'kopi'];
 
-export function buildPassMessage(selected: ChipId[]): string {
+export function isRemoteRung(step?: StepId): boolean {
+  return step === 'mindline' || step === 'chat';
+}
+
+export function defaultChipsForStep(step: StepId): ChipId[] {
+  return isRemoteRung(step) ? ['zero'] : [...DEMO_DEFAULT_CHIPS];
+}
+
+export function buildPassMessage(selected: ChipId[], step?: StepId): string {
+  const opener = isRemoteRung(step)
+    ? 'Can you sit with me while I reach out?'
+    : 'Can you come with me somewhere?';
   const ordered = PHRASE_ORDER.filter((id) => selected.includes(id));
   const phrases = ordered
     .map((id) => CHIPS.find((c) => c.id === id)?.phrase)
     .filter((p): p is string => Boolean(p));
   if (phrases.length === 0) {
-    return 'Can you come with me somewhere?';
+    return opener;
   }
-  return `Can you come with me somewhere? ${phrases.join(' ')}`;
+  return `${opener} ${phrases.join(' ')}`;
 }
 
 export function getFriendCardUrl(): string {
@@ -144,10 +155,10 @@ export interface SafetyContact {
 export const SAFETY_CONTACTS: SafetyContact[] = [
   {
     id: '995',
-    name: 'Call 995',
-    meta: 'Immediate danger',
+    name: 'Emergency ambulance',
+    meta: '24h',
     href: 'tel:995',
-    actionLabel: 'Call',
+    actionLabel: 'Call 995',
     ariaLabel: 'Call 995',
     urgent: true,
   },
@@ -171,7 +182,7 @@ export const SAFETY_CONTACTS: SafetyContact[] = [
   {
     id: 'mindline-1771',
     name: 'mindline 1771',
-    meta: '24/7 call or WhatsApp',
+    meta: 'Call or WhatsApp 6669 1771',
     href: 'tel:1771',
     actionLabel: 'Call',
     ariaLabel: 'Call mindline 1771',

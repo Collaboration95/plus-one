@@ -1,7 +1,8 @@
 :root {
   --cream: #FFF8EC;
   --cream-well: #F4E8D1;
-  --ink: #2B2350;
+  --ink: #29214E;
+  --ink-on-terracotta: #29214E;
   --ink-muted: #51487A;
   --terracotta: #E0703A;
   --terracotta-hover: #EA7E4B;
@@ -174,7 +175,7 @@ summary:focus-visible,
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 12px 20px 12px;
+  padding: 12px 20px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -194,6 +195,10 @@ summary:focus-visible,
   text-align: center;
 }
 
+.screen-head.pass-edit-head {
+  gap: 2px;
+}
+
 .screen-title {
   font-family: var(--font-display);
   font-size: 25px;
@@ -205,6 +210,7 @@ summary:focus-visible,
 
 .urgent-link {
   min-height: 44px;
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -232,11 +238,9 @@ summary:focus-visible,
 .status-pill {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--ink);
-  background: var(--mint);
-  border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  padding: 4px 14px;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+  line-height: 1.2;
 }
 
 .screen-center {
@@ -318,7 +322,7 @@ summary:focus-visible,
 
 .btn-primary {
   background: var(--terracotta);
-  color: var(--ink);
+  color: var(--ink-on-terracotta);
 }
 
 .btn-primary:hover {
@@ -423,7 +427,7 @@ summary:focus-visible,
 
 .rung[aria-pressed='true'] {
   background: var(--terracotta);
-  color: var(--ink);
+  color: var(--ink-on-terracotta);
   font-weight: 600;
   box-shadow: 0 3px 0 var(--ink);
 }
@@ -602,7 +606,7 @@ summary:focus-visible,
 
 .chip[aria-pressed='true'] {
   background: var(--terracotta);
-  color: var(--ink);
+  color: var(--ink-on-terracotta);
   box-shadow: 0 2px 0 var(--ink);
 }
 
@@ -635,7 +639,7 @@ summary:focus-visible,
   border-radius: 10px;
   border: 2.5px solid var(--ink);
   background: var(--terracotta);
-  color: var(--ink);
+  color: var(--ink-on-terracotta);
   font-size: 14px;
   font-weight: 700;
   display: grid;
@@ -717,6 +721,12 @@ summary:focus-visible,
   flex-direction: column;
   gap: 10px;
   align-items: center;
+}
+
+.actions-stack.pass-sent-actions {
+  margin-top: 4px;
+  padding-top: 0;
+  gap: 10px;
 }
 
 /* Chat bubble (cross-tab sync) */
@@ -849,7 +859,7 @@ summary:focus-visible,
 
 .mode-btn[aria-pressed='true'] {
   background: var(--terracotta);
-  color: var(--ink);
+  color: var(--ink-on-terracotta);
 }
 
 .door-kicker {
@@ -1036,7 +1046,7 @@ summary:focus-visible,
 
 .rating-btn[aria-pressed='true'] {
   background: var(--terracotta);
-  color: var(--ink);
+  color: var(--ink-on-terracotta);
   box-shadow: 0 2px 0 var(--ink);
 }
 
@@ -1096,10 +1106,10 @@ summary:focus-visible,
   background: var(--safety-bg);
   border: 3px solid var(--safety-border);
   border-radius: 20px;
-  padding: 14px;
+  padding: 10px 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .checkin-head {
@@ -1114,6 +1124,46 @@ summary:focus-visible,
   line-height: 1.2;
   color: var(--ink);
   border-radius: 8px;
+}
+
+.checkin-card .safety-list {
+  gap: 6px;
+}
+
+.checkin-card .safety-row {
+  border-width: 2.5px;
+  border-radius: 14px;
+  padding: 6px 10px;
+  flex-wrap: nowrap;
+}
+
+.checkin-card .safety-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.checkin-card .safety-name {
+  font-size: 14.5px;
+}
+
+.checkin-card .safety-meta {
+  font-size: 12px;
+}
+
+.checkin-card .safety-action-link {
+  min-height: 44px;
+  min-width: 50px;
+  padding: 0 9px;
+  font-size: 13px;
+  border-radius: 12px;
+}
+
+@media (max-width: 340px) {
+  .checkin-card .safety-row,
+  .safety-row {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
 }
 
 /* Safety sheet overlay */
@@ -1164,6 +1214,7 @@ summary:focus-visible,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
 }
 

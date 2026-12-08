@@ -71,7 +71,7 @@ export function ChooseStepScreen({
           min={1}
           max={10}
           value={awkward ?? 5}
-          aria-valuetext={awkward === null ? 'Not rated yet' : `${awkward} out of 10`}
+          aria-valuetext={awkward === null ? 'Not rated' : `${awkward} out of 10`}
           onChange={(e) => onChangeAwkward(Number(e.target.value))}
           onClick={(e) => {
             if (awkward === null) {
