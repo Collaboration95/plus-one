@@ -15,8 +15,8 @@ const SCRIPTED_REHEARSE: Record<StepId, readonly [string, string]> = {
     "Thanks for telling me. You don't have to carry this alone, okay?",
   ],
   teacher: [
-    "Sure, come in. What's up?",
-    "Thanks for telling me. Let's find a time to talk properly.",
+    "Of course. What would you like to talk about?",
+    "Thanks for telling me. Let's find a time today.",
   ],
   counsellor: [
     "Hi, thanks for reaching out. What's been on your mind lately?",

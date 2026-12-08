@@ -143,11 +143,11 @@ test('client treats server 409 with risk as that risk', async () => {
 });
 
 test('rehearsal turn indexing: turn 1 opens and turn 2 follows up for teacher in demo mode', async () => {
-  assert.equal(scriptedReply('teacher', 0), "Sure, come in. What's up?");
-  assert.equal(scriptedReply('teacher', 1), "Sure, come in. What's up?");
+  assert.equal(scriptedReply('teacher', 0), "Of course. What would you like to talk about?");
+  assert.equal(scriptedReply('teacher', 1), "Of course. What would you like to talk about?");
   assert.equal(
     scriptedReply('teacher', 2),
-    "Thanks for telling me. Let's find a time to talk properly.",
+    "Thanks for telling me. Let's find a time today.",
   );
 
   const originalLocation = globalThis.location;
@@ -159,11 +159,11 @@ test('rehearsal turn indexing: turn 1 opens and turn 2 follows up for teacher in
 
   try {
     const t1 = await rehearseReply('teacher', 'Hi cher, got a minute?', 1);
-    assert.deepEqual(t1, { reply: "Sure, come in. What's up?", risk: 'none' });
+    assert.deepEqual(t1, { reply: "Of course. What would you like to talk about?", risk: 'none' });
 
     const t2 = await rehearseReply('teacher', "I've been really stressed lately.", 2);
     assert.deepEqual(t2, {
-      reply: "Thanks for telling me. Let's find a time to talk properly.",
+      reply: "Thanks for telling me. Let's find a time today.",
       risk: 'none',
     });
   } finally {
