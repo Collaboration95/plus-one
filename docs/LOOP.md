@@ -17,3 +17,4 @@
 - 2026-12-08 22:40 · R3 merged (S, R, UC, UA, UB) · 289 tests · shots + 6-beat stage-shots ✓ · MILESTONE DEPLOY live main@a98f219 (healthz ok, live AI 200, zh abuse 409) · slides thread pinged · R3 eval started (Sol, Astra, judges on local).
 - 2026-12-08 22:47 · safety hotfix: Mandarin past-tense abuse (Astra R3 blocker) · 290 tests · deployed (safety exception to milestone rule) · live zh check 409.
 - 2026-12-08 22:50 · R3 eval: panel 8.56 · R4 start: S4 safety+doorway, UA4 requester+clang, UB4 Stage; lead fixed docs (architecture wraps, hero, minors line) · deck factual notes sent to slides thread.
+- 2026-12-08 22:50 · slides thread confirmed deck fixes (4aaf43f): NPHS wording, 290 tests, door beat on slide 5 · awaiting 06:30 freeze ping (send final test count).
