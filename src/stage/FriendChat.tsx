@@ -1,10 +1,21 @@
-import { FRIEND_REPLIES } from '../script';
+import { useEffect, useState } from 'react';
+import { subscribeEvents } from '../store';
+import { MiloMoment } from './MiloMoment';
 import './stage.css';
+
+const CHAT_REPLIES = {
+  yes: 'I can come. Where should we meet?',
+  no: "I can't come today.",
+} as const;
+
+// Persists across card open/close within a single iframe load; resets on iframe reload or new pass
+let sessionWalkedIn = false;
 
 interface FriendChatProps {
   incomingPass: boolean;
   passMessage: string;
   replyChoice: boolean | null;
+  walkedIn?: boolean;
   onOpenCard: () => void;
 }
 
@@ -12,8 +23,25 @@ export function FriendChat({
   incomingPass,
   passMessage,
   replyChoice,
+  walkedIn: walkedInProp,
   onOpenCard,
 }: FriendChatProps) {
+  const [walkedInState, setWalkedInState] = useState<boolean>(() => sessionWalkedIn);
+
+  useEffect(() => {
+    return subscribeEvents((ev) => {
+      if (ev.type === 'walked-in') {
+        sessionWalkedIn = true;
+        setWalkedInState(true);
+      } else if (ev.type === 'pass-sent') {
+        sessionWalkedIn = false;
+        setWalkedInState(false);
+      }
+    });
+  }, []);
+
+  const showClangMoment = (walkedInProp ?? walkedInState) && replyChoice !== false;
+
   return (
     <div className="friend-chat" data-testid="friend-chat">
       <header className="friend-chat-header">
@@ -71,9 +99,28 @@ export function FriendChat({
             data-testid="friend-outgoing-reply"
           >
             <p className="friend-chat-text">
-              {replyChoice ? FRIEND_REPLIES.yes : FRIEND_REPLIES.no}
+              {replyChoice ? CHAT_REPLIES.yes : CHAT_REPLIES.no}
             </p>
           </div>
+        )}
+
+        {showClangMoment && (
+          <>
+            <div
+              className="friend-chat-bubble is-incoming friend-chat-pop"
+              data-testid="friend-done-bubble"
+            >
+              <p className="friend-chat-text">Done. Thanks for coming.</p>
+            </div>
+
+            <div
+              className="friend-milo-card friend-chat-pop"
+              data-testid="friend-milo-moment"
+            >
+              <MiloMoment />
+              <span className="friend-milo-label">Two iced Milos</span>
+            </div>
+          </>
         )}
       </div>
 
