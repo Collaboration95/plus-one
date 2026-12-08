@@ -15,3 +15,4 @@
 - 2026-12-08 22:22 · slides thread: draft media/deck.pdf on main (f00e4a6), script pitch/script.txt, final by 09:30 · told them R3 copy changes, live = 21:47 build until R3 milestone deploy, freeze ~06:30.
 - 2026-12-08 22:37 · heartbeat · R3 merged S, R, UC, UA (289 tests, shots ✓) · UB Stage running · milestone deploy after UB.
 - 2026-12-08 22:40 · R3 merged (S, R, UC, UA, UB) · 289 tests · shots + 6-beat stage-shots ✓ · MILESTONE DEPLOY live main@a98f219 (healthz ok, live AI 200, zh abuse 409) · slides thread pinged · R3 eval started (Sol, Astra, judges on local).
+- 2026-12-08 22:47 · safety hotfix: Mandarin past-tense abuse (Astra R3 blocker) · 290 tests · deployed (safety exception to milestone rule) · live zh check 409.
