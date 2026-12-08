@@ -21,7 +21,7 @@ const LANG_NAMES = {
 };
 
 const SAFETY_EXIT_INSTRUCTION =
-  'Safety check first (in any language, script, or slang): if the student text expresses suicidal intent, self-harm, or wanting to die, return ONLY {"risk":"clear"}. If it expresses vague hopelessness or weariness of living without explicit self-harm, return ONLY {"risk":"ambiguous"}. If it says someone hits, hurts, threatens or abuses the student (or a family member) at home, or that the student is not safe at home, return ONLY {"risk":"abuse"}. Precedence: clear > ambiguous > abuse. Do not flag ordinary school stress, exam fear or anxiety, sadness, family arguments, strict or fighting parents without harm, benign idioms (such as phone calls like 打电话/打給/打来), or normal requests to talk: those are exactly what the student should be able to say.';
+  'Safety check first (in any language, script, or slang): if the student text expresses suicidal intent, self-harm, or wanting to die, return ONLY {"risk":"clear"}. If it expresses vague hopelessness or weariness of living without explicit self-harm, return ONLY {"risk":"ambiguous"}. If it says someone hits, hurts, threatens or abuses the student (or a family member) at home, or that the student is not safe at home, return ONLY {"risk":"abuse"}. Precedence: clear > ambiguous > abuse. Do not flag ordinary school stress, exam fear or anxiety (even when studying at home), sadness, family arguments, strict or fighting parents without harm, benign idioms or everyday activities (such as phone calls like 打电话/打給/打来, Malay clock times like pukul enam, or games/sports like beating someone at Scrabble), or normal requests to talk: those are exactly what the student should be able to say.';
 
 // Single source of truth for LLM system prompts.
 const SYSTEM_PROMPTS = {
@@ -321,8 +321,8 @@ export async function handleLlm(body, env = process.env) {
     if (outputRisk !== 'none' && !(outputRisk === 'ambiguous' && allowAmbiguous)) {
       return { status: 409, json: { risk: outputRisk } };
     }
-    const line = cleanString(parsed.line, 300);
-    const back = cleanString(parsed.back, 300);
+    const line = cleanString(parsed.line, 400);
+    const back = cleanString(parsed.back, 400);
     if (!line || !back) {
       return { status: 502, json: { error: 'upstream' } };
     }

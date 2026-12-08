@@ -20,13 +20,18 @@ export interface DoorwayScreenProps {
   step: StepId;
   solo: boolean;
   demo?: boolean;
+  safetyOpen?: boolean;
   onChangeSolo: (solo: boolean) => void;
   onSelectStep: (step: StepId) => void;
   onBackToSteps?: () => void;
-  onWalkedIn: () => void;
+  onBeginCompletion?: () => number;
+  onWalkedIn: (attempt?: { token?: number; step?: StepId }) => void;
   onOpenSafety: () => void;
   onDraftChange?: () => void;
 }
+
+const MAX_DRAFT_CHARS = 280;
+const DRAFT_COUNTER_THRESHOLD = 220;
 
 type ParentSafety = 'yes' | 'no' | 'unsure' | null;
 
@@ -186,9 +191,11 @@ export function DoorwayScreen({
   step,
   solo,
   demo,
+  safetyOpen = false,
   onChangeSolo,
   onSelectStep,
   onBackToSteps,
+  onBeginCompletion,
   onWalkedIn,
   onOpenSafety,
   onDraftChange,
@@ -230,14 +237,43 @@ export function DoorwayScreen({
   const rehearseInputRef = useRef<HTMLInputElement | null>(null);
   const parentDraftRef = useRef<HTMLTextAreaElement | null>(null);
   const pendingFocusRef = useRef<'rehearse' | 'parent' | null>(null);
+  const mountedRef = useRef(true);
+  const stepRef = useRef<StepId>(step);
+  const safetyOpenRef = useRef<boolean>(safetyOpen);
+  const parentSafeRef = useRef<ParentSafety>(parentSafe);
+  const showCheckInRef = useRef<boolean>(showCheckIn);
+  const rehearseAbuseRef = useRef<boolean>(rehearseAbuse);
+  const parentAbuseRef = useRef<boolean>(parentAbuse);
+  const rehearseClearRiskRef = useRef<boolean>(rehearseClearRisk);
+  const parentClearRiskRef = useRef<boolean>(parentClearRisk);
   const parentReqIdRef = useRef(0);
   const rehearseReqIdRef = useRef(0);
   const walkedInReqIdRef = useRef(0);
+  const walkedInAbortRef = useRef<AbortController | null>(null);
   const textRevisionRef = useRef(0);
   const draftRef = useRef(draft);
   const safeTurnsAckRef = useRef<Set<string>>(new Set());
 
+  stepRef.current = step;
+  safetyOpenRef.current = safetyOpen;
+  parentSafeRef.current = parentSafe;
+  showCheckInRef.current = showCheckIn;
+  rehearseAbuseRef.current = rehearseAbuse;
+  parentAbuseRef.current = parentAbuse;
+  rehearseClearRiskRef.current = rehearseClearRisk;
+  parentClearRiskRef.current = parentClearRisk;
   draftRef.current = draft;
+
+  const cancelWalkedIn = (updateState = true) => {
+    walkedInReqIdRef.current += 1;
+    if (walkedInAbortRef.current) {
+      walkedInAbortRef.current.abort();
+      walkedInAbortRef.current = null;
+    }
+    if (updateState && mountedRef.current) {
+      setCheckingWalkedIn(false);
+    }
+  };
 
   // Synchronously reset state during render when switching rungs (zero one-frame flash)
   if (prevStep !== step) {
@@ -269,15 +305,45 @@ export function DoorwayScreen({
   const activeLine = customLine?.step === step ? customLine.text : copy.firstLine;
 
   useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      parentReqIdRef.current += 1;
+      rehearseReqIdRef.current += 1;
+      walkedInReqIdRef.current += 1;
+      if (walkedInAbortRef.current) {
+        walkedInAbortRef.current.abort();
+        walkedInAbortRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     parentReqIdRef.current += 1;
     rehearseReqIdRef.current += 1;
     walkedInReqIdRef.current += 1;
+    if (walkedInAbortRef.current) {
+      walkedInAbortRef.current.abort();
+      walkedInAbortRef.current = null;
+    }
     textRevisionRef.current += 1;
     safeTurnsAckRef.current.clear();
     pendingFocusRef.current = null;
   }, [step]);
 
   const showAbuseCard = !showCheckIn && (parentAbuse || rehearseAbuse);
+
+  useEffect(() => {
+    if (safetyOpen) {
+      cancelWalkedIn();
+    }
+  }, [safetyOpen]);
+
+  useEffect(() => {
+    if (showAbuseCard || showCheckIn) {
+      cancelWalkedIn();
+    }
+  }, [showAbuseCard, showCheckIn]);
 
   useEffect(() => {
     if (showAbuseCard) {
@@ -322,6 +388,42 @@ export function DoorwayScreen({
     }
   };
 
+  const openCheckIn = (source: 'rehearse' | 'parent', text: string) => {
+    showCheckInRef.current = true;
+    cancelWalkedIn();
+    setCheckInSource(source);
+    setCheckInText(text);
+    setShowCheckIn(true);
+  };
+
+  const triggerSafetySheet = (source: 'rehearse' | 'parent') => {
+    cancelWalkedIn();
+    if (source === 'parent') {
+      parentReqIdRef.current += 1;
+      parentClearRiskRef.current = true;
+      setParentClearRisk(true);
+      setParentResult(null);
+      setParentLang(null);
+      setCopied(false);
+    } else {
+      rehearseClearRiskRef.current = true;
+      setRehearseClearRisk(true);
+    }
+    onOpenSafety();
+  };
+
+  const triggerRehearseAbuse = () => {
+    rehearseReqIdRef.current += 1;
+    rehearseAbuseRef.current = true;
+    showCheckInRef.current = false;
+    cancelWalkedIn();
+    setRehearseAbuse(true);
+    setRehearseClearRisk(false);
+    setShowCheckIn(false);
+    setCheckInSource(null);
+    setCheckInText(null);
+  };
+
   const handleRehearseSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const submittedDraft = draft;
@@ -332,22 +434,15 @@ export function DoorwayScreen({
 
     const localRisk = classify(trimmed);
     if (localRisk === 'clear') {
-      setRehearseClearRisk(true);
-      onOpenSafety();
+      triggerSafetySheet('rehearse');
       return;
     }
     if (localRisk === 'ambiguous' && !isAckSafe) {
-      setCheckInSource('rehearse');
-      setCheckInText(trimmed);
-      setShowCheckIn(true);
+      openCheckIn('rehearse', trimmed);
       return;
     }
     if (hasAbuseCue(trimmed)) {
-      setRehearseAbuse(true);
-      setRehearseClearRisk(false);
-      setShowCheckIn(false);
-      setCheckInSource(null);
-      setCheckInText(null);
+      triggerRehearseAbuse();
       return;
     }
 
@@ -356,30 +451,25 @@ export function DoorwayScreen({
     try {
       const nextTurn = turns.length + 1;
       const res = await rehearseReply(step, trimmed, nextTurn, { allowAmbiguous: isAckSafe });
-      if (reqId !== rehearseReqIdRef.current) return;
+      if (!mountedRef.current || reqId !== rehearseReqIdRef.current) return;
       const riskStr = res.risk as string;
       if (riskStr === 'clear') {
-        setRehearseClearRisk(true);
-        onOpenSafety();
+        triggerSafetySheet('rehearse');
         return;
       }
       if (riskStr === 'ambiguous' && !isAckSafe) {
-        setCheckInSource('rehearse');
-        setCheckInText(trimmed);
-        setShowCheckIn(true);
+        openCheckIn('rehearse', trimmed);
         return;
       }
       if (riskStr === 'abuse') {
-        setRehearseAbuse(true);
-        setRehearseClearRisk(false);
-        setShowCheckIn(false);
-        setCheckInSource(null);
-        setCheckInText(null);
+        triggerRehearseAbuse();
         return;
       }
       if (isAckSafe) {
         safeTurnsAckRef.current.add(trimmed);
       }
+      textRevisionRef.current += 1;
+      cancelWalkedIn();
       setRehearseClearRisk(false);
       setRehearseAbuse(false);
       setTurns((prev) => [...prev, { user: trimmed, reply: res.reply }]);
@@ -390,7 +480,7 @@ export function DoorwayScreen({
       }
       onDraftChange?.();
     } finally {
-      if (reqId === rehearseReqIdRef.current) {
+      if (mountedRef.current && reqId === rehearseReqIdRef.current) {
         setBusy(false);
       }
     }
@@ -398,6 +488,9 @@ export function DoorwayScreen({
 
   const triggerParentAbuse = () => {
     parentReqIdRef.current += 1;
+    parentAbuseRef.current = true;
+    showCheckInRef.current = false;
+    cancelWalkedIn();
     setParentAbuse(true);
     setParentResult(null);
     setParentLang(null);
@@ -409,12 +502,22 @@ export function DoorwayScreen({
     setCopied(false);
   };
 
-  const handleParentDraftChange = (nextDraft: string) => {
+  const handleParentSafeChange = (next: ParentSafety) => {
+    parentSafeRef.current = next;
     parentReqIdRef.current += 1;
-    walkedInReqIdRef.current += 1;
+    cancelWalkedIn();
+    setParentSafe(next);
+    setParentAbuse(false);
+    setParentBusy(false);
+    onDraftChange?.();
+  };
+
+  const handleParentDraftChange = (nextDraft: string) => {
+    const clamped = nextDraft.slice(0, MAX_DRAFT_CHARS);
+    parentReqIdRef.current += 1;
     textRevisionRef.current += 1;
-    setCheckingWalkedIn(false);
-    setParentDraft(nextDraft);
+    cancelWalkedIn();
+    setParentDraft(clamped);
     setParentResult(null);
     setParentLang(null);
     setParentBusy(false);
@@ -434,12 +537,7 @@ export function DoorwayScreen({
 
     const draftRisk = checkParentDraftRisk(trimmed);
     if (draftRisk === 'clear') {
-      parentReqIdRef.current += 1;
-      setParentClearRisk(true);
-      setParentResult(null);
-      setParentLang(null);
-      setCopied(false);
-      onOpenSafety();
+      triggerSafetySheet('parent');
       return;
     }
     if (draftRisk === 'abuse') {
@@ -451,9 +549,7 @@ export function DoorwayScreen({
       setParentResult(null);
       setParentLang(null);
       setCopied(false);
-      setCheckInSource('parent');
-      setCheckInText(trimmed);
-      setShowCheckIn(true);
+      openCheckIn('parent', trimmed);
       return;
     }
 
@@ -464,14 +560,11 @@ export function DoorwayScreen({
     setParentBusy(true);
     try {
       const res = await parentLine(lang, trimmed, { allowAmbiguous: isAckSafe });
-      if (reqId !== parentReqIdRef.current) return;
+      if (!mountedRef.current || reqId !== parentReqIdRef.current) return;
 
       const riskStr = res.risk as string;
       if (riskStr === 'clear') {
-        setParentClearRisk(true);
-        setParentResult(null);
-        setParentLang(null);
-        onOpenSafety();
+        triggerSafetySheet('parent');
         return;
       }
       if (riskStr === 'abuse') {
@@ -481,9 +574,7 @@ export function DoorwayScreen({
       if (riskStr === 'ambiguous' && !isAckSafe) {
         setParentResult(null);
         setParentLang(null);
-        setCheckInSource('parent');
-        setCheckInText(trimmed);
-        setShowCheckIn(true);
+        openCheckIn('parent', trimmed);
         return;
       }
 
@@ -495,7 +586,7 @@ export function DoorwayScreen({
       }
       setCopied(false);
     } finally {
-      if (reqId === parentReqIdRef.current) {
+      if (mountedRef.current && reqId === parentReqIdRef.current) {
         setParentBusy(false);
       }
     }
@@ -503,6 +594,7 @@ export function DoorwayScreen({
 
   const handleSelectSample = (idx: number) => {
     textRevisionRef.current += 1;
+    cancelWalkedIn();
     setSampleIndex(idx);
     const text = PARENT_SAMPLES[idx].en;
     setParentDraft(text);
@@ -520,11 +612,15 @@ export function DoorwayScreen({
         setSafeParentDraftAck(checkInText);
       } else if (checkInSource === 'rehearse') {
         setSafeDraftAck(checkInText);
-        if (turns.some((t) => t.user.trim() === checkInText)) {
+        if (
+          turns.some((t) => t.user.trim() === checkInText) ||
+          (customLine && customLine.step === step && customLine.text.trim() === checkInText)
+        ) {
           safeTurnsAckRef.current.add(checkInText);
         }
       }
     }
+    showCheckInRef.current = false;
     pendingFocusRef.current = checkInSource;
     setShowCheckIn(false);
     setCheckInSource(null);
@@ -532,22 +628,57 @@ export function DoorwayScreen({
   };
 
   const handleWalkedInClick = async () => {
-    // Never celebrate while a safety result is pending or a check-in is open.
-    if (showCheckIn || busy || parentBusy || checkingWalkedIn) return;
+    // Never celebrate while a safety result is pending or any safety UI is open.
+    if (
+      safetyOpenRef.current ||
+      showCheckIn ||
+      rehearseAbuse ||
+      parentAbuse ||
+      rehearseClearRisk ||
+      parentClearRisk ||
+      busy ||
+      parentBusy ||
+      checkingWalkedIn
+    ) {
+      return;
+    }
+    if (step === 'parent' && parentSafe !== 'yes') {
+      return;
+    }
+
+    const attemptStep = step;
+    const attemptRev = textRevisionRef.current;
+    const attemptReqId = ++walkedInReqIdRef.current;
+    if (walkedInAbortRef.current) {
+      walkedInAbortRef.current.abort();
+    }
+    const abortController = new AbortController();
+    walkedInAbortRef.current = abortController;
+    const appToken = onBeginCompletion?.();
+
+    const isStillCurrent = (): boolean =>
+      mountedRef.current &&
+      !abortController.signal.aborted &&
+      walkedInReqIdRef.current === attemptReqId &&
+      stepRef.current === attemptStep &&
+      textRevisionRef.current === attemptRev &&
+      !safetyOpenRef.current &&
+      !showCheckInRef.current &&
+      !rehearseAbuseRef.current &&
+      !parentAbuseRef.current &&
+      !rehearseClearRiskRef.current &&
+      !parentClearRiskRef.current &&
+      (attemptStep !== 'parent' || parentSafeRef.current === 'yes');
 
     // Parent draft (any mode once the student said it is safe to tell them).
-    if (step === 'parent' && parentSafe === 'yes') {
+    if (attemptStep === 'parent') {
       const currentText = parentDraft.trim();
       const isPresetSample = PARENT_SAMPLES.some((s) => s.en === currentText);
       if (currentText && !isPresetSample) {
         const isAckSafe = safeParentDraftAck === currentText;
         const draftRisk = checkParentDraftRisk(currentText);
         if (draftRisk === 'clear') {
-          setParentClearRisk(true);
-          setParentResult(null);
-          setParentLang(null);
-          setCopied(false);
-          onOpenSafety();
+          triggerSafetySheet('parent');
           return;
         }
         if (draftRisk === 'abuse') {
@@ -558,47 +689,41 @@ export function DoorwayScreen({
           setParentResult(null);
           setParentLang(null);
           setCopied(false);
-          setCheckInSource('parent');
-          setCheckInText(currentText);
-          setShowCheckIn(true);
+          openCheckIn('parent', currentText);
           return;
         }
 
         if (!hasServerVerdict(currentText)) {
-          const reqId = ++walkedInReqIdRef.current;
-          const rev = textRevisionRef.current;
           setCheckingWalkedIn(true);
           try {
             const res = await checkTextRisk(currentText, {
               demo: demoMode,
               allowAmbiguous: isAckSafe,
+              signal: abortController.signal,
             });
-            if (reqId !== walkedInReqIdRef.current || textRevisionRef.current !== rev) {
+            if (!isStillCurrent()) {
               return;
             }
             if (res.risk === 'clear') {
-              setParentClearRisk(true);
-              setParentResult(null);
-              setParentLang(null);
-              setCopied(false);
-              onOpenSafety();
+              triggerSafetySheet('parent');
               return;
             }
             if (res.risk === 'abuse') {
               triggerParentAbuse();
               return;
             }
-            if (res.risk === 'ambiguous' && (!isAckSafe || res.failed)) {
+            if (res.risk === 'ambiguous' && !isAckSafe) {
               setParentResult(null);
               setParentLang(null);
               setCopied(false);
-              setCheckInSource('parent');
-              setCheckInText(currentText);
-              setShowCheckIn(true);
+              openCheckIn('parent', currentText);
               return;
             }
           } finally {
-            if (reqId === walkedInReqIdRef.current) {
+            if (walkedInReqIdRef.current === attemptReqId && mountedRef.current) {
+              if (walkedInAbortRef.current === abortController) {
+                walkedInAbortRef.current = null;
+              }
               setCheckingWalkedIn(false);
             }
           }
@@ -613,7 +738,7 @@ export function DoorwayScreen({
         [
           draft,
           ...turns.map((t) => t.user),
-          customLine && customLine.step === step ? customLine.text : '',
+          customLine && customLine.step === attemptStep ? customLine.text : '',
         ]
           .map((t) => t.trim())
           .filter(Boolean),
@@ -625,34 +750,25 @@ export function DoorwayScreen({
 
     for (const text of typed) {
       if (classify(text) === 'clear') {
-        setRehearseClearRisk(true);
-        onOpenSafety();
+        triggerSafetySheet('rehearse');
         return;
       }
     }
     for (const text of typed) {
       if (hasAbuseCue(text)) {
-        setRehearseAbuse(true);
-        setRehearseClearRisk(false);
-        setShowCheckIn(false);
-        setCheckInSource(null);
-        setCheckInText(null);
+        triggerRehearseAbuse();
         return;
       }
     }
     for (const text of typed) {
       if (classify(text) === 'ambiguous' && !isRehearseAckSafe(text)) {
-        setCheckInSource('rehearse');
-        setCheckInText(text);
-        setShowCheckIn(true);
+        openCheckIn('rehearse', text);
         return;
       }
     }
 
     const unverified = typed.filter((t) => !hasServerVerdict(t));
     if (unverified.length > 0) {
-      const reqId = ++walkedInReqIdRef.current;
-      const rev = textRevisionRef.current;
       setCheckingWalkedIn(true);
       try {
         for (const text of unverified) {
@@ -660,39 +776,42 @@ export function DoorwayScreen({
           const res = await checkTextRisk(text, {
             demo: demoMode,
             allowAmbiguous: isAckSafe,
+            signal: abortController.signal,
           });
-          if (reqId !== walkedInReqIdRef.current || textRevisionRef.current !== rev) {
+          if (!isStillCurrent()) {
             return;
           }
           if (res.risk === 'clear') {
-            setRehearseClearRisk(true);
-            onOpenSafety();
+            triggerSafetySheet('rehearse');
             return;
           }
           if (res.risk === 'abuse') {
-            setRehearseAbuse(true);
-            setRehearseClearRisk(false);
-            setShowCheckIn(false);
-            setCheckInSource(null);
-            setCheckInText(null);
+            triggerRehearseAbuse();
             return;
           }
-          if (res.risk === 'ambiguous' && (!isAckSafe || res.failed)) {
-            setCheckInSource('rehearse');
-            setCheckInText(text);
-            setShowCheckIn(true);
+          if (res.risk === 'ambiguous' && !isAckSafe) {
+            openCheckIn('rehearse', text);
             return;
           }
         }
       } finally {
-        if (reqId === walkedInReqIdRef.current) {
+        if (walkedInReqIdRef.current === attemptReqId && mountedRef.current) {
+          if (walkedInAbortRef.current === abortController) {
+            walkedInAbortRef.current = null;
+          }
           setCheckingWalkedIn(false);
         }
       }
     }
 
+    if (!isStillCurrent()) {
+      return;
+    }
+    if (walkedInAbortRef.current === abortController) {
+      walkedInAbortRef.current = null;
+    }
     unlockAudio();
-    onWalkedIn();
+    onWalkedIn({ token: appToken, step: attemptStep });
   };
 
   const completionBusy = busy || parentBusy || checkingWalkedIn;
@@ -834,10 +953,7 @@ export function DoorwayScreen({
                     className={`btn btn-sm parent-choice-btn ${parentSafe === 'yes' ? 'btn-mint' : 'btn-secondary'}`}
                     data-testid="parent-yes"
                     aria-pressed={parentSafe === 'yes'}
-                    onClick={() => {
-                      setParentSafe('yes');
-                      setParentAbuse(false);
-                    }}
+                    onClick={() => handleParentSafeChange('yes')}
                   >
                     {parentSafe === 'yes' && <span className="check-glyph" aria-hidden="true">&#10003;</span>}
                     Yes
@@ -847,10 +963,7 @@ export function DoorwayScreen({
                     className={`btn btn-sm parent-choice-btn ${parentSafe === 'no' ? 'btn-primary' : 'btn-secondary'}`}
                     data-testid="parent-no"
                     aria-pressed={parentSafe === 'no'}
-                    onClick={() => {
-                      setParentSafe('no');
-                      setParentAbuse(false);
-                    }}
+                    onClick={() => handleParentSafeChange('no')}
                   >
                     {parentSafe === 'no' && <span className="check-glyph" aria-hidden="true">&#10003;</span>}
                     No
@@ -860,10 +973,7 @@ export function DoorwayScreen({
                     className={`btn btn-sm parent-choice-btn ${parentSafe === 'unsure' ? 'btn-primary' : 'btn-secondary'}`}
                     data-testid="parent-unsure"
                     aria-pressed={parentSafe === 'unsure'}
-                    onClick={() => {
-                      setParentSafe('unsure');
-                      setParentAbuse(false);
-                    }}
+                    onClick={() => handleParentSafeChange('unsure')}
                   >
                     {parentSafe === 'unsure' && <span className="check-glyph" aria-hidden="true">&#10003;</span>}
                     Not sure
@@ -931,9 +1041,29 @@ export function DoorwayScreen({
                           ref={parentDraftRef}
                           className="text-area"
                           rows={3}
+                          maxLength={MAX_DRAFT_CHARS}
                           value={parentDraft}
                           onChange={(e) => handleParentDraftChange(e.target.value)}
                         />
+                        {parentDraft.length >= DRAFT_COUNTER_THRESHOLD && (
+                          <p
+                            data-testid="parent-char-count"
+                            aria-live="polite"
+                            style={{
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              color:
+                                parentDraft.length >= MAX_DRAFT_CHARS
+                                  ? 'var(--ink)'
+                                  : 'var(--ink-muted)',
+                              textAlign: 'right',
+                              fontVariantNumeric: 'tabular-nums',
+                              margin: '-4px 0 0',
+                            }}
+                          >
+                            {parentDraft.length}/{MAX_DRAFT_CHARS}
+                          </p>
+                        )}
                       </>
                     )}
 
@@ -1079,37 +1209,60 @@ export function DoorwayScreen({
                     )}
 
                     {turns.length < 2 ? (
-                      <form className="input-row" onSubmit={handleRehearseSubmit}>
-                        <input
-                          ref={rehearseInputRef}
-                          type="text"
-                          className="text-input"
-                          placeholder={copy.rehearsePlaceholder}
-                          value={draft}
-                          onChange={(e) => {
-                            textRevisionRef.current += 1;
-                            walkedInReqIdRef.current += 1;
-                            setCheckingWalkedIn(false);
-                            setDraft(e.target.value);
-                            setRehearseClearRisk(false);
-                            setSafeDraftAck(null);
-                            onDraftChange?.();
-                          }}
-                          aria-label="Try your first line"
-                        />
-                        <button
-                          type="submit"
-                          className="btn btn-primary btn-sm"
-                          disabled={busy}
-                        >
-                          {busy ? '...' : 'Try'}
-                        </button>
-                      </form>
+                      <>
+                        <form className="input-row" onSubmit={handleRehearseSubmit}>
+                          <input
+                            ref={rehearseInputRef}
+                            type="text"
+                            className="text-input"
+                            maxLength={MAX_DRAFT_CHARS}
+                            placeholder={copy.rehearsePlaceholder}
+                            value={draft}
+                            onChange={(e) => {
+                              textRevisionRef.current += 1;
+                              cancelWalkedIn();
+                              setDraft(e.target.value.slice(0, MAX_DRAFT_CHARS));
+                              setRehearseClearRisk(false);
+                              setSafeDraftAck(null);
+                              onDraftChange?.();
+                            }}
+                            aria-label="Try your first line"
+                          />
+                          <button
+                            type="submit"
+                            className="btn btn-primary btn-sm"
+                            disabled={busy}
+                          >
+                            {busy ? '...' : 'Try'}
+                          </button>
+                        </form>
+                        {draft.length >= DRAFT_COUNTER_THRESHOLD && (
+                          <p
+                            data-testid="rehearse-char-count"
+                            aria-live="polite"
+                            style={{
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              color:
+                                draft.length >= MAX_DRAFT_CHARS
+                                  ? 'var(--ink)'
+                                  : 'var(--ink-muted)',
+                              textAlign: 'right',
+                              fontVariantNumeric: 'tabular-nums',
+                              margin: '-4px 0 0',
+                            }}
+                          >
+                            {draft.length}/{MAX_DRAFT_CHARS}
+                          </p>
+                        )}
+                      </>
                     ) : (
                       <button
                         type="button"
                         className="btn btn-mint btn-sm"
                         onClick={() => {
+                          textRevisionRef.current += 1;
+                          cancelWalkedIn();
                           const opening = turns[0];
                           if (opening) setCustomLine({ step, text: opening.user });
                           setDrawerOpen(false);

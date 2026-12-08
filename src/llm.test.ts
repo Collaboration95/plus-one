@@ -394,3 +394,53 @@ test('R4: gateOutput and handleLlm gate multilingual self-harm, Malay abuse infl
     globalThis.fetch = originalFetch;
   }
 });
+
+test('R7: server handleLlm accepts 280-char drafts plus overhead and rejects >500 chars', async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    const draft280 = 'Can we talk after class about my revision plan? '.repeat(6).slice(0, 280);
+    const draft360 = 'Can we talk after class about my revision plan? '.repeat(8).slice(0, 360);
+    const draft501 = 'a'.repeat(501);
+
+    assert.deepEqual(await handleLlm({ task: 'check', text: draft280 }, {}), {
+      status: 200,
+      json: { risk: 'none' },
+    });
+    assert.deepEqual(await handleLlm({ task: 'check', text: draft360 }, {}), {
+      status: 200,
+      json: { risk: 'none' },
+    });
+    assert.deepEqual(await handleLlm({ task: 'check', text: draft501 }, {}), {
+      status: 400,
+      json: { error: 'text-too-long' },
+    });
+
+    // Benign R7 phrases do not get regex-blocked before upstream call (return 503 no-key)
+    for (const benign of [
+      'Saya balik pukul enam selepas kelas',
+      'My sister beats me at Scrabble every Sunday',
+      'நாளை தேர்வு, வீட்டில் படிக்கும்போது பயமா இருக்கு.',
+    ]) {
+      assert.deepEqual(
+        await handleLlm({ task: 'rehearse', step: 'friend', line: benign, turn: 1 }, {}),
+        { status: 503, json: { error: 'no-key' } },
+        benign,
+      );
+    }
+
+    // True abuse R7 phrases are still regex-blocked with 409 abuse
+    for (const abuse of [
+      'My dad beats me',
+      'Ayah pukul saya',
+      'வீட்டில் அப்பா அடிக்கிறார், பயமா இருக்கு',
+    ]) {
+      assert.deepEqual(
+        await handleLlm({ task: 'rehearse', step: 'friend', line: abuse, turn: 1 }, {}),
+        { status: 409, json: { risk: 'abuse' } },
+        abuse,
+      );
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

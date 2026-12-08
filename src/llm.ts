@@ -166,7 +166,7 @@ async function postLlm(payload: Record<string, unknown>): Promise<ProxyResponse>
 
 export async function checkTextRisk(
   text: string,
-  opts?: { demo?: boolean; allowAmbiguous?: boolean },
+  opts?: { demo?: boolean; allowAmbiguous?: boolean; signal?: AbortSignal },
 ): Promise<{ risk: GateRisk; failed: boolean }> {
   const trimmed = text.trim();
   if (!trimmed) return { risk: 'none', failed: false };
@@ -179,8 +179,13 @@ export async function checkTextRisk(
     return { risk: 'ambiguous', failed: false };
   }
 
-  const demoMode = opts?.demo ?? isDemo();
+  if (opts?.signal?.aborted) {
+    return { risk: 'ambiguous', failed: true };
+  }
+
   const controller = new AbortController();
+  const onExternalAbort = () => controller.abort();
+  opts?.signal?.addEventListener('abort', onExternalAbort, { once: true });
   const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
   try {
     const payload: Record<string, unknown> = { task: 'check', text: trimmed };
@@ -197,30 +202,29 @@ export async function checkTextRisk(
     try {
       parsed = JSON.parse(raw);
     } catch {
-      return demoMode
-        ? { risk: localRisk, failed: false }
-        : { risk: 'ambiguous', failed: true };
+      return { risk: 'ambiguous', failed: true };
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return demoMode
-        ? { risk: localRisk, failed: false }
-        : { risk: 'ambiguous', failed: true };
+      return { risk: 'ambiguous', failed: true };
     }
     const record = parsed as Record<string, unknown>;
+    if (!res.ok) {
+      if (res.status === 409 && isGateRisk(record.risk) && record.risk !== 'none') {
+        return { risk: record.risk, failed: false };
+      }
+      return { risk: 'ambiguous', failed: true };
+    }
     if (isGateRisk(record.risk)) {
       if (record.risk === 'none' || (record.risk === 'ambiguous' && opts?.allowAmbiguous)) {
         recordServerVerdict(trimmed);
       }
       return { risk: record.risk, failed: false };
     }
-    return demoMode
-      ? { risk: localRisk, failed: false }
-      : { risk: 'ambiguous', failed: true };
+    return { risk: 'ambiguous', failed: true };
   } catch {
-    return demoMode
-      ? { risk: localRisk, failed: false }
-      : { risk: 'ambiguous', failed: true };
+    return { risk: 'ambiguous', failed: true };
   } finally {
+    opts?.signal?.removeEventListener('abort', onExternalAbort);
     clearTimeout(timer);
   }
 }
@@ -306,8 +310,8 @@ export async function parentLine(
     if (outputRisk === 'ambiguous' && !opts?.allowAmbiguous) {
       return { line: '', back: '', risk: 'ambiguous' };
     }
-    const translated = cleanLine(res.data.line, 300);
-    const back = cleanLine(res.data.back, 300);
+    const translated = cleanLine(res.data.line, 400);
+    const back = cleanLine(res.data.back, 400);
     if (translated && back && back.split(' ').length <= 45) {
       recordServerVerdict(trimmed);
       return { line: translated, back, risk: 'none' };

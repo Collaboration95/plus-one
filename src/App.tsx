@@ -101,11 +101,13 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   const [friendReply, setFriendReply] = useState<boolean | null>(null);
 
   const flowViewRef = useRef<FlowView>(flowView);
+  const stepRef = useRef<StepId>(step);
   const passSentRef = useRef<boolean>(passSent);
   const soloRef = useRef<boolean>(solo);
   const safetyOpenRef = useRef<boolean>(safetyOpen);
   const completionCounterRef = useRef<number>(0);
   const validCompletionIdRef = useRef<number | null>(null);
+  const activeCompletionTokenRef = useRef<number>(0);
   const flowStackRef = useRef<FlowHistoryState[]>([
     {
       plusOneFlow: true,
@@ -118,6 +120,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   ]);
 
   flowViewRef.current = flowView;
+  stepRef.current = step;
   passSentRef.current = passSent;
   soloRef.current = solo;
   safetyOpenRef.current = safetyOpen;
@@ -151,6 +154,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
       }
 
       if (st?.plusOneFlow && st.view) {
+        activeCompletionTokenRef.current += 1;
         const nextEntry: FlowHistoryState = {
           plusOneFlow: true,
           view: st.view,
@@ -180,6 +184,8 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
             flowStackRef.current = trimmed;
             window.history.replaceState(doorEntry, '');
 
+            safetyOpenRef.current = false;
+            flowViewRef.current = 'door';
             setSafetyOpen(false);
             setFlowView('door');
             setPassSent(doorEntry.passSent);
@@ -198,6 +204,8 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
         trimmed[nextEntry.depth] = nextEntry;
         flowStackRef.current = trimmed;
 
+        safetyOpenRef.current = nextEntry.safety;
+        flowViewRef.current = nextEntry.view;
         setSafetyOpen(nextEntry.safety);
         setFlowView(nextEntry.view);
         setPassSent(nextEntry.passSent);
@@ -209,6 +217,8 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
       }
 
       if (safetyOpenRef.current && !st?.safety) {
+        activeCompletionTokenRef.current += 1;
+        safetyOpenRef.current = false;
         setSafetyOpen(false);
       }
     };
@@ -232,10 +242,16 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
 
   const invalidateCompletion = useCallback(() => {
     validCompletionIdRef.current = null;
+    activeCompletionTokenRef.current += 1;
+  }, []);
+
+  const beginCompletionAttempt = useCallback(() => {
+    return ++activeCompletionTokenRef.current;
   }, []);
 
   const pushFlowView = useCallback(
     (next: FlowView, opts?: { passSent?: boolean; solo?: boolean; completionId?: number }) => {
+      activeCompletionTokenRef.current += 1;
       const nextPassSent = opts?.passSent ?? passSentRef.current;
       const nextSolo = opts?.solo ?? soloRef.current;
       const stack = flowStackRef.current;
@@ -245,6 +261,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
         validCompletionIdRef.current = null;
       }
 
+      flowViewRef.current = next;
       setFlowView(next);
       setPassSent(nextPassSent);
       setSolo(nextSolo);
@@ -287,6 +304,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
 
   const replaceFlowView = useCallback(
     (next: FlowView, opts?: { passSent?: boolean; solo?: boolean }) => {
+      activeCompletionTokenRef.current += 1;
       const nextPassSent = opts?.passSent ?? passSentRef.current;
       const nextSolo = opts?.solo ?? soloRef.current;
       const stack = flowStackRef.current;
@@ -308,6 +326,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
       flowStackRef.current =
         stack.length > 0 ? [...stack.slice(0, -1), entry] : [entry];
 
+      flowViewRef.current = next;
       setFlowView(next);
       setPassSent(nextPassSent);
       setSolo(nextSolo);
@@ -320,7 +339,9 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   );
 
   const openSafety = useCallback(() => {
+    activeCompletionTokenRef.current += 1;
     if (safetyOpenRef.current) return;
+    safetyOpenRef.current = true;
     setSafetyOpen(true);
     if (!stage && typeof window !== 'undefined') {
       const stack = flowStackRef.current;
@@ -343,6 +364,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
 
   const closeSafety = useCallback(() => {
     if (!safetyOpenRef.current) return;
+    safetyOpenRef.current = false;
     setSafetyOpen(false);
     if (!stage && typeof window !== 'undefined') {
       const st = window.history.state as Partial<FlowHistoryState> | null;
@@ -353,6 +375,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   }, [stage]);
 
   const handleBack = useCallback(() => {
+    activeCompletionTokenRef.current += 1;
     if (!stage && route === 'requester' && typeof window !== 'undefined') {
       const st = window.history.state as Partial<FlowHistoryState> | null;
       if (st?.plusOneFlow && typeof st.depth === 'number' && st.depth > 0) {
@@ -369,6 +392,8 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
         validCompletionIdRef.current = null;
       }
       flowStackRef.current = nextStack;
+      flowViewRef.current = prev.view;
+      safetyOpenRef.current = prev.safety;
       setFlowView(prev.view);
       setPassSent(prev.passSent);
       setSolo(prev.solo);
@@ -380,6 +405,7 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     }
 
     validCompletionIdRef.current = null;
+    flowViewRef.current = 'choose';
     setFlowView('choose');
     setPassSent(false);
     setSolo(false);
@@ -387,6 +413,8 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   }, [stage, route]);
 
   const handleSelectStep = useCallback((nextStep: StepId) => {
+    activeCompletionTokenRef.current += 1;
+    stepRef.current = nextStep;
     setStep((prev) => {
       if (prev !== nextStep) {
         setChips(defaultChipsForStep(nextStep));
@@ -448,16 +476,26 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
     broadcastEvent({ type: 'friend-reply', yes });
   };
 
-  const handleWalkedIn = () => {
-    unlockAudio();
-    broadcastEvent({ type: 'walked-in' });
-    setActualAwkward(null);
-    const completionId = ++completionCounterRef.current;
-    validCompletionIdRef.current = completionId;
-    pushFlowView('clang', { completionId });
-  };
+  const handleWalkedIn = useCallback(
+    (attempt?: { token?: number; step?: StepId }) => {
+      if (flowViewRef.current !== 'door' || safetyOpenRef.current) return;
+      if (attempt?.step !== undefined && attempt.step !== stepRef.current) return;
+      if (attempt?.token !== undefined && attempt.token !== activeCompletionTokenRef.current) {
+        return;
+      }
+      activeCompletionTokenRef.current += 1;
+      unlockAudio();
+      broadcastEvent({ type: 'walked-in' });
+      setActualAwkward(null);
+      const completionId = ++completionCounterRef.current;
+      validCompletionIdRef.current = completionId;
+      pushFlowView('clang', { completionId });
+    },
+    [pushFlowView],
+  );
 
   const handleDone = useCallback(() => {
+    activeCompletionTokenRef.current += 1;
     validCompletionIdRef.current = null;
     setActualAwkward(null);
     setFriendReply(null);
@@ -587,9 +625,11 @@ function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
         <DoorwayScreen
           step={step}
           solo={solo}
+          safetyOpen={safetyOpen}
           onChangeSolo={handleChangeSolo}
           onSelectStep={handleSelectStep}
           onBackToSteps={handleDone}
+          onBeginCompletion={beginCompletionAttempt}
           onWalkedIn={handleWalkedIn}
           onOpenSafety={openSafety}
           onDraftChange={invalidateCompletion}

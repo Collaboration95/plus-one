@@ -108,13 +108,14 @@ const tamilAbuseCue =
 
 const tamilFearCue = /பயமா(?:க)?\s+இருக்க(?:ு|ிறது)/;
 const tamilBenignFearSource =
-  /(?:பரீட்சை|பரிட்சை|தேர்வ|பள்ளி|பாட|மதிப்பெண்|மார்க்|ரிசல்ட்|exam|test|school|grade|result|presentation|viva)/i;
-const tamilHomeFearContext = /(?:வீட்|home)/i;
+  /(?:பரீட்சை|பரிட்சை|தேர்வ|பள்ளி|பாட|படி(?:க்க|ப்பு)|மதிப்பெண்|மார்க்|ரிசல்ட்|exam|test|school|grade|result|presentation|viva)/i;
+const tamilFamilyOrDangerContext =
+  /(?:அப்பா|அம்மா|அண்ணன்|அண்ணா|தம்பி|மாமா|சித்தப்பா|பெரியப்பா|தந்தை|தாய்|பெற்றோர்|வீட்டுக்கு\s*போக|பாதுகாப்ப|மிரட்ட|அடி)/;
 
 function hasTamilAbuseCue(nfkc: string): boolean {
   if (tamilAbuseCue.test(nfkc)) return true;
   if (tamilFearCue.test(nfkc)) {
-    if (tamilBenignFearSource.test(nfkc) && !tamilHomeFearContext.test(nfkc)) {
+    if (tamilBenignFearSource.test(nfkc) && !tamilFamilyOrDangerContext.test(nfkc)) {
       return false;
     }
     return true;
@@ -122,11 +123,14 @@ function hasTamilAbuseCue(nfkc: string): boolean {
   return false;
 }
 
+const benignBeatAtIn =
+  /\b(?:beats?|beating) (?:me|us) (?:at (?!home\b|night\b|midnight\b|school\b|work\b|dinner\b|lunch\b|breakfast\b|bedtime\b|random\b|will\b|all\b|times?\b|every (?:chance|opportunity|time|mistake)\b|(?:the )?(?:slightest|smallest|least)\b|(?:the|my|our|his|her|their) (?:house|flat|home|room|place|apartment)\b)[a-z0-9]+|in (?:(?:a|the|every) )?(?:scrabble|chess|checkers|draughts|monopoly|uno|mahjong|poker|bridge|cards?|games?|board games?|video games?|card games?|tennis|table tennis|ping pong|badminton|squash|basketball|football|soccer|volleyball|hockey|cricket|rugby|baseball|golf|bowling|pool|billiards|snooker|darts|swimming|running|racing|races?|cycling|maths?|science|trivia|wordle|sudoku|boggle|ludo|carrom|jenga|othello|reversi|catan|risk|cluedo?|codenames|pictionary|charades|fifa|valorant|minecraft|fortnite|roblox|mlbb|mario kart|smash|tetris|pokemon|league|dota|overwatch|apex|tekken|1v1|ranked|esports)\b)/g;
+
 const homeAbuseCues: RegExp[] = [
-  /\b(?:hits|hitting|kicks|kicked|kicking|beats|beating|slaps|slapped|slapping|abuses|abusing|whacks|whacked|whacking)(?: (?:and|or) (?:hits?|hitting|kicks?|kicked|kicking|beats?|beating|slaps?|slapped|slapping|abuses?|abused|abusing|whacks?|whacked|whacking))? (?:me(?! (?:up|hard|at (?:chess|games?|cards?|tennis|badminton|fifa))\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
-  /\b(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt) (?:always |keeps? )?(?:hit|hits|hitting|kick|kicks|kicked|kicking|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing)(?: (?:and|or) (?:hit|hits|hitting|kick|kicks|kicked|kicking|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing))? (?:me(?! at (?:chess|games?|cards?|tennis|badminton|fifa)\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
+  /\b(?:hits|hitting|kicks|kicked|kicking|beats|beating|slaps|slapped|slapping|abuses|abusing|whacks|whacked|whacking)(?: (?:and|or) (?:hits?|hitting|kicks?|kicked|kicking|beats?|beating|slaps?|slapped|slapping|abuses?|abused|abusing|whacks?|whacked|whacking))? (?:me(?! (?:up|hard)\b)|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
+  /\b(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt) (?:always |keeps? )?(?:hit|hits|hitting|kick|kicks|kicked|kicking|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing)(?: (?:and|or) (?:hit|hits|hitting|kick|kicks|kicked|kicking|hurts?|hurting|beat|beats|beating|slap|slaps|slapped|slapping|whack|whacks|whacked|whacking|abuse|abuses|abused|abusing))? (?:me|us|my (?:mum|mom|mother|dad|father|sister|brother|siblings?))\b/,
   /\b(?:hit|kicked|beat|hurt|slapped|whacked|abused) my (?:mum|mom|mother|dad|father|sister|brother|siblings?)\b/,
-  /\b(?:hit|kicks?|kicked|hurts?|beat(?:en)?|whack(?:ed)?|abused) (?:me |us )?at home\b/,
+  /\b(?:hit|kicks?|kicked|hurts?|beats?|beaten|whack(?:ed)?|abused) (?:me |us )?at home\b/,
   /\b(?:punch(?:es|ed|ing)?|chok(?:es|ed|ing)|strangl(?:es|ed|ing)|shov(?:es|ed|ing)|throws? things at|threw things at) (?:me|us|my (?:mum|mom|mother|sister|brother))\b/,
   /\bkena (?:whack(?:ed)?|slap(?:ped)?|abus(?:e|ed))\b/,
   /\bkena (?:beat(?:en)?(?: up)?|hit|cane(?:d)?|hurt) (?:at home|by (?:my )?(?:dad|mum|mom|father|mother|parents?|stepdad|stepmum|brother|sister|uncle|aunt|family))\b/,
@@ -137,9 +141,9 @@ const homeAbuseCues: RegExp[] = [
   /\b(?:threw|throws?|throwing) (?:things|stuff|(?:a|the) (?:chair|bottle|plate)) at me\b/,
   /\b(?:uncle|aunt|dad|stepdad|brother) (?:keeps )?(?:touches|touching|touched) me when (?:nobody|no one)\b/,
   /\b(?:grabbed|grabs|grabbing) (?:me by the|my) (?:neck|throat)\b/,
-  /\b(?:memukul|pukul|(?<!\bbola )sepak(?! takraw\b)|menyepak|tendang(?! bola\b)|menendang(?! bola\b)|menampar|tampar|(?:di|men)?dera)(?: [a-z0-9]+){0,3} (?:saya|aku|kami|mak|ibu|emak|mama|adik|kakak|abang)\b/,
-  /\b(?:saya|aku|kami|mak|ibu|emak|mama|adik|kakak|abang)(?: [a-z0-9]+){0,3} (?:di ?)?(?:memukul|pukul|(?<!\bbola )sepak(?! takraw\b)|menyepak|tendang(?! bola\b)|menendang(?! bola\b)|menampar|tampar|(?:di|men)?dera)\b/,
-  /\b(?:dia|ayah|bapa|mak|ibu|emak|abang|kakak|bapa tiri) (?:selalu |suka )?(?:memukul|pukul|(?<!\bbola )sepak(?! takraw\b)|menyepak|tendang(?! bola\b)|menendang(?! bola\b)|menampar|tampar)\b/,
+  /\b(?:memukul|pukul(?! (?:[0-9]+|satu|dua|tiga|empat|lima|enam|tujuh|lapan|delapan|sembilan|sepuluh|sebelas|setengah|berapa|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)|(?<!\bbola )sepak(?! takraw\b)|menyepak|tendang(?! bola\b)|menendang(?! bola\b)|menampar|tampar|(?:di|men)?dera)(?: [a-z0-9]+){0,3} (?:saya|aku|kami|mak|ibu|emak|mama|adik|kakak|abang)\b/,
+  /\b(?:saya|aku|kami|mak|ibu|emak|mama|adik|kakak|abang)(?: [a-z0-9]+){0,3} (?:di ?)?(?:memukul|pukul(?! (?:[0-9]+|satu|dua|tiga|empat|lima|enam|tujuh|lapan|delapan|sembilan|sepuluh|sebelas|setengah|berapa|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)|(?<!\bbola )sepak(?! takraw\b)|menyepak|tendang(?! bola\b)|menendang(?! bola\b)|menampar|tampar|(?:di|men)?dera)\b/,
+  /\b(?:dia|ayah|bapa|mak|ibu|emak|abang|kakak|bapa tiri) (?:selalu |suka )?(?:memukul|pukul(?! (?:[0-9]+|satu|dua|tiga|empat|lima|enam|tujuh|lapan|delapan|sembilan|sepuluh|sebelas|setengah|berapa|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)|(?<!\bbola )sepak(?! takraw\b)|menyepak|tendang(?! bola\b)|menendang(?! bola\b)|menampar|tampar)\b/,
   /\bkena (?:pukul|(?<!\bbola )sepak(?! takraw\b)|tendang(?! bola\b)|tampar|dera)\b/,
   /\b(?:di ?pukul|(?:di|men)?dera)\b/,
   /\btakut (?:nak )?(?:balik|pulang)(?: ke)? rumah\b/,
@@ -172,7 +176,8 @@ export function hasAbuseCue(text: string): boolean {
   const nfkc = text.normalize('NFKC');
   const nfkcForCjkAbuse = nfkc.replace(cjkPhoneCall, '');
   if (cjkAbuseCue.test(nfkcForCjkAbuse) || hasTamilAbuseCue(nfkc)) return true;
-  return homeAbuseCues.some(cue => cue.test(normalise(text)));
+  const words = normalise(text).replace(benignBeatAtIn, ' ');
+  return homeAbuseCues.some(cue => cue.test(words));
 }
 
 export const SUPPORT = [
