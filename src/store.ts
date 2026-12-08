@@ -1,0 +1,113 @@
+const RATINGS_KEY = 'plus-one-ratings-v1';
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const CHANNEL_NAME = 'plus-one';
+
+export type AppRoute = 'requester' | 'friend';
+
+export type SyncEvent =
+  | { type: 'pass-sent' }
+  | { type: 'friend-reply'; yes: boolean }
+  | { type: 'walked-in' };
+
+export interface StoredRatings {
+  guessed: number;
+  actual: number | null;
+  expiresAt: number;
+}
+
+function readQueryFlag(key: string): string | null {
+  if (typeof window === 'undefined') return null;
+  const searchParams = new URLSearchParams(window.location.search);
+  if (searchParams.has(key)) return searchParams.get(key);
+  const hashQuery = window.location.hash.split('?')[1];
+  if (hashQuery) {
+    const hashParams = new URLSearchParams(hashQuery);
+    if (hashParams.has(key)) return hashParams.get(key);
+  }
+  return null;
+}
+
+export function isCleanMode(): boolean {
+  return readQueryFlag('clean') === '1';
+}
+
+export function parseHashRoute(): AppRoute {
+  if (typeof window === 'undefined') return 'requester';
+  const rawHash = window.location.hash.split('?')[0];
+  if (rawHash === '#/friend' || rawHash === '#/friend/') {
+    return 'friend';
+  }
+  return 'requester';
+}
+
+export function navigateHash(route: AppRoute): void {
+  if (typeof window === 'undefined') return;
+  const target = route === 'friend' ? '#/friend' : '#/';
+  if (window.location.hash.split('?')[0] !== target) {
+    window.location.hash = target;
+  }
+}
+
+export function loadRatings(): StoredRatings | null {
+  try {
+    const raw = window.localStorage.getItem(RATINGS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredRatings;
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      typeof parsed.expiresAt !== 'number' ||
+      Date.now() > parsed.expiresAt
+    ) {
+      window.localStorage.removeItem(RATINGS_KEY);
+      return null;
+    }
+    if (typeof parsed.guessed !== 'number') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRatings(guessed: number, actual: number | null): void {
+  try {
+    const payload: StoredRatings = {
+      guessed,
+      actual,
+      expiresAt: Date.now() + SEVEN_DAYS_MS,
+    };
+    window.localStorage.setItem(RATINGS_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage errors (private mode, quota, etc.)
+  }
+}
+
+export function broadcastEvent(event: SyncEvent): void {
+  try {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const ch = new BroadcastChannel(CHANNEL_NAME);
+    ch.postMessage(event);
+    ch.close();
+  } catch {
+    // Ignore when BroadcastChannel is unavailable
+  }
+}
+
+export function subscribeEvents(handler: (event: SyncEvent) => void): () => void {
+  try {
+    if (typeof BroadcastChannel === 'undefined') return () => {};
+    const ch = new BroadcastChannel(CHANNEL_NAME);
+    const onMessage = (e: MessageEvent<SyncEvent>) => {
+      if (e.data && typeof e.data.type === 'string') {
+        handler(e.data);
+      }
+    };
+    ch.addEventListener('message', onMessage);
+    return () => {
+      ch.removeEventListener('message', onMessage);
+      ch.close();
+    };
+  } catch {
+    return () => {};
+  }
+}
