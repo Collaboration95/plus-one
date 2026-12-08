@@ -1,11 +1,12 @@
 # Plus-One pitch · handoff
 
-Status: **DRAFT** (R3, 22:35 SGT 8 Dec). Final export due 09:30 SGT Wed 9 Dec; submission closes 12:00.
+Status: **DRAFT** (R6, 23:05 SGT 8 Dec). Final export due 09:30 SGT Wed 9 Dec; submission closes 12:00.
 
 ## Paths
 - Deck (self-contained, double-click): `pitch/final/index.html`
-- PDF: `pitch/final/out/deck.pdf` → copied to `media/deck.pdf` (submitted PDF, ≤ 20 MB; currently 2.3 MB)
-- Speaker script: `pitch/script.txt` (≈ 660 words, ≈ 4:50, per-slide time cues, cut list, keys)
+- PDF: `pitch/final/out/deck.pdf` → copied to `media/deck.pdf` (submitted PDF, ≤ 20 MB; currently 21 pages, 3.4 MB: 11 slides + appendix grid + the 9 appendix cards open, print-only)
+- PDF links (QR + URL on slide 10): after every export run `PDFLIB=<dir with node_modules/pdf-lib> node pitch/final/tools/pdf-links.mjs pitch/final/out/deck.pdf` (`npm i --no-save pdf-lib` in a scratch dir)
+- Speaker script: `pitch/script.txt` (632 words, ≈ 4:49 at 136 wpm, per-slide time cues, cut list, keys)
 - FAQ for the 3-min Q&A: `pitch/faq.txt` (12 questions → appendix cards)
 - Hub doc (ethos, claims with sources, spine, world bible, feedback tracker): `pitch/BRIEF.md`
 - Audits: `pitch/audits/` (factcheck-r0, critic-r1, neon-copy-r2, neon-legibility-r2, …)
@@ -29,7 +30,7 @@ One Singapore school afternoon painted as a single panorama; the camera glides a
 | 5 | Walk to the door together. Drop the plate. (Dramatised demo · Fictional example: 8 → 3) |
 | 6 | Urgent help comes first, on both phones. |
 | 7 | Services are the door. Plus-One is the walk there. |
-| 8 | One pass, built for all three outcomes. |
+| 8 | One pass, built for all three outcomes. (① respectful action · ② inclusive spaces · ③ help-seeking as strength) |
 | 9 | Our proposed pilot counts steps taken, not downloads. |
 | 10 | Want company for the first step? (QR) |
 | A | Appendix: Sources · Safety gate · Privacy · Where AI helps · Pilot design · Why not just text? · Friend says no · Cost · What we built |
@@ -39,6 +40,8 @@ One Singapore school afternoon painted as a single panorama; the camera glides a
 - **R1** (21:55): four Opus lanes in parallel: v1 After the bell (school panorama), v2 +1 Pass (ticket desk), v3 Two dots (point field), v4 Pango comic. Fable critic: v1 8.5 > v4 7.5 > v3 6.5 > v2 5.5 (v2 failed the re-skin test).
 - **R2** (22:05): v1 → `pitch/final`; fact-check copy synced; real app screens with Pango; v4's slide 4/5/8 ideas and v3's dot grids transplanted; less tftf sky, lit canteen close; QR moved to the new host.
 - **R3** (22:25): Neon copy + legibility audits → 14 fixes (phone screens no longer clipped, wingman moves as a big paper, door-plate screws, slide 8 widow, slide 9 contrast, QR matrix ≥ 420 px, sources card); script/FAQ fixed (no "[team]" placeholder, Pang wording, "proposed", "pocket card"); app R2 screens swapped in.
+- **R5** (22:45): fresh Fable critic (7.0/10, "strong on stage, weaker as a PDF") → appendix cards added as PDF pages 13–21; 8 → 3 unit; slide 7 states the contrast (friends are told to offer → you ask and set the terms); live-prototype URL + clickable PDF links; slide 2/8/9 copy; script rewritten (Pango and the plate explained on slide 1); CCSS unit names dropped (unverified).
+- **R5b/R6** (23:05): app R3 screens captured from live; Neon R5 fixes (sources card tables/DOI, safety numbers on the gate card, overlaps, contrast); script cues rebalanced; 289/289 tests.
 
 ## Open items for the team
 - Presenter names are not in the deck (by design). Say them in the opener if you like: "Hi, we're …, the team behind Plus-One."
