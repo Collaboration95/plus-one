@@ -70,7 +70,11 @@ export function BuildPassScreen({
           <div className="card">
             <p className="preview-quote">Sent. Their reply comes in your chat.</p>
             {friendReply !== null && (
-              <div className={`chat-bubble${friendReply ? '' : ' is-declined'}`} aria-live="polite">
+              <div
+                className={`chat-bubble${friendReply ? '' : ' is-declined'}`}
+                data-testid="requester-friend-reply"
+                aria-live="polite"
+              >
                 <span className="chat-bubble-from">Friend</span>
                 <span className="chat-bubble-text">
                   {friendReply ? FRIEND_REPLIES.yes : FRIEND_REPLIES.no}

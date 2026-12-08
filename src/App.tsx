@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isDemo, type StepId } from './llm';
 import {
+  buildPassMessage,
   DEMO_DEFAULT_AWKWARD,
   DEMO_DEFAULT_CHIPS,
   DEMO_DEFAULT_STEP,
@@ -9,6 +10,7 @@ import {
 import {
   broadcastEvent,
   isCleanMode,
+  isStageMode,
   loadRatings,
   navigateHash,
   parseHashRoute,
@@ -23,13 +25,33 @@ import { WingmanCardScreen } from './screens/WingmanCardScreen';
 import { DoorwayScreen } from './screens/DoorwayScreen';
 import { ClangScreen } from './screens/ClangScreen';
 import { SafetySheet } from './screens/SafetySheet';
+import { Stage } from './stage/Stage';
+import { FriendChat } from './stage/FriendChat';
+
+export function App() {
+  const [route, setRoute] = useState<AppRoute>(() => parseHashRoute());
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setRoute(parseHashRoute());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  if (route === 'stage') {
+    return <Stage />;
+  }
+
+  return <PhoneApp route={route} />;
+}
 
 // Requester screen indices: 0=Choose, 1=Pass, 2=Wingman preview, 3=Doorway, 4=Clang
-export function App() {
+function PhoneApp({ route }: { route: 'requester' | 'friend' }) {
   const demo = isDemo();
   const clean = isCleanMode();
+  const stage = isStageMode();
 
-  const [route, setRoute] = useState<AppRoute>(() => parseHashRoute());
   const [screenIndex, setScreenIndex] = useState(0);
   const [inAppFriendPreview, setInAppFriendPreview] = useState(false);
 
@@ -48,24 +70,25 @@ export function App() {
 
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [incomingPass, setIncomingPass] = useState(false);
+  const [incomingPassMessage, setIncomingPassMessage] = useState<string>(() =>
+    buildPassMessage(DEMO_DEFAULT_CHIPS),
+  );
+  const [friendCardOpen, setFriendCardOpen] = useState(false);
   const [friendReply, setFriendReply] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const onHashChange = () => {
-      const next = parseHashRoute();
-      setRoute(next);
-      if (next === 'requester') {
-        setInAppFriendPreview(false);
-      }
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+    if (route === 'requester') {
+      setInAppFriendPreview(false);
+    }
+  }, [route]);
 
   useEffect(() => {
     return subscribeEvents((ev) => {
       if (ev.type === 'pass-sent') {
         setIncomingPass(true);
+        if (ev.message) {
+          setIncomingPassMessage(ev.message);
+        }
       } else if (ev.type === 'friend-reply') {
         setFriendReply(ev.yes);
       }
@@ -91,11 +114,18 @@ export function App() {
   const handleSendPass = () => {
     setPassSent(true);
     setSolo(false);
-    broadcastEvent({ type: 'pass-sent' });
+    setFriendReply(null);
+    broadcastEvent({ type: 'pass-sent', message: buildPassMessage(chips) });
   };
 
   const handleFriendReply = (yes: boolean) => {
     setFriendReply(yes);
+    broadcastEvent({ type: 'friend-reply', yes });
+  };
+
+  const handleFriendSendInChat = (yes: boolean) => {
+    setFriendReply(yes);
+    setFriendCardOpen(false);
     broadcastEvent({ type: 'friend-reply', yes });
   };
 
@@ -130,6 +160,18 @@ export function App() {
   };
 
   const isFriendRoute = route === 'friend';
+
+  if (isFriendRoute && stage && !inAppFriendPreview && !friendCardOpen) {
+    return (
+      <FriendChat
+        incomingPass={incomingPass}
+        passMessage={incomingPassMessage}
+        replyChoice={friendReply}
+        onOpenCard={() => setFriendCardOpen(true)}
+      />
+    );
+  }
+
   const activeStep = isFriendRoute
     ? inAppFriendPreview
       ? 2
@@ -139,6 +181,7 @@ export function App() {
   return (
     <PhoneShell
       isFriend={isFriendRoute}
+      stageMode={stage}
       showDemoTag={demo && !clean}
       currentStep={activeStep}
       totalSteps={5}
@@ -152,7 +195,10 @@ export function App() {
           demo={demo}
           incomingPass={incomingPass}
           inAppPreview={inAppFriendPreview}
+          stageMode={stage}
           onReply={handleFriendReply}
+          onSendInChat={stage ? handleFriendSendInChat : undefined}
+          onBackToChat={stage ? () => setFriendCardOpen(false) : undefined}
           onOpenSafety={() => setSafetyOpen(true)}
           onBackToPass={
             inAppFriendPreview
@@ -232,6 +278,7 @@ export function App() {
           guessed={awkward}
           actual={actualAwkward}
           demo={demo}
+          stageMode={stage}
           onSelectActual={handleSelectActual}
           onDone={handleDone}
         />

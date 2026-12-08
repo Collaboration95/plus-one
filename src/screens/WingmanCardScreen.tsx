@@ -6,7 +6,10 @@ interface WingmanCardScreenProps {
   demo: boolean;
   incomingPass: boolean;
   inAppPreview: boolean;
+  stageMode?: boolean;
   onReply: (yes: boolean) => void;
+  onSendInChat?: (yes: boolean) => void;
+  onBackToChat?: () => void;
   onOpenSafety: () => void;
   onBackToPass?: () => void;
   onNextDoor?: () => void;
@@ -16,7 +19,10 @@ export function WingmanCardScreen({
   demo,
   incomingPass,
   inAppPreview,
+  stageMode = false,
   onReply,
+  onSendInChat,
+  onBackToChat,
   onOpenSafety,
   onBackToPass,
   onNextDoor,
@@ -27,13 +33,20 @@ export function WingmanCardScreen({
   const handleChoose = (picked: 'yes' | 'no') => {
     setChoice(picked);
     setReplySent(false);
-    onReply(picked === 'yes');
+    if (!stageMode || !onSendInChat) {
+      onReply(picked === 'yes');
+    }
   };
 
   const replyText = choice ? FRIEND_REPLIES[choice] : '';
   const waReplyUrl = `https://wa.me/?text=${encodeURIComponent(replyText)}`;
 
   const handleSendInChat = () => {
+    if (stageMode && onSendInChat && choice) {
+      setReplySent(true);
+      onSendInChat(choice === 'yes');
+      return;
+    }
     if (!demo) {
       window.open(waReplyUrl, '_blank', 'noopener,noreferrer');
     }
@@ -46,7 +59,18 @@ export function WingmanCardScreen({
         <button type="button" className="urgent-link" onClick={onOpenSafety}>
           Need urgent help now?
         </button>
-        <span className="role-label">Friend&apos;s phone</span>
+        {stageMode && onBackToChat ? (
+          <button
+            type="button"
+            className="text-link"
+            style={{ fontSize: '12.5px', padding: '1px 6px' }}
+            onClick={onBackToChat}
+          >
+            &larr; Back to chat
+          </button>
+        ) : (
+          <span className="role-label">Friend&apos;s phone</span>
+        )}
         <h1 className="screen-title">Your 3 wingman moves</h1>
       </div>
 
@@ -55,7 +79,7 @@ export function WingmanCardScreen({
           <Pango pose="wingman" size={96} />
         </div>
 
-        {incomingPass && (
+        {incomingPass && !stageMode && (
           <div className="incoming-banner" aria-live="polite">
             New +1 Pass in your chat
           </div>
@@ -109,6 +133,7 @@ export function WingmanCardScreen({
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
+                data-testid="send-in-chat"
                 onClick={handleSendInChat}
               >
                 Send in chat
