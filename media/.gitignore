@@ -1,3 +1,9 @@
 raw/
 *.mp4
 *-poster.png
+!plus-one-demo.mp4
+!plus-one-walkthrough.mp4
+!plus-one-presentation.mp4
+!plus-one-demo-poster.png
+!plus-one-walkthrough-poster.png
+!plus-one-presentation-poster.png

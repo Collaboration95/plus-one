@@ -4,7 +4,8 @@
 set -euo pipefail
 
 # Bracketed characters prevent this script from matching its own regex literals.
-PAT='(^|[^A-Za-z0-9_-])sk[-][A-Za-z0-9_-]{20,}|(^|[^A-Za-z0-9_])sk[_][a-f0-9]{30,}|xi[-]api[-]key|(^|[^A-Za-z0-9/+])AKI[A][0-9A-Z]{16}([^A-Za-z0-9/+=]|$)|BEGIN .*PRIVATE[ ]KEY'
+# The ElevenLabs header name alone is fine; only a hard-coded value after it is flagged.
+PAT='(^|[^A-Za-z0-9_-])sk[-][A-Za-z0-9_-]{20,}|(^|[^A-Za-z0-9_])sk[_][a-f0-9]{30,}|xi[-]api[-]key[^:=]{0,2}[:=][[:space:]]*[^A-Za-z0-9_[:space:]][A-Za-z0-9_]{20,}|(^|[^A-Za-z0-9/+])AKI[A][0-9A-Z]{16}([^A-Za-z0-9/+=]|$)|BEGIN .*PRIVATE[ ]KEY'
 
 fail=0
 

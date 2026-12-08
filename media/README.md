@@ -53,6 +53,16 @@ node media/tools/compose.mjs demo         # -> media/plus-one-demo.mp4 + plus-on
 node media/tools/compose.mjs walkthrough  # -> media/plus-one-walkthrough.mp4 + plus-one-walkthrough-poster.png
 ```
 
+### 3b. Compose presentation video (`media/plus-one-presentation.mp4`)
+
+Rasterize `media/deck.pdf` pages 1–11 (Slides 0–10) at 1920×1080, synthesize the 16 ElevenLabs VO segments (reading `ELEVENLABS_API_KEY` from gitignored `.env.local`), splice the Stage demo body from `media/plus-one-demo.mp4` with frame-locked `clang.wav`, and output `media/plus-one-presentation.mp4` + poster PNG (no npm script required):
+
+```bash
+set -a && . ./.env.local && set +a && node media/tools/compose-presentation.mjs
+```
+
+*(Pass `--skip-tts` to re-compose without re-calling ElevenLabs, or `--only-tts vo-06` to re-synthesize specific segments.)*
+
 ### 4. Extract frames for visual audit
 
 Extract scene-change frames (`scene > 0.02`) and 1 fps samples to inspect for cropping, cut-off text, callout alignment, or flashes:
@@ -60,11 +70,13 @@ Extract scene-change frames (`scene > 0.02`) and 1 fps samples to inspect for cr
 ```bash
 bash media/tools/extract-frames.sh media/plus-one-demo.mp4 media/raw/frames-demo
 bash media/tools/extract-frames.sh media/plus-one-walkthrough.mp4 media/raw/frames-walkthrough
+bash media/tools/extract-frames.sh media/plus-one-presentation.mp4 media/raw/frames-presentation
 ```
 
 ## Outputs
 
 - `media/plus-one-demo.mp4` & `media/plus-one-demo-poster.png`
 - `media/plus-one-walkthrough.mp4` & `media/plus-one-walkthrough-poster.png`
+- `media/plus-one-presentation.mp4` & `media/plus-one-presentation-poster.png`
 - `media/tools/clang.wav` — synthesized metallic iron-plate clang (876 Hz triangle + 1328 Hz square + click)
-- `media/raw/` — raw WebM recordings, timing JSON (`stage.json`, `walkthrough.json`), and audit frames (gitignored)
+- `media/raw/` — raw WebM recordings, timing JSON (`stage.json`, `walkthrough.json`, `presentation-timeline.json`), rasterized slides, VO MP3s, and audit frames (gitignored)
