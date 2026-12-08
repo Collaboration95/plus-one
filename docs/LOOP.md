@@ -54,3 +54,4 @@
 - 2026-12-09 01:57 · heartbeat · final Astra R10 red-team running · live 200 (main@d98c166, e2e 69/69) · local 200 · keys OK.
 - 2026-12-09 02:15 · Astra R10 final: 69/69, R9 fixed; 3 class-A (emergency/harm-to-others → none; parent translation history; unavailable classifier + 'I am safe') → R11-S11 final fail-closed slice started.
 - 2026-12-09 02:17 · heartbeat · R11-S11 final fail-closed slice running · live 200 (main@d98c166, e2e 69/69) · local 200 · keys OK.
+- 2026-12-09 02:40 · R11 S11 merged (727b980: emergencies/harm-to-others → 995 sheet; translations as submitted items; fail-closed 'We couldn't check your practice text' with Try again / Clear; '5 kms' + school-trip FPs; dedupe; 3 s threshold) · 524 tests · e2e 84/84 local (+4 no-key checks 88/88 in slice) · shots + stage-shots ✓ · SAFETY DEPLOY.
