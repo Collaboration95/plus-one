@@ -38,3 +38,4 @@
 - 2026-12-09 00:20 · heartbeat · running: Astra R7 red-team, UB7 Stage+recorder, R6 judges · live 200 (main@1b0809a, e2e 34/34) · local 200 · keys OK.
 - 2026-12-09 00:22 · R6 scored 9.31 (PS 9.6) · lead: Telegram link-off sends no URL, XFF trusted only from loopback proxy · 418 tests · note: :5190 restarted briefly during Astra's R7 run.
 - 2026-12-09 00:26 · UB7 merged (c3c47cc: Stage ~34.5 s, no Choose flash, 26 px label, ≥24 px in-frame text, smooth chat, actions with reflection; recorder demo 37.3 s / walkthrough 61.7 s, CLANG landed wait, callout below grid) · counsellor pill 'Your friend had your back.' · 418 tests · shots + stage-shots ✓ · e2e 34/34 · Astra R7: 2 blockers (pending Try verdict discarded; no-key check approves) → R8-S8 started · DEPLOY.
+- 2026-12-09 00:37 · heartbeat · R8-S8 running (settle checks, no-key 503, oversized paste, false positives) · live 200 (main@d591532, e2e 34/34) · local 200 · keys OK.
