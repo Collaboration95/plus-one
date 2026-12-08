@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 interface PhoneShellProps {
   isFriend?: boolean;
+  stageMode?: boolean;
   showDemoTag: boolean;
   currentStep?: number;
   totalSteps?: number;
@@ -14,6 +15,7 @@ interface PhoneShellProps {
 
 export function PhoneShell({
   isFriend = false,
+  stageMode = false,
   showDemoTag,
   currentStep,
   totalSteps = 5,
@@ -24,8 +26,10 @@ export function PhoneShell({
   children,
 }: PhoneShellProps) {
   return (
-    <div className="page">
-      <main className={`phone-frame${isFriend ? ' is-friend' : ''}`}>
+    <div className={`page${stageMode ? ' is-stage' : ''}`}>
+      <main
+        className={`phone-frame${isFriend ? ' is-friend' : ''}${stageMode ? ' is-stage' : ''}`}
+      >
         {showDemoTag && !safetyOpen && (
           <span className="demo-corner-tag" aria-label="Demo mode">
             demo

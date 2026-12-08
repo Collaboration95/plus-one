@@ -6,6 +6,7 @@ interface ClangScreenProps {
   guessed: number;
   actual: number | null;
   demo: boolean;
+  stageMode?: boolean;
   onSelectActual: (value: number) => void;
   onDone: () => void;
 }
@@ -17,6 +18,7 @@ export function ClangScreen({
   guessed,
   actual,
   demo,
+  stageMode = false,
   onSelectActual,
   onDone,
 }: ClangScreenProps) {
@@ -32,7 +34,7 @@ export function ClangScreen({
     onSelectActual(n);
   };
 
-  const showBars = demo || actual !== null;
+  const showBars = stageMode ? actual !== null : demo || actual !== null;
   const barActualValue = actual ?? (demo ? 3 : null);
 
   return (
@@ -86,7 +88,7 @@ export function ClangScreen({
         )}
 
         {showBars && !skipped && (
-          <div className="bars-box">
+          <div className="bars-box" data-testid="fictional-bars">
             {demo && (
               <div className="meter-head">
                 <span className="fictional-tag">

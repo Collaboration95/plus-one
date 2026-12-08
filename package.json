@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 5183 --strictPort",
     "shots": "node scripts/shots.mjs",
+    "stage-shots": "node scripts/stage-shots.mjs",
     "test": "node --test src/*.test.ts",
     "start": "node server/index.mjs",
     "secrets": "bash scripts/check-secrets.sh"

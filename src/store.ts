@@ -2,10 +2,10 @@ const RATINGS_KEY = 'plus-one-ratings-v1';
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 const CHANNEL_NAME = 'plus-one';
 
-export type AppRoute = 'requester' | 'friend';
+export type AppRoute = 'requester' | 'friend' | 'stage';
 
 export type SyncEvent =
-  | { type: 'pass-sent' }
+  | { type: 'pass-sent'; message?: string }
   | { type: 'friend-reply'; yes: boolean }
   | { type: 'walked-in' };
 
@@ -15,7 +15,7 @@ export interface StoredRatings {
   expiresAt: number;
 }
 
-function readQueryFlag(key: string): string | null {
+export function readQueryFlag(key: string): string | null {
   if (typeof window === 'undefined') return null;
   const searchParams = new URLSearchParams(window.location.search);
   if (searchParams.has(key)) return searchParams.get(key);
@@ -31,9 +31,16 @@ export function isCleanMode(): boolean {
   return readQueryFlag('clean') === '1';
 }
 
+export function isStageMode(): boolean {
+  return readQueryFlag('stage') === '1';
+}
+
 export function parseHashRoute(): AppRoute {
   if (typeof window === 'undefined') return 'requester';
   const rawHash = window.location.hash.split('?')[0];
+  if (rawHash === '#/stage' || rawHash === '#/stage/') {
+    return 'stage';
+  }
   if (rawHash === '#/friend' || rawHash === '#/friend/') {
     return 'friend';
   }
@@ -42,7 +49,7 @@ export function parseHashRoute(): AppRoute {
 
 export function navigateHash(route: AppRoute): void {
   if (typeof window === 'undefined') return;
-  const target = route === 'friend' ? '#/friend' : '#/';
+  const target = route === 'stage' ? '#/stage' : route === 'friend' ? '#/friend' : '#/';
   if (window.location.hash.split('?')[0] !== target) {
     window.location.hash = target;
   }
