@@ -109,7 +109,8 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 | F1 | Fact-check R0 fixes on slides 1, 2, 6, 7, 8, 9 (BRIEF "Fact-check R0") | done R2 |
 | F2 | Live URL moved; QR must target plus-one.54-251-104-130.sslip.io | done R2 (decoded) |
 | F3 | Critic R1 v1 fixes + transplants (critic-r1.md) | done R2 |
-| F4 | Neon legibility + copy MUSTs (FIX_R3.md) | R3 in progress |
+| F4 | Neon legibility + copy MUSTs (FIX_R3.md) | done R3 |
+| F5 | App R2 screens (new copy, bigger Pango) | done R3 (from main; re-capture again from live before final) |
 
 ## Rounds
 - R0 (21:35 SGT 8 Dec): brief, claims, spine, world bible, 4-lane matrix; screens captured from the live app.
@@ -117,4 +118,4 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 - R1 (21:55): 4 Opus lanes returned lint-clean (v1 After the bell, v2 +1 Pass, v3 Two dots, v4 Pango comic); filmstrip pitch/compare/compare.png. Live URL moved to plus-one.54-251-104-130.sslip.io. Pango B1 merged in the app (D4); screens re-captured with real Pango; Stage view frames in pitch/shared/stage/. Fable critic: v1 8.5 > v4 7.5 > v3 6.5 > v2 5.5 (v2 fails re-skin test) (pitch/audits/critic-r1.md).
 - R2 (22:05): pick v1 → pitch/final; merge per pitch/MERGE_R2.md (copy sync, real screens, v4 slides 4/5/8 ideas, v3 dot blocks, less tftf sky, QR to new host) by the v1 lane.
 - R2 done (22:20): pitch/final lint clean, PDF 2.3 MB, QR decodes to the new host. Neon audits: copy (neon-copy-r2.md) clean on headlines/numbers/safety/labels; legibility (neon-legibility-r2.md) 10 MUSTs. Script/FAQ fixed by lead (opener without [team], Pang wording, "proposed", pocket card).
-- R3 (22:25): 14 fixes per pitch/FIX_R3.md sent to the v1 lane.
+- R3 (22:25): 14 fixes per pitch/FIX_R3.md applied by the v1 lane (all done). Lead: app R2 screens (merged on main) swapped in via pitch/final/tools/screens.sh; slide 3 move 1 matches the app's new wording. Draft PDF committed to media/deck.pdf (2.3 MB).
