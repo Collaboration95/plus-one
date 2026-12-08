@@ -48,7 +48,7 @@ function CheckIcon() {
 }
 
 export function WingmanCardScreen({
-  demo,
+  demo: _demo,
   incomingPass: _incomingPass,
   inAppPreview,
   stageMode = false,
@@ -71,8 +71,6 @@ export function WingmanCardScreen({
   };
 
   const replyText = choice ? REPLIES[choice] : '';
-  const waReplyUrl = `https://wa.me/?text=${encodeURIComponent(replyText)}`;
-  const tgReplyUrl = `https://t.me/share/url?text=${encodeURIComponent(replyText)}`;
 
   const handleCopyReply = () => {
     if (!replyText) return;
@@ -118,23 +116,7 @@ export function WingmanCardScreen({
 
       <div className="friend-head">
         <span className="friend-kicker">+1 Pass</span>
-        <h1 className="friend-title">A friend asked for company</h1>
-      </div>
-
-      <div className="friend-pango-wrap">
-        <Pango pose="wingman" size={240} />
-      </div>
-
-      <div className="friend-moves-card">
-        <ol className="friend-moves-list">
-          {MOVES.map((move, index) => (
-            <li key={move} className="friend-move-row">
-              <span className="friend-move-num">{index + 1}</span>
-              <span>{move}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="friend-guard-line">You&apos;re a friend, not their counsellor.</p>
+        <h1 className="friend-title">A friend asked for company.</h1>
       </div>
 
       <div className="friend-choice-block">
@@ -178,39 +160,33 @@ export function WingmanCardScreen({
                 Send in chat
               </button>
             ) : (
-              <>
-                <button
-                  type="button"
-                  className={`friend-action-primary${copied ? ' is-copied' : ''}`}
-                  data-testid="copy-reply"
-                  onClick={handleCopyReply}
-                >
-                  {copied ? 'Copied. Paste it in your chat.' : 'Copy reply'}
-                </button>
-                <div className="friend-share-row">
-                  <a
-                    className="friend-share-link"
-                    href={waReplyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={demo ? (e) => e.preventDefault() : undefined}
-                  >
-                    Open WhatsApp
-                  </a>
-                  <a
-                    className="friend-share-link"
-                    href={tgReplyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={demo ? (e) => e.preventDefault() : undefined}
-                  >
-                    Open Telegram
-                  </a>
-                </div>
-              </>
+              <button
+                type="button"
+                className={`friend-action-primary${copied ? ' is-copied' : ''}`}
+                data-testid="copy-reply"
+                onClick={handleCopyReply}
+              >
+                {copied ? 'Copied. Paste it in your chat.' : 'Copy reply'}
+              </button>
             )}
           </div>
         )}
+      </div>
+
+      <div className="friend-pango-wrap">
+        <Pango pose="wingman" size={216} />
+      </div>
+
+      <div className="friend-moves-card">
+        <ol className="friend-moves-list">
+          {MOVES.map((move, index) => (
+            <li key={move} className="friend-move-row">
+              <span className="friend-move-num">{index + 1}</span>
+              <span>{move}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="friend-guard-line">You&apos;re a friend, not their counsellor.</p>
       </div>
 
       {inAppPreview && (onBackToPass || onNextDoor) && (

@@ -4,8 +4,8 @@ export function MiloMoment(): JSX.Element {
   return (
     <svg
       className="friend-milo-svg"
-      width="172"
-      height="128"
+      width="204"
+      height="150"
       viewBox="0 0 180 132"
       role="img"
       aria-label="Two iced Milo cups clinking together"

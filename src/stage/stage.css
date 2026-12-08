@@ -11,43 +11,41 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 14px 32px 18px;
+  gap: 10px;
+  padding: 10px 32px 44px;
 }
 
-.stage-demo-pill {
+.stage-demo-label {
   position: fixed;
-  top: 16px;
-  left: 20px;
+  top: 14px;
+  left: 24px;
   z-index: 20;
-  padding: 5px 13px;
-  border-radius: 999px;
-  border: 2px solid var(--ink);
-  background: var(--white);
-  color: var(--ink-muted);
-  font-size: 13.5px;
+  font-family: var(--font-ui);
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  color: var(--ink);
+  letter-spacing: 0.01em;
   line-height: 1.2;
 }
 
 .stage-play-btn {
   position: fixed;
-  top: 16px;
-  right: 20px;
+  top: 14px;
+  right: 24px;
   z-index: 20;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 9px 22px;
+  min-height: 48px;
+  padding: 10px 22px;
   border-radius: 999px;
   border: 3px solid var(--ink);
   box-shadow: 0 4px 0 var(--ink);
   background: var(--terracotta);
-  color: var(--ink);
-  font-size: 16px;
+  color: var(--ink-on-terracotta, #29214E);
+  font-family: var(--font-ui);
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.1;
   transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
@@ -71,7 +69,7 @@
 .stage-reset-btn {
   position: fixed;
   bottom: 16px;
-  right: 20px;
+  right: 24px;
   z-index: 20;
   min-height: 44px;
   padding: 7px 16px;
@@ -80,6 +78,7 @@
   box-shadow: 0 3px 0 var(--ink);
   background: var(--white);
   color: var(--ink);
+  font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.1;
@@ -99,7 +98,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: clamp(48px, 6vw, 120px);
+  gap: clamp(44px, 5.5vw, 110px);
   flex: none;
 }
 
@@ -107,40 +106,24 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   flex: none;
 }
 
-.stage-role-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-  padding: 0 24px;
-  border-radius: 999px;
-  border: 3px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
-  font-size: 19px;
+.stage-role-label {
+  font-family: var(--font-ui);
+  font-size: 21px;
   font-weight: 600;
+  color: var(--ink);
   letter-spacing: 0.01em;
-  line-height: 1;
-}
-
-.stage-role-pill.is-requester {
-  background: var(--terracotta);
-  color: var(--ink);
-}
-
-.stage-role-pill.is-friend {
-  background: var(--lavender);
-  color: var(--ink);
+  line-height: 1.15;
 }
 
 .stage-bezel {
   position: relative;
   border: 4px solid var(--ink);
-  border-radius: 44px;
-  box-shadow: 0 7px 0 var(--ink);
+  border-radius: 40px;
+  box-shadow: 0 6px 0 var(--ink);
   background: var(--cream);
   overflow: hidden;
   flex: none;
@@ -148,13 +131,13 @@
 
 .stage-iframe-scale {
   width: 390px;
-  height: 800px;
+  height: 618px;
   transform-origin: top left;
 }
 
 .stage-iframe {
   width: 390px;
-  height: 800px;
+  height: 618px;
   border: 0;
   display: block;
   background: var(--cream);
@@ -194,20 +177,20 @@
   flex: none;
   background: var(--white);
   border-bottom: 3px solid var(--ink);
-  padding: 16px 20px 13px;
+  padding: 12px 16px 10px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .friend-chat-avatar {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 999px;
   border: 2.5px solid var(--ink);
   background: var(--terracotta);
-  color: var(--ink);
-  font-size: 18px;
+  color: var(--ink-on-terracotta, #29214E);
+  font-size: 17px;
   font-weight: 600;
   display: grid;
   place-items: center;
@@ -224,32 +207,34 @@
 .friend-chat-thread {
   flex: 1;
   min-height: 0;
-  padding: 16px 16px;
+  padding: 12px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   overflow-y: auto;
 }
 
 .friend-chat-date {
   align-self: center;
-  padding: 3px 12px;
+  padding: 2px 12px;
   border-radius: 999px;
   border: 2px solid var(--ink);
   background: var(--cream-well);
   color: var(--ink-muted);
   font-size: 12px;
   font-weight: 600;
+  flex: none;
 }
 
 .friend-chat-bubble {
-  max-width: 90%;
+  max-width: 92%;
   border: 3px solid var(--ink);
   box-shadow: 0 4px 0 var(--ink);
-  padding: 12px 14px;
+  padding: 11px 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex: none;
 }
 
 .friend-chat-bubble.is-incoming {
@@ -260,7 +245,7 @@
 
 .friend-chat-bubble.is-outgoing {
   align-self: flex-end;
-  max-width: 84%;
+  max-width: 88%;
   background: var(--white);
   border-radius: 20px 20px 6px 20px;
 }
@@ -270,9 +255,9 @@
 }
 
 .friend-chat-text {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.32;
+  line-height: 1.26;
   color: var(--ink);
 }
 
@@ -292,7 +277,7 @@
 }
 
 .friend-chat-tile .link-preview-mark {
-  color: var(--ink);
+  color: var(--ink-on-terracotta, #29214E);
 }
 
 .friend-chat-tile:hover {
@@ -317,6 +302,27 @@
   color: var(--ink);
 }
 
+/* Friend waiting outside door 4B during the walk beat */
+.friend-wait-card {
+  align-self: stretch;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--ink);
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.friend-wait-svg {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+}
+
 /* Friend iced-Milo celebration moment at the clang */
 .friend-milo-card {
   align-self: flex-end;
@@ -324,11 +330,12 @@
   border: 3px solid var(--ink);
   border-radius: 22px 22px 6px 22px;
   box-shadow: 0 4px 0 var(--ink);
-  padding: 10px 16px 11px;
+  padding: 10px 16px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  flex: none;
 }
 
 .friend-milo-svg {
@@ -336,24 +343,24 @@
 }
 
 .friend-milo-label {
-  font-size: 14.5px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--ink);
   line-height: 1.2;
 }
 
 .friend-chat-pop {
-  animation: friendChatPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: friendChatPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes friendChatPop {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -361,12 +368,12 @@
   flex: none;
   background: var(--white);
   border-top: 3px solid var(--ink);
-  padding: 12px 20px 16px;
+  padding: 8px 16px 12px;
 }
 
 .friend-chat-input-pill {
   width: 100%;
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 2.5px solid var(--ink);
   background: var(--cream);
