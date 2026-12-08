@@ -50,3 +50,4 @@
 - 2026-12-09 01:26 · Astra R9: 59/59 but 2 blockers (Try verdict lost when draft cleared; completion checks only the last sentence, misses cross-turn context) → R10-S10 conversation-level gate started.
 - 2026-12-09 01:30 · supervisor time-box: finish S10 + one more Astra round; any blocker left after ~05:00 → fail-closed (route to check-in, no celebration) + README 'Known limits', no more rewrites; code freeze ~06:30.
 - 2026-12-09 01:37 · heartbeat · R10-S10 conversation-level gate running · live 200 (main@ce20fe7, e2e 59/59) · local 200 · keys OK.
+- 2026-12-09 01:46 · R10 S10 merged (91c16fc: conversation-level gate — completion disabled while any request in flight, one combined check over all turns + drafts, verdicts/acks on turns; 'so done with homework' narrowed) · 485 tests · e2e 69/69 local · shots + stage-shots ✓ · SAFETY DEPLOY · final Astra round next.
