@@ -8,3 +8,4 @@
 - 2026-12-08 21:42 · Stage view merged + live (/#/stage?autoplay=1&clean=1) · stage-shots ✓ 0 errors · Pango B1 kept (D4) · waiting on Sol/Astra/judges for R2 fix list.
 - 2026-12-08 21:47 · R2 start · R1 panel 7.45 · Sol+Astra audits saved · plan docs/audits/R2-PLAN.md · 4 Neon slices: safety/AI fixes, UA shell+screens 1-2+safety sheet, UB friend card+Stage, UC door scene+clang+reflection.
 - 2026-12-08 21:48 · deploy moved to shared host by ops: LIVE https://plus-one.54-251-104-130.sslip.io (main@56195f5, healthz ok) via deploy/deploy.sh main; old 56-10-183-89 retired.
+- 2026-12-08 21:57 · heartbeat · R2 UA/UB/UC running · safety fixes merged (249 tests) · local :5190 ok · no deploy (milestone rule).
