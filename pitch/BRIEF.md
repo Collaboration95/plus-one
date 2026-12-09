@@ -7,7 +7,7 @@ Every lane reads this file. Copy on slides comes from here only. Lanes may not a
 | | |
 |---|---|
 | Optimising for | Winning Youth Impact Hack 2026, Mental Health track. Needs 25% · Feasibility 25% · Existing solutions & innovation 20% · Social impact & sustainability 20% · Presentation 10%, plus fit to the HMW: awareness → active empathy, inclusion and support. |
-| Slot | 5-minute presentation + 3-min Q&A. Deck submitted as a PDF (≤ 20 MB; aim ≤ 5 MB) and narrated in a ≤ 5-min presentation video. ~650 spoken words, 10 slides + intro + appendix. |
+| Slot | 5-minute presentation + 3-min Q&A. Deck submitted as a PDF (≤ 20 MB; aim ≤ 5 MB) and narrated in a ≤ 5-min presentation video. ~650 spoken words, 10 slides + intro (appendix retired R8). |
 | Audience | Youth-sector panel (The Youth Side, NYC, partner orgs: CCSS, IMPART, Tagother for Good, PAYM Sengkang East). Mostly non-technical, protective of youths. Safety and respect matter more than tech. |
 | Golden demo run | Student picks **Tell my tutor / form teacher** → awkward meter **8/10** → chips **Zero questions** + **Just walk me to the door** → pass text *"Can you come with me somewhere? Zero questions. Just walk me to the door."* → sends on WhatsApp → friend's Wingman card (3 moves) → **I can come** → walk to the door, friend waits outside → **Sent / walked in** → CLANG, CAN TAHAN plate drops → "How awkward was asking, really?" **3** → *Fictional example: 8 → 3*. |
 | Must say | Help-seeking as strength · 995 first, SOS 1767, SOS CareText 9151 1767, mindline 1771 · credit NYP, MindSG, NUS precedents · the PS outcome mapping · pilot is *proposed* · "Dramatised demo" on staged footage · "Fictional example" beside the 8 → 3. |
@@ -50,7 +50,7 @@ Line 2 lives on as the outcome-③ phrasing on slide 8.
 
 Each number appears on one slide only.
 
-## Spine (10 spoken slides + intro + appendix; ≈ 30 s each)
+## Spine (10 spoken slides + intro; ≈ 30 s each)
 
 | # | Headline (on slide) | Job | The one visual |
 |---|---|---|---|
@@ -65,9 +65,8 @@ Each number appears on one slide only.
 | 8 | **One pass, built for all three outcomes.** | PS-outcome mapping | three papers in PS order: ① **Respectful action** → the friend gets three moves · ② **Inclusive spaces** → no questions asked, no reason needed ("Zero questions" chip) · ③ **Help-seeking as strength** → asking is the strong move (cracked plate) |
 | 9 | **Our proposed pilot counts steps taken, not downloads.** | feasibility + impact + sustainability | a timeline: week 1 co-review → weeks 2–4 opt-in campus pilot, 18+, vs an ordinary invite → day 7: contact · visit · company · conversation; cost cards **≤ S$400 / year** hosting and **S$0.15 / pocket card**, captioned "planning estimates"; "We'll invite: CCSS · a poly/ITE wellness office · PAYM Sengkang East" |
 | 10 | **Want company for the first step?** | close / bookend | Pango win (two iced Milos, plate on the floor) + big QR to the live app + "Send one friend a +1 Pass." |
-| A | **Appendix** | Q&A tiles | 1 Sources · 2 Safety gate · 3 Privacy · 4 Where AI helps · 5 Pilot design · 6 "Why not just text?" · 7 Friend says no · 8 Cost · 9 What we built (app + live link) |
 
-Spoken path: 1–10 all spoken; the live demo (or the video's Stage view) can replace 4–5 when presenting live. Appendix is never spoken.
+Spoken path: 1–10 all spoken; the live demo (or the video's Stage view) can replace 4–5 when presenting live. Appendix retired in R8 (user request); FAQ answers stand alone.
 
 ## World bible
 
@@ -110,6 +109,7 @@ Packs to start from (then make them Plus-One's): v1 `carry/pan` + `scenes/saturd
 - R7 (23:20): app-thread judge notes: NPHS informal support worded "friends, family and others" (slide 2, script, BRIEF); tests phrased "290 automated safety and logic tests" (final count at freeze); slide 5 gains the friend's "I'll wait here." bubble from the Stage door beat (bridges Pass sent → clang).
 - FINAL (03:20 9 Dec): app code freeze main@7c6b434; screens re-captured from live; test facts 524 unit + 84 live browser safety checks; final PDF → media/deck.pdf (21 pages, 3.5 MB); build thread notified; heartbeat paused.
 - FINAL-2 (03:45): Astra video-accuracy notes: slide 1 headline → "Walking in alone is hard. Some fear looking weak." (Pang measured expected peer judgement); slide 2 86.9% adds "if unable to cope with stress"; slide 6 "995 medical emergency" + "Police 999 if someone is in danger", mindline "call 1771 · WhatsApp 6669 1771"; script: "Talk to a person now" button, police 999, "she expected an 8… rated it a 3", "any rating, or skip it"; script 637 words ≈ 4:51; same page order.
+- R8 (user request via Care Label thread): appendix slide retired (`pitch/final/retired/11-appendix.html`), PDF now 11 pages; on-slide "Dramatised demo" stamp removed (notes still say it); Neon verbosity audit `pitch/audits/R8-verbosity.md` → slides 3, 4, 7, 8, 9 trimmed; FAQ appendix-card refs and script KEYS appendix lines removed; script/Say notes unchanged (≈ 4:51).
 
 ## Feedback tracker
 | # | Item | Status |

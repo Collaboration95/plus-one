@@ -4,10 +4,10 @@ Status: **FINAL** (03:20 SGT Wed 9 Dec), built on the app's code freeze (main@7c
 
 ## Paths
 - Deck (self-contained, double-click): `pitch/final/index.html`
-- PDF: `pitch/final/out/deck.pdf` → copied to `media/deck.pdf` (submitted PDF, ≤ 20 MB; 21 pages, 3.5 MB: 11 slides + appendix grid + the 9 appendix cards open, print-only)
+- PDF: `pitch/final/out/deck.pdf` → copied to `media/deck.pdf` (submitted PDF, ≤ 20 MB; 11 pages, one per slide; appendix retired to `pitch/final/retired/`)
 - PDF links (QR + URL on slide 10): after every export run `PDFLIB=<dir with node_modules/pdf-lib> node pitch/final/tools/pdf-links.mjs pitch/final/out/deck.pdf` (`npm i --no-save pdf-lib` in a scratch dir)
 - Speaker script: `pitch/script.txt` (637 words, ≈ 4:51 at 136 wpm, per-slide time cues, cut list, keys)
-- FAQ for the 3-min Q&A: `pitch/faq.txt` (12 questions → appendix cards)
+- FAQ for the 3-min Q&A: `pitch/faq.txt` (12 questions)
 - Hub doc (ethos, claims with sources, spine, world bible, feedback tracker): `pitch/BRIEF.md`
 - Audits: `pitch/audits/` (factcheck-r0, critic-r1, neon-copy-r2, neon-legibility-r2, …)
 - Rebuild: `node /Users/speedpowermac/personal/agent-skills/pitch-deck/scripts/export.mjs pitch/final` (needs local Chrome; playwright-core from the project's node_modules)
@@ -15,7 +15,7 @@ Status: **FINAL** (03:20 SGT Wed 9 Dec), built on the app's code freeze (main@7c
 - QR target (slide 10): https://plus-one.54-251-104-130.sslip.io/ (decode-verified)
 
 ## Keys
-Click / → / Space next · ← back · 1–9 jump · 0 empty intro · n notes · f fullscreen · appendix: digits open cards, Esc closes.
+Click / → / Space next · ← back · 1–9 jump · 0 empty intro · n notes · f fullscreen.
 
 ## The deck (v1 "After the bell", merged)
 One Singapore school afternoon painted as a single panorama; the camera glides along it each slide (corridor → walkway → student services → canteen), sky from humid teal to golden to dusk. Pango walks alone on slides 1–2, the lavender friend joins when the pass lands (3), the CAN TAHAN plate drops on 5, and they end with iced Milos in the lit canteen (10).
@@ -27,13 +27,12 @@ One Singapore school afternoon painted as a single panorama; the camera glides a
 | 2 | Awareness is high. Taking the step is the gap. |
 | 3 | Send one friend a +1 Pass. |
 | 4 | Pick a step. Set the boundary. Send it yourself. |
-| 5 | Walk to the door together. Drop the plate. (Dramatised demo · Fictional example: 8 → 3) |
+| 5 | Walk to the door together. Drop the plate. (Fictional example: 8 → 3; "dramatised demo" is said in the notes, not on the slide) |
 | 6 | Urgent help comes first, on both phones. |
 | 7 | Services are the door. Plus-One is the walk there. |
 | 8 | One pass, built for all three outcomes. (① respectful action · ② inclusive spaces · ③ help-seeking as strength) |
 | 9 | Our proposed pilot counts steps taken, not downloads. |
 | 10 | Want company for the first step? (QR) |
-| A | Appendix: Sources · Safety gate · Privacy · Where AI helps · Pilot design · Why not just text? · Friend says no · Cost · What we built |
 
 ## What changed per round
 - **R0** (21:35): brief read; ethos picked ("Nobody should have to take the first step alone."); 18-claim inventory; spine; world bible; 4-lane diversity matrix; screens captured from live. Neon fact check: slide 2 headline was wrong ("Most don't walk in" over-generalised the 70%) → rewritten; captions scoped; NYP-only credit; "built for"; "proposed".
@@ -45,6 +44,7 @@ One Singapore school afternoon painted as a single panorama; the camera glides a
 - **R7** (23:20): app-thread judge notes: NPHS informal support = "friends, family and others"; slide 5 gains the friend's "I'll wait here." bubble (bridges Pass sent → clang).
 - **FINAL** (03:20): app frozen early (03:15); screens re-captured from the frozen live build ("Tell my tutor / form teacher", new clang pills, new rating wording); safety card: "524 automated unit tests and 84 live browser safety checks pass" + "No celebration without a fresh safety check of the whole conversation"; PDF links re-added; copied to media/deck.pdf.
 - **FINAL-2** (03:45): Astra video-accuracy fixes: slide 1 "Some fear looking weak.", slide 2 stress condition on 86.9%, slide 6 995 medical emergency + Police 999 + mindline call 1771 · WhatsApp 6669 1771; script lines aligned with the app ("Talk to a person now" button, expected 8 → rated 3, any rating or skip); same page order.
+- **R8** (user request via Care Label thread): appendix slide retired (`pitch/final/retired/11-appendix.html`), PDF now 11 pages; on-slide "Dramatised demo" stamp removed (notes still say it); Neon verbosity audit `pitch/audits/R8-verbosity.md` → slides 3, 4, 7, 8, 9 trimmed; FAQ appendix-card refs and script KEYS appendix lines removed; script/Say notes unchanged (≈ 4:51).
 
 ## Open items for the team
 - If any screen changes after the freeze: `node pitch/tools/capture.mjs` → `zsh pitch/final/tools/screens.sh` → export → `pdf-links.mjs` → copy to `media/deck.pdf`.

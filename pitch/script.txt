@@ -47,6 +47,5 @@ IF PRESENTING LIVE (finals)
 KEYS
 - Click, Right arrow or Space: next. Left arrow: back.
 - 1 to 9 jump to slides 1 to 9. 0 returns to the empty intro.
-- Slide 10 and the appendix: use the arrows from slide 9.
-- On the appendix, digits open cards; Esc closes; Home leaves.
+- Slide 10: use the arrows from slide 9.
 - n shows the notes, f goes fullscreen.
