@@ -12,7 +12,7 @@ Youth Impact Hack 2026 · Mental Health (Singapore). *Want company for the first
 | Slides | `media/deck.pdf`, owned by the slides thread (`pitch/`, script `pitch/script.txt`, FAQ `pitch/faq.txt`) |
 | Demo video | `media/plus-one-demo.mp4`: 37.2 s, 1.8 MB, two-phone Stage, "Dramatised demo" label, clang only |
 | Walkthrough | `media/plus-one-walkthrough.mp4`: 64.0 s, 1.3 MB, 17 callouts |
-| Presentation | `media/plus-one-presentation.mp4`: 4:53.6, 16.1 MB, deck plus ElevenLabs VO (Rachel) plus a demo cut-in, −18.3 LUFS |
+| Presentation | `media/plus-one-presentation.mp4`: 4:53.6, 16.0 MB (v4, from deck R8 `944b961`), deck plus ElevenLabs VO (Rachel) plus a demo cut-in, −18.3 LUFS |
 | Posters | `media/*-poster.png` |
 | Shot list | `media/SHOTLIST.md` (locked; §5 is the VO text) |
 | Loop log / scores | `docs/LOOP.md`, `docs/EVAL.md`, audits in `docs/audits/` |
@@ -64,7 +64,7 @@ The PS gate passed every round (8.5 → 9.6). The safety e2e suite grew from 20 
   - the scripted doorway says "Form teacher's door" while the Choose rung says "Tell my tutor / form teacher";
   - the walkthrough's safety screen shows the app's real Police 999 and mindline WhatsApp rows, beyond the four headline numbers. This is correct and kept.
 - Astra's red-team rounds were time-boxed by the supervisor at ~05:00 with the fail-closed fix plus Known limits. See `docs/audits/R10-astra.md`.
-- Presentation v3 includes all five of Astra's final accuracy fixes: the VO lines, plus the slides-thread deck FINAL-2 (`bf962da`), which changed slide 1 to "Some fear looking weak", added the stress condition to the 86.9% figure on slide 2, and split slide 6 into "995 medical emergency / Police 999" and "mindline call 1771 · WhatsApp 6669 1771". If the deck changes again, delete `media/raw/slides/*.png`, re-render with `--skip-tts`, then run the loudness pass.
+- Presentation v3 includes all five of Astra's final accuracy fixes: the VO lines, plus the slides-thread deck FINAL-2 (`bf962da`), which changed slide 1 to "Some fear looking weak", added the stress condition to the 86.9% figure on slide 2, and split slide 6 into "995 medical emergency / Police 999" and "mindline call 1771 · WhatsApp 6669 1771". v4 re-renders from deck R8 (`944b961`): the deck is now 11 pages, the on-slide demo stamp is gone from slide 5 (the cut-in footage keeps its label, and slide 5 keeps "Fictional example"), and slides 3, 4, 7, 8 and 9 are trimmed. If the deck changes again, delete `media/raw/slides/*.png`, re-render with `--skip-tts`, then run the loudness pass.
 
 ## Safety contacts (exact)
 
