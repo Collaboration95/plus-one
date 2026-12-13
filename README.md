@@ -4,7 +4,7 @@
 
 **Youth Impact Hack 2026 · Mental Health · Singapore**
 
-[**Live app ↗**](https://plus-one.54-251-104-130.sslip.io) · [**Slides**](media/deck.pdf) · [**Video**](media/plus-one-presentation.mp4) · [**Demo (37 s)**](media/plus-one-demo.mp4) · [**Walkthrough (64 s)**](media/plus-one-walkthrough.mp4) · [**Stage ↗**](https://plus-one.54-251-104-130.sslip.io/#/stage)
+[**Live app ↗**](https://plus-one.18-139-127-128.sslip.io) · [**Slides**](media/deck.pdf) · [**Video**](media/plus-one-presentation.mp4) · [**Demo (37 s)**](media/plus-one-demo.mp4) · [**Walkthrough (64 s)**](media/plus-one-walkthrough.mp4) · [**Stage ↗**](https://plus-one.18-139-127-128.sslip.io/#/stage)
 
 ![Plus-One requester and friend phones side by side with Pango the pangolin](docs/images/hero.png)
 
@@ -94,7 +94,7 @@ npm run shots             # capture app screenshots into shots/
 npm run build && npm start # build dist/ and run the production Node server on port 8080
 ```
 
-For AWS Lightsail setup and deployment, see [`deploy/README.md`](deploy/README.md).
+See the [current Lightsail hosting notes](deploy/README.md) for the live URLs and health checks.
 
 ## How the project is structured
 
